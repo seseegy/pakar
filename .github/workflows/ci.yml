@@ -9,6 +9,41 @@ on:
   workflow_dispatch:
 
 jobs:
+  supabase-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_PASSWORD: pakar-ci
+          POSTGRES_DB: pakar
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGPASSWORD: pakar-ci
+      PSQL: psql -h localhost -U postgres -d pakar -v ON_ERROR_STOP=1
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Pasang klien psql bila belum ada
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+
+      - name: Migration, tes RLS, seed dua kali, rekap
+        run: |
+          $PSQL -f supabase/tests/ci_stub.sql
+          $PSQL -f supabase/migrations/20261212024800_init_pakar.sql
+          $PSQL -f supabase/tests/rls_test.sql
+          $PSQL -f supabase/seed.sql
+          $PSQL -f supabase/seed.sql
+          $PSQL -f supabase/queries/rekap.sql > /tmp/rekap.out
+          $PSQL -tAc "select correct_count || '/' || score_percent || '/' || category from public.quiz_attempts where id = 'cccccccc-cccc-cccc-cccc-cccccccccccc'" | grep -qx '14/100.00/Baik'
+          echo "Supabase migration + RLS + seed + rekap OK"
+
   build-test:
     runs-on: ubuntu-latest
     timeout-minutes: 45
