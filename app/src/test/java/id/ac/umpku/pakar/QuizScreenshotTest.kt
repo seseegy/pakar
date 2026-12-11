@@ -83,6 +83,9 @@ class QuizScreenshotTest {
                 )
             }
         }
+        // Lottie perayaan 2 detik tidak ditunggu waitForIdle; majukan
+        // jam sampai bingkai akhir supaya golden deterministik.
+        compose.mainClock.advanceTimeBy(2_500)
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("screenshots/quiz-result.png")
     }

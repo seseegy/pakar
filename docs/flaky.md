@@ -50,3 +50,9 @@ keputusannya di `sofar.md`.
     Aplikasi sudah menangani alurnya. Bila dosen/pemilik ingin daftar langsung
     masuk tanpa verifikasi, matikan Confirm email di dashboard Auth.
     Bawaan: biarkan aktif (lebih aman).
+
+14. Golden hasil kuis sempat flaky (CI 48900503907 gagal hanya
+    `quizResult`): Lottie perayaan 2 detik tidak ditunggu `waitForIdle`,
+    bingkai yang tertangkap bisa berbeda antar run. Diperbaiki dengan
+    memajukan jam tes ke bingkai akhir sebelum capture; perilaku
+    aplikasi tidak berubah.
