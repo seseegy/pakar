@@ -228,6 +228,7 @@ fun PakarEmptyState(
             Text(
                 title,
                 style = MaterialTheme.typography.titleLarge,
+                color = PakarTokens.TextPrimary,
                 textAlign = TextAlign.Center,
             )
         }

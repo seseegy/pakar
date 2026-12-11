@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -77,6 +78,7 @@ fun PakarPrimaryButton(
                 scaleY = scale
             },
         shape = PakarTokens.ShapePill,
+        contentPadding = PaddingValues(horizontal = PakarTokens.Space4),
         colors = ButtonDefaults.buttonColors(
             containerColor = PakarTokens.Primary,
             contentColor = Color.White,
@@ -130,6 +132,7 @@ fun PakarSecondaryButton(
                 scaleY = scale
             },
         shape = PakarTokens.ShapePill,
+        contentPadding = PaddingValues(horizontal = PakarTokens.Space4),
         border = BorderStroke(1.5.dp, PakarTokens.Outline),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = PakarTokens.Surface,

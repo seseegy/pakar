@@ -124,7 +124,6 @@ private fun QuizHeader(title: String, onBack: () -> Unit) {
             color = PakarTokens.PrimaryDark,
             modifier = Modifier.weight(1f),
         )
-        PakarIconBadge(PakarIcons.Quiz, badgeSize = 44.dp)
     }
 }
 
@@ -691,6 +690,7 @@ fun QuizResultScreen(
                         attempt.correctCount, attempt.wrongCount,
                     ),
                     style = MaterialTheme.typography.bodyLarge,
+                    color = PakarTokens.TextPrimary,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(PakarTokens.Space2))
