@@ -3,6 +3,19 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 0 fondasi selesai, CI hijau
+
+- Fondasi Android di branch `plan/pembangunan-ulang`: package
+  `id.ac.umpku.pakar`, AGP 9.3.3, Kotlin 2.4.21, Compose BOM 2026.09.00,
+  compileSdk 37, minSdk 24, targetSdk 36, Gradle 9.5.1, JVM 17.
+- Tema pink dan tipografi Poppins/Inter, layar splash, 12 ilustrasi WebP
+  kualitas 80, ikon launcher lama, `allowBackup=false`, minify+shrink release.
+- CI repo pakar saja: `.github/workflows/ci.yml` (build debug, tes unit, lint)
+  dan `record-goldens.yml` (Roborazzi). Run CI 48861170085 sukses penuh,
+  artifact `pakar-debug-apk` 12.807.207 byte (debug, belum minify).
+- Pemantauan dan kelanjutan plan setiap 5 menit aktif atas perintah pengguna.
+- Berikutnya: rekam golden splash, lalu Fase 1 Supabase (migration, RLS, rekap).
+
 ## 2026-12-12 — Render golden lewat CI
 
 - Golden Compose dirender memakai Roborazzi di GitHub Actions, bukan di sandbox
