@@ -11,7 +11,13 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 - Empat secret GitHub Actions terisi: PAKAR_KEYSTORE_BASE64,
   PAKAR_KEYSTORE_PASSWORD, PAKAR_KEY_ALIAS, PAKAR_KEY_PASSWORD.
   Keystore dan password tidak masuk repo.
-- Build release bertanda tangan dipicu untuk verifikasi.
+- Build release bertanda tangan terverifikasi: workflow Release run
+  48880243753 sukses penuh pada commit 555ccaf (secret terbaca, APK+AAB
+  ter-build dan terunggah), artifact `pakar-release-apk` 1.873.435 byte
+  dan `pakar-release-aab` 4.206.717 byte. Release kedua run 48880313735
+  pada commit 757b516 juga sukses. Sisa Fase 9: uji APK release di HP,
+  pengajuan DJKI oleh pemilik, keputusan dosen, dan keputusan
+  menggabungkan branch ke main.
 
 ## 2026-12-12 — Fase 9 persiapan rilis dan hak cipta (menunggu manusia)
 
