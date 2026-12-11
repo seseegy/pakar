@@ -3,6 +3,30 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 4 kuis 14 pernyataan
+
+- 14 pernyataan persis tabel kuesioner dokumen revisi (Sugiharto 2014),
+  kunci Salah hanya item 2, 9, 12 — sama dengan trigger server; pembahasan
+  singkat per item dari materi. Skor lokal meniru rumus/kategori server
+  (Baik ≥76, Cukup ≥56) hanya untuk pratinjau/tes; skor resmi dari server.
+- Layar kuis: indikator nomor 1–14 bisa diketuk (saat ini/terjawab/kosong),
+  kartu pernyataan, Benar/Salah, Sebelumnya/Selanjutnya/Selesai, peringatan
+  soal kosong dengan nomor yang bisa diketuk, konfirmasi kirim, konfirmasi
+  keluar di tengah pengerjaan (jawaban belum tersimpan hilang).
+- Submit langsung ke Supabase (`QuizRepository`, tambah-saja, skor dihitung
+  ulang trigger). Hasil: kategori, persen, benar/salah, peserta, waktu
+  server, penanda pengerjaan pertama = skor analisis vs ulangan belajar.
+  Lembar jawaban berisi jawabanmu, kunci, tepat/belum, pembahasan.
+  Riwayat pengerjaan dari tab Progress; kartu kuis beranda menampilkan
+  status/skor pertama dan membuka kuis (bisa kapan saja, berulang).
+- CI run 48870123291 hijau penuh pada commit 032b7a4 (Supabase migration+
+  RLS+seed+rekap termasuk skor server, build debug, tes unit termasuk
+  QuizTest, lint), artifact `pakar-debug-apk` 13.128.128 byte. Golden
+  kuis/hasil/lembar jawaban/riwayat terekam run 48870123621 dan ter-commit
+  (head 4378c54). Golden Fase 3 juga sudah ter-commit sebelumnya.
+- Berikutnya: Fase 5 progress, riwayat, profil, info (ganti nama, bantuan,
+  tentang, sumber dengan pencarian).
+
 ## 2026-12-12 — Fase 3 materi, beranda, progress Supabase
 
 - `PakarContent` dari dokumen revisi: 4 modul, 17 bagian (3/5/5/4),
