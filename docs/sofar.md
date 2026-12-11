@@ -3,6 +3,31 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 5 progress, riwayat, profil, info
+
+- Progress jujur dari data server: persen keseluruhan bagian (17) dan modul
+  tuntas (4), per modul persen + waktu selesai modul (waktu bagian terakhir,
+  hanya bila seluruh bagian selesai), status kuis pengerjaan pertama, jalan
+  ke riwayat dan ke modul. MainShell kini memegang baris progress penuh
+  termasuk `completed_at`, bukan hanya set selesai.
+- Riwayat belajar: status materi per modul dan per bagian dengan tanggal
+  selesai, daftar pengerjaan kuis (pengerjaan pertama ditandai skor analisis)
+  yang membuka lembar jawaban dan kembali ke riwayat. Unduh PDF menyusul
+  Fase 6.
+- Profil: identitas, email, waktu persetujuan, ganti nama tersimpan langsung
+  ke Supabase (`ProfileRepository`, hanya `full_name`; role/consent dijaga
+  trigger server) dengan validasi dan umpan balik simpan, menu Riwayat,
+  Tata Cara, Bantuan (7 tanya-jawab), Tentang (disclaimer + versi dari
+  package), Sumber (8 referensi revisi dengan pencarian), keluar konfirmasi.
+  Nama baru langsung dipakai sapaan beranda dan hasil kuis.
+- CI run 48872874553 hijau penuh pada commit f367bc7 (Supabase migration+
+  RLS+seed+rekap, build debug, tes unit termasuk ProfileProgressTest, lint),
+  artifact `pakar-debug-apk` 13.192.362 byte. Run 48872269926 sempat gagal
+  kompilasi tes lama (trailing lambda GuideScreen terikat parameter baru);
+  diperbaiki urutan parameternya. Golden progress/riwayat/profil/sumber
+  direkam run 48873735748.
+- Berikutnya: Fase 6 PDF hasil kuis A4, simpan ke Downloads, bagikan.
+
 ## 2026-12-12 — Fase 4 kuis 14 pernyataan
 
 - 14 pernyataan persis tabel kuesioner dokumen revisi (Sugiharto 2014),
