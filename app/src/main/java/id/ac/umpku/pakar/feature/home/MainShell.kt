@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -40,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
+import id.ac.umpku.pakar.core.designsystem.PakarDialog
 import id.ac.umpku.pakar.core.designsystem.PakarIcon
 import id.ac.umpku.pakar.core.designsystem.PakarIcons
 import id.ac.umpku.pakar.data.content.PakarContent
@@ -508,39 +508,29 @@ fun MainShell(
     }
 
     if (finishedModuleTitle != null) {
-        AlertDialog(
-            onDismissRequest = { finishedModuleTitle = null },
-            title = { Text(stringResource(R.string.module_finished_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.module_finished_body, finishedModuleTitle.orEmpty(),
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { finishedModuleTitle = null }) {
-                    Text(stringResource(R.string.module_finished_ok))
-                }
-            },
+        PakarDialog(
+            title = stringResource(R.string.module_finished_title),
+            body = stringResource(
+                R.string.module_finished_body, finishedModuleTitle.orEmpty(),
+            ),
+            confirmText = stringResource(R.string.module_finished_ok),
+            onConfirm = { finishedModuleTitle = null },
+            onDismiss = { finishedModuleTitle = null },
+            icon = PakarIcons.CircleCheck,
         )
     }
     if (confirmLogout) {
-        AlertDialog(
-            onDismissRequest = { confirmLogout = false },
-            title = { Text(stringResource(R.string.auth_logout_title)) },
-            text = { Text(stringResource(R.string.auth_logout_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmLogout = false
-                    onLogout()
-                }) { Text(stringResource(R.string.auth_logout)) }
+        PakarDialog(
+            title = stringResource(R.string.auth_logout_title),
+            body = stringResource(R.string.auth_logout_body),
+            confirmText = stringResource(R.string.auth_logout),
+            onConfirm = {
+                confirmLogout = false
+                onLogout()
             },
-            dismissButton = {
-                TextButton(onClick = { confirmLogout = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
+            onDismiss = { confirmLogout = false },
+            dismissText = stringResource(R.string.cancel),
+            icon = PakarIcons.Logout,
         )
     }
 }

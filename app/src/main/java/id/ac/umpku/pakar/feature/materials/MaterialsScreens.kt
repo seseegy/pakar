@@ -26,7 +26,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,7 +43,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
+import id.ac.umpku.pakar.core.designsystem.PakarBottomSheet
 import id.ac.umpku.pakar.core.designsystem.PakarColors
+import id.ac.umpku.pakar.core.designsystem.PakarPrimaryButton
 import id.ac.umpku.pakar.core.designsystem.PakarIcon
 import id.ac.umpku.pakar.core.designsystem.PakarIcons
 import id.ac.umpku.pakar.core.designsystem.PakarImage
@@ -518,7 +519,7 @@ fun MaterialDetailScreen(
         }
     }
     if (showGeneInfo) {
-        ModalBottomSheet(onDismissRequest = { showGeneInfo = false }) {
+        PakarBottomSheet(onDismiss = { showGeneInfo = false }) {
             Column(
                 modifier = Modifier.fillMaxWidth()
                     .verticalScroll(rememberScrollState())
@@ -539,11 +540,10 @@ fun MaterialDetailScreen(
                     )
                     Spacer(Modifier.height(16.dp))
                 }
-                Button(
+                PakarPrimaryButton(
+                    text = stringResource(R.string.close),
                     onClick = { showGeneInfo = false },
-                    modifier = Modifier.fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(99.dp),
-                ) { Text(stringResource(R.string.close)) }
+                )
                 Spacer(Modifier.height(24.dp))
             }
         }

@@ -3,6 +3,25 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U2 komponen dasar hidup dimulai
+
+- Komponen designsystem baru dari token U0: `PakarButton.kt` (utama,
+  sekunder, teks, ikon, kembali; skala spring saat ditekan, loading titik
+  beranimasi tanpa melompat), `PakarCard.kt` (kartu, kartu pilihan
+  terpilih membesar, lencana ikon, kartu info), `PakarInput.kt` (teks,
+  password dengan mata berputar, pencarian, meter kekuatan segmen,
+  baris persetujuan; error getar halus satu kali), `PakarTopBar.kt`
+  (merek gradasi, header layar, header detail, indikator langkah),
+  `PakarDialog.kt` (dialog membesar spring, lembar bawah pegangan jelas),
+  `PakarStates.kt` (loading shimmer dan titik, banner, kosong/error/tidak
+  ada koneksi satu susunan). Animasi loading berdenyut terbatas lalu diam
+  supaya tes golden waitForIdle tidak menggantung; reduced-motion dihormati.
+- Dipakai di login, daftar, lupa password, cek email, panduan, loading,
+  dan error sesi; dialog keluar/selesai modul dan lembar info gen ikut
+  memakai komponen baru. Isi, validasi, teks, dan alur tidak berubah.
+- Golden baru login-error dan empty-state. Bukti CI, golden, dan ukuran
+  APK release dicatat setelah run hijau.
+
 ## 2026-12-12 — Fase U1 ikon Lucide dan gambar Coil selesai
 
 - Bukti: Release run 48884738687 sukses, APK release bertanda tangan

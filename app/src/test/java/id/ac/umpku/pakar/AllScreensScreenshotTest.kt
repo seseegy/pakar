@@ -4,10 +4,21 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import id.ac.umpku.pakar.core.designsystem.PakarEmptyState
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
 import id.ac.umpku.pakar.core.designsystem.PakarTheme
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.feature.auth.CheckEmailScreen
 import id.ac.umpku.pakar.feature.auth.ForgotPasswordScreen
 import id.ac.umpku.pakar.feature.auth.LoadingScreen
+import id.ac.umpku.pakar.feature.auth.LoginScreen
 import id.ac.umpku.pakar.feature.auth.SessionErrorScreen
 import id.ac.umpku.pakar.feature.profile.AboutScreen
 import id.ac.umpku.pakar.feature.profile.HelpScreen
@@ -97,5 +108,49 @@ class AllScreensScreenshotTest {
         }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("screenshots/session-error.png")
+    }
+
+    @Test
+    fun loginError() {
+        compose.setContent {
+            PakarTheme {
+                LoginScreen(
+                    loading = false,
+                    errorMessage = "Email atau password tidak cocok. " +
+                        "Periksa kembali lalu coba lagi.",
+                    onLogin = { _, _ -> },
+                    onRegister = {},
+                    onForgotPassword = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("screenshots/login-error.png")
+    }
+
+    @Test
+    fun emptyState() {
+        compose.setContent {
+            PakarTheme {
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(PakarTokens.Background)
+                        .padding(24.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    PakarEmptyState(
+                        icon = PakarIcons.Search,
+                        title = "Tidak ditemukan",
+                        body = "Belum ada hasil untuk pencarian ini. " +
+                            "Coba kata kunci lain.",
+                        actionText = "Lihat Semua",
+                        onAction = {},
+                    )
+                }
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("screenshots/empty-state.png")
     }
 }
