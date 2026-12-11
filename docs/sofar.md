@@ -3,6 +3,16 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Keystore release dibuat atas perintah pengguna
+
+- Keystore `pakar-release.jks` dibuat di luar repo: alias `pakar`, RSA 2048,
+  berlaku 10.000 hari sampai 2054, DN Universitas Muhammadiyah PKU Surakarta.
+  SHA-256 sertifikat `1D:94:E9:1D:5F:11:92:FE:EA:52:A0:DE:9D:16:69:34:DE:58:8D:C9:C2:F2:24:C0:D0:8F:93:2E:E5:18:37:31`.
+- Empat secret GitHub Actions terisi: PAKAR_KEYSTORE_BASE64,
+  PAKAR_KEYSTORE_PASSWORD, PAKAR_KEY_ALIAS, PAKAR_KEY_PASSWORD.
+  Keystore dan password tidak masuk repo.
+- Build release bertanda tangan dipicu untuk verifikasi.
+
 ## 2026-12-12 — Fase 9 persiapan rilis dan hak cipta (menunggu manusia)
 
 - Signing release disiapkan tanpa keystore di repo: `app/build.gradle.kts`
