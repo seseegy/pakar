@@ -3,6 +3,14 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Ilustrasi diuji konversi WebP
+
+- Source lama tidak memuat gambar berbentuk link: tidak ada URL gambar, tidak ada
+  Coil/AsyncImage. Semua 12 gambar lokal di `res/drawable` (5,4 MB).
+- Konversi lokal dengan PIL ke WebP kualitas 80, tanpa converter online:
+  total 5.460 KB menjadi 392 KB (93% lebih kecil). Hasil uji di `/tmp/webp-test`,
+  konversi final dilakukan saat Fase 0/3 memasukkan aset ke proyek baru.
+
 ## 2026-12-12 — Branch pengerjaan ditetapkan
 
 - Seluruh pembangunan sampai selesai dikerjakan di branch
