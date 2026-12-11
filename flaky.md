@@ -58,6 +58,13 @@ Tingkat dampak:
   tampak terpotong.
 - **Yang perlu dijawab (nanti):** apakah dibiarkan, atau dibuat baru di akhir.
 
+## Keputusan kerja (dikunci)
+
+- **Jangan mengganggu branch lain.** Seluruh pekerjaan pengembang hanya di branch
+  `opencode`. Branch lain di repo (misalnya `main` dan `plan/pembangunan-ulang`)
+  tidak disentuh, tidak digabungkan, dan tidak diubah tanpa perintah pemilik.
+  Keputusan pemilik, 2026-12-12.
+
 ## Perlu dicek teknis (tidak perlu pemilik)
 
 ### 6. Kombinasi versi belum pernah berhasil dibangun — Tahan (langkah 0.4, 1.1)
