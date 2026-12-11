@@ -1,0 +1,67 @@
+name: Release
+
+# Build release bertanda tangan keystore pemilik (Fase 9 plan.md).
+# Secret yang wajib diisi pemilik repo (Settings > Secrets > Actions):
+#   PAKAR_KEYSTORE_BASE64, PAKAR_KEYSTORE_PASSWORD,
+#   PAKAR_KEY_ALIAS, PAKAR_KEY_PASSWORD
+# Tanpa secret itu workflow berhenti dengan pesan jelas; tidak ada keystore
+# cadangan dan tidak ada tanda tangan pengganti.
+
+on:
+  workflow_dispatch:
+  # workflow_dispatch API hanya mengenal workflow di branch default, jadi
+  # rilis juga bisa dipicu push ke branch ini dengan penanda pesan commit.
+  push:
+    branches: ["plan/pembangunan-ulang"]
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[release]')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Periksa secret keystore pemilik
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PAKAR_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "Secret PAKAR_KEYSTORE_BASE64 belum diisi pemilik. Lihat docs/rilis-dan-hak-cipta.md."
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/pakar-release.jks"
+          ls -l "$RUNNER_TEMP/pakar-release.jks"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build APK dan AAB release bertanda tangan
+        env:
+          PAKAR_KEYSTORE_PATH: ${{ runner.temp }}/pakar-release.jks
+          PAKAR_KEYSTORE_PASSWORD: ${{ secrets.PAKAR_KEYSTORE_PASSWORD }}
+          PAKAR_KEY_ALIAS: ${{ secrets.PAKAR_KEY_ALIAS }}
+          PAKAR_KEY_PASSWORD: ${{ secrets.PAKAR_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleRelease :app:bundleRelease --console=plain
+          ls -lh app/build/outputs/apk/release/ app/build/outputs/bundle/release/
+          sha256sum app/build/outputs/apk/release/*.apk app/build/outputs/bundle/release/*.aab
+
+      - name: Upload APK release
+        uses: actions/upload-artifact@v4
+        with:
+          name: pakar-release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload AAB release
+        uses: actions/upload-artifact@v4
+        with:
+          name: pakar-release-aab
+          path: app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error

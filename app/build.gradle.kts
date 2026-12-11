@@ -22,8 +22,26 @@ android {
         versionName = "1.0.0"
     }
 
+    // Signing release hanya dari keystore pemilik lewat secret CI (Fase 9).
+    // Tanpa env ini, assembleRelease menghasilkan APK belum bertanda tangan
+    // untuk pembuktian minify di CI biasa; keystore tidak pernah masuk repo.
+    val releaseKeystore = System.getenv("PAKAR_KEYSTORE_PATH")
+    signingConfigs {
+        if (!releaseKeystore.isNullOrBlank()) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("PAKAR_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("PAKAR_KEY_ALIAS")
+                keyPassword = System.getenv("PAKAR_KEY_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (!releaseKeystore.isNullOrBlank()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

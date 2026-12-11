@@ -62,7 +62,7 @@ jobs:
         # APK release belum bertanda tangan sampai keystore pemilik siap (Fase 9).
         run: |
           chmod +x gradlew
-          ./gradlew :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:lintDebug --console=plain
+          ./gradlew :app:assembleDebug :app:assembleRelease :app:testDebugUnitTest :app:verifyRoborazziDebug :app:lintDebug --console=plain
 
       - name: Ukuran APK
         run: ls -lh app/build/outputs/apk/debug/ app/build/outputs/apk/release/

@@ -3,6 +3,43 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 8 pengujian dan pengerasan
+
+- Sesi kedaluwarsa di tengah pemakaian ditangani: panggilan server yang
+  ditolak 401 (token akses habis) ditukar refresh token sekali lalu diulang
+  otomatis (`withFreshSession` di MainShell: muat data, tandai selesai,
+  kirim kuis, ganti nama). Permintaan 401 belum diproses server sehingga
+  pengulangan tidak menggandakan data. Refresh token yang juga ditolak
+  mengembalikan pasien ke layar masuk dengan pesan jelas dan sesi lokal
+  dibersihkan. Kegagalan jaringan tidak diulang otomatis (hasil kiriman
+  tidak diketahui); jawaban kuis tetap terpilih di layar untuk kirim ulang
+  manual, dan pengerjaan pertama tetap skor analisis bila kiriman pertama
+  ternyata sampai.
+- Tes baru: `HardeningTest` (klasifikasi sesi kedaluwarsa vs 403 vs jaringan
+  vs password salah, pesan error tidak membocorkan kode server, data kosong
+  = 0% jujur), `FlowUiTest` (alur masuk, kuis: peringatan soal kosong lalu
+  14 jawaban terkirim, error kirim mempertahankan jawaban),
+  `ResponsiveScreenshotTest` (beranda layar kecil 320dp data kosong,
+  beranda lebar 900dp, login huruf sistem 1,5x, progress kosong).
+- CI kini juga `assembleRelease` dan `verifyRoborazziDebug`: minify+shrink
+  R8 teruji, golden terverifikasi setiap push, bukan hanya direkam.
+  Bukti: CI run 48877049805 hijau penuh pada commit f889566, artifact
+  `pakar-debug-apk` 13.220.398 byte dan `pakar-release-unsigned-apk`
+  1.867.099 byte; golden responsif direkam run 48877049739.
+- Sudah terpasang sejak fase sebelumnya dan diaudit ulang run ini:
+  `allowBackup=false`, tidak ada log data pribadi (tidak ada logging sama
+  sekali di kode aplikasi), pesan error ramah tanpa teks mentah server,
+  layar tanpa koneksi dengan tombol coba lagi.
+- Daftar uji manual di HP (menunggu perangkat/pemilik, belum tercentang):
+  [ ] daftar + verifikasi email + panduan sekali; [ ] login ulang tanpa
+  panduan; [ ] mode pesawat saat membuka aplikasi dan saat kirim kuis;
+  [ ] selesaikan 4 modul, waktu selesai tampil di dashboard; [ ] kuis dua
+  kali, skor pertama jadi analisis; [ ] unduh + bagikan PDF; [ ] huruf
+  sistem terbesar; [ ] keluar lalu masuk lagi.
+- Berikutnya: Fase 9 rilis dan hak cipta (workflow signing secret, panduan
+  keystore pemilik, bahan PDF contoh ciptaan). Sisa yang murni manusia:
+  keystore release pemilik, uji HP, pengajuan DJKI, keputusan dosen.
+
 ## 2026-12-12 — Fase 6 PDF hasil kuis, Fase 7 rekap pemilik
 
 - PDF hasil kuis A4 (`QuizPdf`, PdfDocument bawaan Android): peserta,
