@@ -454,6 +454,8 @@ fun GuideScreen(
     loading: Boolean,
     errorMessage: String?,
     onStartLearning: () -> Unit,
+    buttonLabel: String? = null,
+    onBack: (() -> Unit)? = null,
 ) {
     val steps = listOf(
         R.string.guide_step1_title to R.string.guide_step1_body,
@@ -470,6 +472,12 @@ fun GuideScreen(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
+            if (onBack != null) {
+                TextButton(onClick = onBack) {
+                    Text("\u2190 " + stringResource(R.string.back))
+                }
+                Spacer(Modifier.height(8.dp))
+            }
             Text(
                 stringResource(R.string.guide_title),
                 style = MaterialTheme.typography.headlineMedium,
@@ -531,7 +539,7 @@ fun GuideScreen(
                 Spacer(Modifier.height(12.dp))
             }
             Spacer(Modifier.height(8.dp))
-            PrimaryButton(stringResource(R.string.guide_start), loading) {
+            PrimaryButton(buttonLabel ?: stringResource(R.string.guide_start), loading) {
                 onStartLearning()
             }
         }

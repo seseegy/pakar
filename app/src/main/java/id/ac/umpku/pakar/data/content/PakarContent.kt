@@ -558,4 +558,51 @@ object PakarContent {
             "pemeriksaan atau diagnosis oleh tenaga kesehatan. Kuis 14 pernyataan " +
             "merupakan alat ukur pengetahuan dalam penelitian ini, bukan alat " +
             "diagnosis."
+
+    /** Pencarian referensi di halaman Sumber; kosong berarti tampilkan semua. */
+    fun searchReferences(query: String): List<String> {
+        val needle = query.trim().lowercase()
+        if (needle.isEmpty()) return references
+        return references.filter { it.lowercase().contains(needle) }
+    }
+
+    /** Bantuan: pertanyaan yang sering muncul, dijawab singkat dan jujur. */
+    val helpItems: List<Pair<String, String>> = listOf(
+        "Apakah PAKAR butuh internet?" to
+            "Ya. PAKAR online only supaya kemajuan belajar dan hasil kuismu " +
+            "langsung tercatat di server. Tanpa koneksi, aplikasi menampilkan " +
+            "layar tidak ada koneksi dan kamu bisa mencoba lagi.",
+        "Bagaimana cara belajarnya?" to
+            "Buka tab Materi, baca tiap bagian sampai bawah, lalu ketuk " +
+            "\u201cSelesai & Lanjut\u201d. Kemajuanmu tersimpan otomatis dan bisa " +
+            "dilihat di tab Progress.",
+        "Kapan kuis bisa dikerjakan?" to
+            "Kapan saja dan berulang kali. Skor pengerjaan pertamamu yang " +
+            "dipakai untuk analisis penelitian; pengerjaan berikutnya " +
+            "tercatat sebagai riwayat belajar.",
+        "Data apa saja yang dikumpulkan?" to
+            "Hanya nama, email, waktu selesai modul, serta jawaban dan skor " +
+            "kuis. Data hanya dilihat pemilik aplikasi untuk edukasi dan " +
+            "penelitian.",
+        "Lupa password, bagaimana?" to
+            "Di layar Masuk ketuk \u201cLupa password?\u201d, masukkan email yang " +
+            "kamu pakai mendaftar, lalu buka tautan yang dikirim ke emailmu.",
+        "Apakah PAKAR bisa mendiagnosis?" to
+            "Tidak. PAKAR adalah aplikasi edukasi. SADARI membantu mengenali " +
+            "perubahan payudara, tetapi bukan pengganti pemeriksaan atau " +
+            "diagnosis oleh tenaga kesehatan. Bila ada keluhan, segera " +
+            "periksa ke fasilitas kesehatan.",
+        "Bagaimana meminta hapus akun dan data?" to
+            "Sampaikan permintaanmu ke pemilik aplikasi atau petugas yang " +
+            "mendampingimu. Penghapusan dilakukan pemilik dari server.",
+    )
+
+    /** Teks Tentang; disclaimer yang sama dengan Sumber & catatan. */
+    const val ABOUT_TEXT: String =
+        "PAKAR (Platform Aplikasi Kanker) adalah aplikasi edukasi kanker " +
+            "payudara untuk pasien: empat modul materi dan kuis 14 pernyataan " +
+            "untuk menguji pemahaman. Materi disusun dari sumber ilmiah pada " +
+            "halaman Sumber dan divalidasi ahli sebelum penelitian dimulai. " +
+            "Aplikasi ini bersifat edukasi dan bukan pengganti pemeriksaan, " +
+            "diagnosis, atau pengobatan oleh tenaga kesehatan."
 }

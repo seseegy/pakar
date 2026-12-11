@@ -148,4 +148,23 @@
     <string name="quiz_open_history">Lihat Riwayat Kuis</string>
     <string name="back">Kembali</string>
     <string name="close">Tutup</string>
+    <string name="progress_subtitle">Kemajuanmu tercatat otomatis dari materi yang selesai dan kuis yang dikerjakan.</string>
+    <string name="progress_empty_hint">Belum ada bagian yang selesai. Mulai dari Materi 1 ya.</string>
+    <string name="progress_module_done_at">Selesai pada %1$s</string>
+    <string name="history_title">Riwayat Belajar</string>
+    <string name="history_open">Lihat Riwayat Belajar</string>
+    <string name="history_materials_title">Materi</string>
+    <string name="history_section_done">\u2713 %1$s</string>
+    <string name="history_section_pending">\u25cb %1$s</string>
+    <string name="profile_consent_at">Persetujuan data: %1$s</string>
+    <string name="profile_data_title">Data diri</string>
+    <string name="profile_save_name">Simpan Nama</string>
+    <string name="profile_name_saved">Nama berhasil disimpan.</string>
+    <string name="help_title">Bantuan</string>
+    <string name="about_title">Tentang PAKAR</string>
+    <string name="about_version">Versi %1$s</string>
+    <string name="sources_title">Sumber</string>
+    <string name="sources_search_hint">Cari referensi</string>
+    <string name="sources_empty">Tidak ada referensi yang cocok dengan \u201c%1$s\u201d.</string>
+    <string name="guide_back_profile">Kembali ke Profil</string>
 </resources>

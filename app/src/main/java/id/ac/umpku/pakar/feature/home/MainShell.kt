@@ -13,20 +13,14 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +35,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -48,11 +43,20 @@ import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.AuthException
 import id.ac.umpku.pakar.data.remote.AuthSession
+import id.ac.umpku.pakar.data.remote.ProfileRepository
 import id.ac.umpku.pakar.data.remote.ProgressRepository
+import id.ac.umpku.pakar.data.remote.SectionProgress
 import id.ac.umpku.pakar.data.remote.QuizAttempt
 import id.ac.umpku.pakar.data.remote.QuizRepository
 import id.ac.umpku.pakar.data.remote.UserProfile
+import id.ac.umpku.pakar.feature.auth.GuideScreen
 import id.ac.umpku.pakar.feature.auth.LoadingScreen
+import id.ac.umpku.pakar.feature.profile.AboutScreen
+import id.ac.umpku.pakar.feature.profile.HelpScreen
+import id.ac.umpku.pakar.feature.profile.ProfileScreen
+import id.ac.umpku.pakar.feature.profile.SourcesScreen
+import id.ac.umpku.pakar.feature.progress.HistoryScreen
+import id.ac.umpku.pakar.feature.progress.ProgressScreen
 import id.ac.umpku.pakar.feature.materials.MaterialDetailScreen
 import id.ac.umpku.pakar.feature.materials.MaterialsHubScreen
 import id.ac.umpku.pakar.feature.materials.ModuleOverviewScreen
@@ -60,7 +64,6 @@ import id.ac.umpku.pakar.feature.quiz.QuizAnswerSheetScreen
 import id.ac.umpku.pakar.feature.quiz.QuizHistoryScreen
 import id.ac.umpku.pakar.feature.quiz.QuizResultScreen
 import id.ac.umpku.pakar.feature.quiz.QuizScreen
-import id.ac.umpku.pakar.feature.quiz.formatScorePercent
 import kotlinx.coroutines.launch
 
 private enum class Tab { HOME, MATERIALS, PROGRESS, PROFILE }
@@ -71,13 +74,18 @@ private sealed interface Route {
     data class Detail(val optionId: String) : Route
     data object Quiz : Route
     data class QuizResult(val attemptId: String) : Route
-    data class QuizAnswers(val attemptId: String, val fromHistory: Boolean) : Route
+    data class QuizAnswers(val attemptId: String, val backTo: Route) : Route
     data object QuizHistory : Route
+    data object History : Route
+    data object GuideInfo : Route
+    data object Help : Route
+    data object About : Route
+    data object Sources : Route
 }
 
 /**
- * Kerangka utama setelah masuk (Fase 3): tab Beranda/Materi/Progress/Profil,
- * progress dimuat dari Supabase. Progress rinci dan profil lengkap Fase 5.
+ * Kerangka utama setelah masuk: tab Beranda/Materi/Progress/Profil,
+ * progress, kuis, dan profil dimuat dari Supabase (Fase 3-5).
  */
 @Composable
 fun MainShell(
@@ -87,8 +95,13 @@ fun MainShell(
 ) {
     val repository = remember { ProgressRepository() }
     val quizRepository = remember { QuizRepository() }
+    val profileRepository = remember { ProfileRepository() }
+    var currentProfile by remember(profile.id) { mutableStateOf(profile) }
+    var savingName by remember { mutableStateOf(false) }
+    var nameError by remember { mutableStateOf<String?>(null) }
+    var nameSaved by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    var completed by remember { mutableStateOf<Set<String>?>(null) }
+    var progressRows by remember { mutableStateOf<List<SectionProgress>?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
     var tab by remember { mutableStateOf(Tab.HOME) }
     var route by remember { mutableStateOf<Route>(Route.Root) }
@@ -105,10 +118,7 @@ fun MainShell(
     LaunchedEffect(session.userId, reloadKey) {
         loadError = null
         try {
-            completed = repository.fetchProgress(session)
-                .filter { it.completed }
-                .map { it.optionId }
-                .toSet()
+            progressRows = repository.fetchProgress(session)
             quizAttempts = quizRepository.fetchAttempts(session)
         } catch (e: AuthException) {
             loadError = e.friendlyMessage
@@ -123,7 +133,8 @@ fun MainShell(
     fun completeCurrent(optionId: String) {
         val found = PakarContent.section(optionId) ?: return
         val (module, section) = found
-        val current = completed ?: return
+        val current = progressRows?.filter { it.completed }
+            ?.map { it.optionId }?.toSet() ?: return
         fun advance(newCompleted: Set<String>) {
             val next = module.sections.firstOrNull {
                 it.optionId !in newCompleted && it.optionId != optionId
@@ -145,9 +156,12 @@ fun MainShell(
         detailError = null
         scope.launch {
             try {
-                repository.markCompleted(session, module.id, section.optionId)
+                val row = repository.markCompleted(
+                    session, module.id, section.optionId,
+                )
+                progressRows = progressRows.orEmpty()
+                    .filterNot { it.optionId == optionId } + row
                 val updated = current + optionId
-                completed = updated
                 advance(updated)
             } catch (e: AuthException) {
                 detailError = e.friendlyMessage
@@ -179,9 +193,25 @@ fun MainShell(
         }
     }
 
+    fun saveName(name: String) {
+        savingName = true
+        nameError = null
+        nameSaved = false
+        scope.launch {
+            try {
+                currentProfile = profileRepository.updateFullName(session, name)
+                nameSaved = true
+            } catch (e: AuthException) {
+                nameError = e.friendlyMessage
+            } finally {
+                savingName = false
+            }
+        }
+    }
+
     val content: @Composable () -> Unit = {
         when {
-            loadError != null && completed == null -> Column(
+            loadError != null && progressRows == null -> Column(
                 modifier = Modifier.fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
                     .padding(horizontal = 24.dp, vertical = 32.dp),
@@ -207,15 +237,17 @@ fun MainShell(
                     shape = RoundedCornerShape(99.dp),
                 ) { Text(stringResource(R.string.retry)) }
             }
-            completed == null || quizAttempts == null ->
+            progressRows == null || quizAttempts == null ->
                 LoadingScreen(stringResource(R.string.progress_loading))
             else -> {
-                val done = completed.orEmpty()
+                val rows = progressRows.orEmpty()
+                val done = rows.filter { it.completed }
+                    .map { it.optionId }.toSet()
                 val attempts = quizAttempts.orEmpty()
                 when (val current = route) {
                     Route.Root -> when (tab) {
                         Tab.HOME -> HomeScreen(
-                            profile = profile,
+                            profile = currentProfile,
                             completed = done,
                             quizAttempts = attempts,
                             onStartLearning = {
@@ -232,14 +264,25 @@ fun MainShell(
                         Tab.MATERIALS -> MaterialsHubScreen(done) {
                             route = Route.Overview(it)
                         }
-                        Tab.PROGRESS -> ProgressSummaryScreen(
-                            completed = done,
+                        Tab.PROGRESS -> ProgressScreen(
+                            rows = rows,
                             quizAttempts = attempts,
-                            onOpenQuizHistory = { route = Route.QuizHistory },
+                            onOpenModule = { route = Route.Overview(it) },
+                            onOpenQuiz = { startQuiz() },
+                            onOpenHistory = { route = Route.History },
                         )
-                        Tab.PROFILE -> ProfileSummaryScreen(
-                            profile = profile,
+                        Tab.PROFILE -> ProfileScreen(
+                            profile = currentProfile,
                             email = session.email,
+                            savingName = savingName,
+                            nameError = nameError,
+                            nameSaved = nameSaved,
+                            onSaveName = { saveName(it) },
+                            onOpenHistory = { route = Route.History },
+                            onOpenGuide = { route = Route.GuideInfo },
+                            onOpenHelp = { route = Route.Help },
+                            onOpenAbout = { route = Route.About },
+                            onOpenSources = { route = Route.Sources },
                             onLogout = { confirmLogout = true },
                         )
                     }
@@ -299,11 +342,11 @@ fun MainShell(
                             BackHandler { route = Route.Root }
                             QuizResultScreen(
                                 attempt = attempt,
-                                participantName = profile.fullName,
+                                participantName = currentProfile.fullName,
                                 isFirstAttempt = attempts.firstOrNull()?.id ==
                                     attempt.id,
                                 onShowAnswers = {
-                                    route = Route.QuizAnswers(attempt.id, false)
+                                    route = Route.QuizAnswers(attempt.id, Route.QuizResult(attempt.id))
                                 },
                                 onRetry = { startQuiz() },
                                 onHome = { tab = Tab.HOME; route = Route.Root },
@@ -317,13 +360,7 @@ fun MainShell(
                         if (attempt == null) {
                             route = Route.Root
                         } else {
-                            val back: () -> Unit = {
-                                route = if (current.fromHistory) {
-                                    Route.QuizHistory
-                                } else {
-                                    Route.QuizResult(attempt.id)
-                                }
-                            }
+                            val back: () -> Unit = { route = current.backTo }
                             BackHandler { back() }
                             QuizAnswerSheetScreen(attempt = attempt, onBack = back)
                         }
@@ -335,9 +372,51 @@ fun MainShell(
                             onBack = { route = Route.Root },
                             onStart = { startQuiz() },
                             onOpen = {
-                                route = Route.QuizAnswers(it.id, true)
+                                route = Route.QuizAnswers(it.id, Route.QuizHistory)
                             },
                         )
+                    }
+                    Route.History -> {
+                        BackHandler { route = Route.Root }
+                        HistoryScreen(
+                            rows = rows,
+                            quizAttempts = attempts,
+                            onBack = { route = Route.Root },
+                            onOpenModule = { route = Route.Overview(it) },
+                            onOpenAttempt = {
+                                route = Route.QuizAnswers(it.id, Route.History)
+                            },
+                        )
+                    }
+                    Route.GuideInfo -> {
+                        BackHandler { route = Route.Root }
+                        GuideScreen(
+                            loading = false,
+                            errorMessage = null,
+                            onStartLearning = { route = Route.Root },
+                            buttonLabel = stringResource(
+                                R.string.guide_back_profile,
+                            ),
+                            onBack = { route = Route.Root },
+                        )
+                    }
+                    Route.Help -> {
+                        BackHandler { route = Route.Root }
+                        HelpScreen(onBack = { route = Route.Root })
+                    }
+                    Route.About -> {
+                        BackHandler { route = Route.Root }
+                        AboutScreen(
+                            versionName = LocalContext.current.packageManager
+                                .getPackageInfo(
+                                    LocalContext.current.packageName, 0,
+                                ).versionName.orEmpty(),
+                            onBack = { route = Route.Root },
+                        )
+                    }
+                    Route.Sources -> {
+                        BackHandler { route = Route.Root }
+                        SourcesScreen(onBack = { route = Route.Root })
                     }
                 }
             }
@@ -424,182 +503,3 @@ fun MainShell(
     }
 }
 
-@Composable
-private fun ProgressSummaryScreen(
-    completed: Set<String>,
-    quizAttempts: List<QuizAttempt>,
-    onOpenQuizHistory: () -> Unit,
-) {
-    val total = PakarContent.totalSections
-    val done = PakarContent.modules.sumOf { module ->
-        module.sections.count { it.optionId in completed }
-    }
-    Column(
-        modifier = Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-            Text(
-                stringResource(R.string.tab_progress),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(20.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        "${if (total == 0) 0 else done * 100 / total}%",
-                        style = MaterialTheme.typography.displaySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    LinearProgressIndicator(
-                        progress = { if (total == 0) 0f else done.toFloat() / total },
-                        modifier = Modifier.fillMaxWidth().height(10.dp)
-                            .clip(RoundedCornerShape(99.dp)),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        stringResource(R.string.home_progress_sections, done, total),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Spacer(Modifier.height(16.dp))
-            PakarContent.modules.forEach { module ->
-                val moduleDone = module.sections.count { it.optionId in completed }
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
-                    ),
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(module.title, style = MaterialTheme.typography.titleMedium)
-                        Spacer(Modifier.height(8.dp))
-                        LinearProgressIndicator(
-                            progress = {
-                                moduleDone.toFloat() / module.sections.size
-                            },
-                            modifier = Modifier.fillMaxWidth().height(8.dp)
-                                .clip(RoundedCornerShape(99.dp)),
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            stringResource(
-                                R.string.home_module_sections,
-                                moduleDone, module.sections.size,
-                            ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-                Spacer(Modifier.height(12.dp))
-            }
-            QuizProgressCard(quizAttempts, onOpenQuizHistory)
-        }
-    }
-}
-
-@Composable
-private fun QuizProgressCard(
-    quizAttempts: List<QuizAttempt>,
-    onOpenQuizHistory: () -> Unit,
-) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(modifier = Modifier.padding(16.dp)) {
-            Text(
-                stringResource(R.string.quiz_progress_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                if (quizAttempts.isEmpty()) {
-                    stringResource(R.string.quiz_progress_not_done)
-                } else {
-                    stringResource(
-                        R.string.quiz_progress_done,
-                        formatScorePercent(quizAttempts.first().scorePercent),
-                        quizAttempts.first().category,
-                        quizAttempts.size,
-                    )
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(12.dp))
-            OutlinedButton(
-                onClick = onOpenQuizHistory,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(99.dp),
-            ) { Text(stringResource(R.string.quiz_open_history)) }
-        }
-    }
-}
-
-@Composable
-private fun ProfileSummaryScreen(
-    profile: UserProfile,
-    email: String,
-    onLogout: () -> Unit,
-) {
-    Column(
-        modifier = Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-            Text(
-                stringResource(R.string.profile_title),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(20.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(profile.fullName, style = MaterialTheme.typography.titleLarge)
-                    if (email.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            stringResource(R.string.profile_email, email),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
-            }
-            Spacer(Modifier.height(24.dp))
-            OutlinedButton(
-                onClick = onLogout,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(99.dp),
-            ) { Text(stringResource(R.string.auth_logout)) }
-        }
-    }
-}
