@@ -72,7 +72,8 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 | 1B.1 – 1B.6 Fondasi desain premium | selesai | 2026-12-11; revisi pemilik |
 | 2.1 – 2.4 Akun | selesai | 2026-12-11; serialization 1.13.0 → 1.11.0 |
 | 2.5 Pengarahan setelah masuk | kode selesai | Menunggu uji pemilik di HP (syarat selesai) |
-| 3.1 – 3.5 Materi | belum | |
+| 3.1 – 3.4 Materi | selesai | 2026-12-11; isi dijaga MateriTest |
+| 3.5 LearningRepository | kode selesai | Menunggu uji pemilik di HP (syarat selesai) |
 | 4.1 – 4.4 Kuis | belum | |
 | 5.1 – 5.4 Profil dan progress | belum | |
 | 6.1 – 6.4 Dashboard admin | belum | |
@@ -438,3 +439,78 @@ Token akses pemilik tidak ditulis ke berkas mana pun.
   export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
   ./gradlew assembleDebug lintDebug testDebugUnitTest --max-workers=2
   ```
+
+### 2026-12-11 — Tahap 3: Materi (dengan desain premium)
+
+Keputusan pemilik di awal tahap: **"Lupa kata sandi" disembunyikan.** Tautannya di
+layar Masuk diganti catatan "Lupa kata sandi? Hubungi peneliti untuk mengatur ulang.";
+layar dan kodenya tetap ada tetapi tidak terjangkau (bisa diaktifkan lagi bila SMTP
+dan halaman atur-ulang disiapkan). Dicatat di `plan.md` bagian 1 dan 4.6.
+
+Permintaan pemilik "generate gambar kalau ada yang kurang pas": di sesi ini tidak
+tersedia alat pembuat gambar raster, jadi tidak ada gambar baru yang dibuat. Ilustrasi
+yang kurang pas dan usulan prompt untuk membuatnya dicatat di `flaky.md` butir 29.
+
+#### 3.1 Materi.kt — selesai
+
+- `domain/Materi.kt`: model `Modul` → `Bagian` → `Blok` (paragraf, daftar, langkah,
+  kartu, catatan ⓘ, ilustrasi, sumber). Isi 4 modul disalin kata per kata dari
+  `docs/revisi_materi.txt`, termasuk salah ketik di dokumen (tidak diperbaiki; daftar di
+  `flaky.md` butir 28). Pengolahan bentuk saja dicatat di butir 26.
+- Pemetaan ilustrasi: modul 1 `img_medical_anatomy`; modul 2 `img_clay_kenali_kondisi`
+  dan `img_clay_sadari` (bagian SADARI); modul 3 `img_care_consultation`; modul 4
+  `img_clay_lifestyle_nutrition` (sampul + pola makan), `_activity`, `_stress`, `_rest`.
+- `TataCara` dan `SumberDanCatatan` (teks "Sumber & catatan" versi revisi) di berkas
+  yang sama.
+- `MateriTest` (4 uji) memeriksa bahwa **setiap** teks materi, tata cara, catatan, dan
+  soal ada di dokumen sumber (mengabaikan spasi dan huruf besar-kecil). Dicoba negatif:
+  mengganti "tingan" menjadi "ringan" membuat pembandingan gagal.
+
+#### 3.2 BankSoal.kt — selesai
+
+- 14 pernyataan persis dari tabel dokumen; kunci Benar untuk 1, 3, 4, 5, 6, 7, 8, 10, 11,
+  13, 14 dan Salah untuk 2, 9, 12; "Sumber soal: diadaptasi dari Sugiharto (2014)."
+  Diuji di `MateriTest`.
+
+#### 3.3 Layar Guide dan Home — selesai
+
+- Panduan: ilustrasi `img_guide_support`, "Tata Cara Penggunaan", langkah bernomor,
+  tombol "Lanjut ke Beranda" yang mengisi `profiles.onboarding_completed = true`
+  (PATCH, hanya kolom itu) lalu ke Beranda; panduan tidak tampil lagi.
+- Beranda: logo UMPKU, "Halo, {nama lengkap}", "Selamat datang di PAKAR.", kartu
+  sorotan progres materi, tata cara dengan tombol "Mulai Belajar" di bawahnya (membuka
+  materi pertama yang belum selesai), pilihan materi, kartu "Sumber & catatan".
+- Navigasi bawah pasien melayang (Beranda, Materi, Kuis, Profil) dengan penanda kapsul
+  berpegas dan tirai krem; pindah tab memakai pudar-silang. Kuis masih layar sementara
+  (Tahap 4); Profil masih layar akun sementara dengan tombol Keluar (Tahap 5).
+
+#### 3.4 MaterialList, MaterialDetail, pop-up — selesai
+
+- Daftar Materi: kartu progres (bilah gradasi bergerak naik), 4 kartu modul besar
+  dengan ilustrasi utuh dan chip "Selesai dibaca"/"Belum dibaca" (kilau saat memuat,
+  galat + "Coba lagi").
+- Detail Materi: sampul, judul serif, bagian-bagian dengan komponen premium (kartu
+  bernomor, butir berpoin, langkah SADARI bergaris waktu, catatan ⓘ, sumber miring).
+- Pop-up "Materi sudah selesai dibaca" berupa lembar bawah dengan centang yang
+  tergambar; muncul otomatis sekali saat pasien menggulir sampai akhir (bila belum
+  selesai). Modul baru tercatat setelah tombol "Tandai selesai" ditekan. Setelah
+  tersimpan: "Lanjut ke Materi n" / "Kerjakan kuis" (modul 4) atau kembali ke daftar.
+
+#### 3.5 LearningRepository — kode selesai, menunggu uji HP
+
+- `GET learning_progress?user_id=eq.<id>` dan `POST learning_progress`
+  (`{"user_id","module_id"}`; `completed_at` diisi server). 409 (sudah ada) dianggap
+  berhasil. Cache progres dibersihkan saat keluar.
+- `LearningRepositoryTest` (5 uji, MockEngine). Tidak ada penulisan ke database
+  sungguhan.
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`.
+  63 uji, 0 gagal. Lint: 0 errors, 31 warnings (versi lebih baru, ikon, bitmap di
+  folder tanpa densitas, `allowBackup`); peringatan "sumber daya tidak dipakai" hilang
+  karena semua ilustrasi kini dipakai.
+- Roborazzi: 14 gambar `materi_*.png` diperiksa (Panduan, Beranda biasa/penuh/font
+  1,3, Daftar Materi biasa/galat di layar kecil, keempat modul penuh, modul 2 font 1,3,
+  pop-up siap/galat/tersimpan). Perbaikan dari pemeriksaan: navigasi bawah dibuat
+  pekat dengan tirai krem (sebelumnya teks tembus samar); teks kartu progres saat galat.

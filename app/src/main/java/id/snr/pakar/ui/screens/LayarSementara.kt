@@ -22,9 +22,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.snr.pakar.data.model.Peran
 import id.snr.pakar.data.repository.AuthRepository
+import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.data.session.Sesi
 import id.snr.pakar.ui.components.HeroCard
 import id.snr.pakar.ui.components.InfoNote
+import id.snr.pakar.ui.components.LocalRuangBawah
 import id.snr.pakar.ui.components.PAKARBackground
 import id.snr.pakar.ui.components.PAKARSecondaryButton
 import id.snr.pakar.ui.components.PAKARTopBar
@@ -37,7 +39,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun LayarSementara(
     judul: String,
-    onBack: () -> Unit,
+    onBack: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     PAKARBackground(modifier) {
@@ -47,7 +49,7 @@ fun LayarSementara(
                 modifier = Modifier.padding(PAKARDimens.TepiLayar),
                 verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarKartu),
             ) {
-                SectionCard(modifier = Modifier.munculBerurutan(0)) {
+                SectionCard(modifier = Modifier.munculBerurutan(0), overline = "Segera hadir") {
                     Text(text = "Layar ini belum dibuat.", style = MaterialTheme.typography.bodyLarge)
                 }
             }
@@ -55,7 +57,10 @@ fun LayarSementara(
     }
 }
 
-class AkunSementaraViewModel(private val repo: AuthRepository) : ViewModel() {
+class AkunSementaraViewModel(
+    private val repo: AuthRepository,
+    private val learning: LearningRepository,
+) : ViewModel() {
     val sesi = repo.sesi
     var keluarSelesai by mutableStateOf(false)
         private set
@@ -63,13 +68,14 @@ class AkunSementaraViewModel(private val repo: AuthRepository) : ViewModel() {
     fun keluar() {
         viewModelScope.launch {
             repo.keluar()
+            learning.bersihkan()
             keluarSelesai = true
         }
     }
 }
 
 /**
- * Pengganti sementara untuk Panduan, Beranda, dan Dashboard admin (Tahap 3 dan 6).
+ * Pengganti sementara untuk Profil (Tahap 5) dan Dashboard admin (Tahap 6).
  * Menunjukkan akun yang masuk dan perannya, agar alur masuk dan pengarahan (langkah 2.5)
  * bisa diuji di HP. Tombol Keluar di sini sementara; versi akhirnya di Profil (5.4).
  */
@@ -78,7 +84,7 @@ fun LayarAkunSementara(
     judul: String,
     onKeluar: () -> Unit,
 ) {
-    val vm = pakarViewModel { AkunSementaraViewModel(it.authRepository) }
+    val vm = pakarViewModel { AkunSementaraViewModel(it.authRepository, it.learningRepository) }
     val sesi by vm.sesi.collectAsState(initial = null)
     if (vm.keluarSelesai) {
         LaunchedEffect(Unit) { onKeluar() }
@@ -102,7 +108,8 @@ fun LayarAkunSementaraKonten(
                     .weight(1f)
                     .verticalScroll(gulir)
                     .navigationBarsPadding()
-                    .padding(PAKARDimens.TepiLayar),
+                    .padding(PAKARDimens.TepiLayar)
+                    .padding(bottom = LocalRuangBawah.current),
                 verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarKartu + 4.dp),
             ) {
                 HeroCard(Modifier.munculBerurutan(0)) {

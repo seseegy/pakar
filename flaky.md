@@ -219,7 +219,7 @@ Tingkat dampak:
 - Bayangan berwarna anggur hanya tampil di Android 9 ke atas; di Android 7–8 bayangan
   tetap ada tetapi berwarna abu (keterbatasan sistem).
 
-### 22. "Lupa kata sandi" belum bisa dipakai sungguhan — Tahan (pemilik, sebelum rekrut)
+### 22. "Lupa kata sandi" — SELESAI (dijawab pemilik, 2026-12-11: disembunyikan)
 
 - **Temuan (dibaca dari pengaturan Auth project):** `site_url` masih
   `http://localhost:3000`, daftar URL pengalihan kosong, dan tidak ada SMTP sendiri
@@ -232,7 +232,8 @@ Tingkat dampak:
      balik ke aplikasi + layar "kata sandi baru"). Butuh langkah tambahan.
   2. Sembunyikan "Lupa kata sandi?" dan minta pasien menghubungi peneliti; peneliti
      mengatur ulang lewat dashboard Supabase. Paling sederhana.
-- **Yang perlu dijawab:** pilihan 1 atau 2. Saya tidak mengubah pengaturan Supabase.
+- **Jawaban pemilik:** pilihan 2. Tautan disembunyikan; pasien menghubungi peneliti.
+  Peneliti mengatur ulang kata sandi di dashboard Supabase (Authentication → Users).
 
 ### 23. Uji alur akun di HP (syarat selesai 2.5) — Tahan (pemilik)
 
@@ -255,6 +256,76 @@ Tingkat dampak:
 - Panduan, Beranda, dan Dashboard admin masih layar sementara berisi nama, peran,
   dan tombol Keluar, agar alur 2.5 bisa diuji. Tombol Keluar sungguhan ada di Profil
   (5.4). Akan diganti saat tahapnya dikerjakan.
+
+### 26. Pengolahan bentuk teks materi — Info (langkah 3.1)
+
+Isi tidak diubah. Yang diolah hanya bentuknya, dan semuanya dijaga `MateriTest`:
+- Spasi ganda dirapatkan; spasi sebelum titik dihapus ("pola makan ." → "pola makan.").
+- Daftar yang di dokumen dipisah koma ditampilkan sebagai butir; huruf pertama butir
+  dikapitalkan ("penggunaan terapi sulih estrogen" → "Penggunaan ...").
+- Paragraf pertama modul 1 dipecah dua di batas kalimat agar enak dibaca.
+- Modul 3: di dokumen, "Komunikasi dengan tenaga kesehatan / Jangan ragu bertanya dan
+  menyampaikan keluhan." tertulis dua kali berturut-turut (judul bagian, lalu kartu).
+  Ditampilkan sekali sebagai judul bagian + kartu, tanpa paragraf yang sama persis.
+- Kalimat pengantar "Perubahan payudara yang perlu diperhatikan:" dan "Segera temui
+  tenaga Kesehatan ... bila kamu menemukan:" dijadikan judul kartu daftar.
+
+### 27. "4 langkah" tetapi hanya 3 langkah — Lewati (pemilik)
+
+- Dokumen revisi menulis "4 langkah mudah belajar Bersama PAKAR" tetapi tabelnya hanya
+  memuat 3 langkah (Mulai dari Beranda, Baca materi, Kerjakan kuis). Aplikasi lama punya
+  langkah ke-4 "Pantau Progress" yang tidak ada di dokumen.
+- **Sementara:** ditampilkan persis seperti dokumen (judul "4 langkah", 3 langkah).
+- **Yang perlu dijawab:** ubah judul menjadi "3 langkah", atau tambahkan langkah ke-4
+  (sebutkan judul dan kalimatnya). Keduanya mengubah teks terkunci, jadi perlu pemilik.
+
+### 28. Salah ketik di dokumen materi — Lewati (pemilik/ahli)
+
+Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah di
+`domain/Materi.kt` dan `docs/revisi_materi.txt` bersamaan (MateriTest akan menjaga):
+- Modul 1: kalimat terakhir paragraf pertama tanpa titik; "nyeri dan kelelahan cemas"
+  (koma hilang antara "kelelahan" dan "cemas").
+- Modul 2: "Memiliki factor Risiko" (faktor risiko); "cairan dari putting" (puting);
+  "tenaga Kesehatan" (huruf besar, 3 kali); "SADARI Adalah"; "dengan Gerakan memutar";
+  "menemukan Langkah yang tepat"; beberapa kalimat catatan tanpa titik.
+- Modul 3: "Jadwal pengobatan dan control rutin" (kontrol); kalimat pengantar tanpa titik.
+- Modul 4: "Olahraga tingan" (ringan); "Mengelola stress" (stres); kalimat tanpa titik.
+- Tata cara: "belajar Bersama PAKAR" (bersama).
+
+### 29. Ilustrasi yang kurang pas dan usulan prompt — Lewati (pemilik)
+
+- Pemilik meminta "generate gambar kalau ada yang kurang pas". Sesi ini tidak punya
+  alat pembuat gambar, jadi gambar lama tetap dipakai. Yang kurang pas:
+  1. `img_guide_support` (Panduan): ada kotak putih di dalam gambar di belakang tokoh.
+  2. `img_care_consultation` (modul 3): layar tablet berisi diagram organ perut.
+  3. `img_clay_kenali_kondisi` (modul 2): disebut kurang sesuai di dokumen revisi.
+- Bila pemilik membuat gambar dengan alat AI, berikut prompt yang serasi dengan gaya
+  lama (simpan JPG 1376×768, nama berkas sama, lalu cukup ganti berkasnya):
+  - Gaya dasar (tambahkan ke semua prompt): "3D clay render, soft pastel pink and cream
+    palette (#F9DDE9, #F7F1EB, accents #B91F55), gentle studio lighting, rounded cute
+    characters, Indonesian woman wearing a soft pink hijab, clean minimal background,
+    no text, no logos, 16:9".
+  - Panduan: "a young woman holding a smartphone and smiling, standing in a calm pink
+    room, upper body, centered".
+  - Perawatan dan Dukungan: "a female doctor in a white coat talking warmly with a
+    patient and her family member at a desk, the doctor holds a tablet showing a simple
+    calendar and checklist (no anatomy)".
+  - Kenali Kondisimu: "a woman sitting at a table reading a pink breast-cancer-awareness
+    leaflet with a pink ribbon, a small mirror and a notebook with a checklist nearby".
+
+### 30. Uji progres materi di HP (syarat selesai 3.5) — Tahan (pemilik)
+
+- Di HP: masuk sebagai pasien → buka Materi 1 → gulir sampai akhir → pop-up muncul →
+  "Tandai selesai" → di dashboard Supabase, tabel `learning_progress` punya baris
+  `module_id = 1` untuk akun itu, dan chip di Beranda/Materi berubah "Selesai dibaca".
+- Juga cek: panduan hanya tampil sekali (`profiles.onboarding_completed` menjadi true).
+
+### 31. Teks antarmuka di luar dokumen — Info
+
+- Beberapa teks pendek antarmuka dibuat pengembang karena dokumen tidak menyebutnya:
+  "Selamat datang di PAKAR." (dokumen hanya menyebut ada kalimat selamat datang),
+  "Lanjut ke Beranda", "Tandai selesai", "Baca lagi", "Akhir materi", judul layar, dan
+  pesan galat. Semuanya bukan isi materi dan bisa diganti pemilik.
 
 ## Info (tidak perlu jawaban)
 

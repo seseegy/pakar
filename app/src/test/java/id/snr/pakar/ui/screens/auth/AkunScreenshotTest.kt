@@ -74,7 +74,7 @@ class AkunScreenshotTest {
 
     @Composable
     private fun Login(k: KeadaanLogin) =
-        LoginKonten(k, kosong, kosong, onMasuk = {}, onDaftar = {}, onLupaSandi = {})
+        LoginKonten(k, kosong, kosong, onMasuk = {}, onDaftar = {})
 
     @Test
     fun login() = ambil("akun_login") { Login(KeadaanLogin()) }

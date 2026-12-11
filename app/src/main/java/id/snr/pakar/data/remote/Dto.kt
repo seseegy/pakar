@@ -84,3 +84,19 @@ data class ProfileInsertDto(
     @SerialName("full_name") val fullName: String,
     @SerialName("consent_given_at") val consentGivenAt: String?,
 )
+
+@Serializable
+data class ProfileUpdateDto(@SerialName("onboarding_completed") val onboardingCompleted: Boolean)
+
+@Serializable
+data class LearningProgressDto(
+    @SerialName("module_id") val moduleId: Int,
+    @SerialName("completed_at") val completedAt: String? = null,
+)
+
+/** Hanya user_id dan module_id; completed_at diisi server (default now()). */
+@Serializable
+data class LearningProgressInsertDto(
+    @SerialName("user_id") val userId: String,
+    @SerialName("module_id") val moduleId: Int,
+)

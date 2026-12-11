@@ -6,6 +6,7 @@ import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import io.ktor.client.request.patch
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 
@@ -26,6 +27,32 @@ class RestApi(private val http: HttpClient) {
             parameter("select", KOLOM_PROFIL)
             setBody(profil)
         }.pastikanBerhasil().body<List<ProfileDto>>().first()
+
+    /** Menandai panduan sudah dilihat (kolom yang boleh diubah pasien: lihat migration). */
+    suspend fun tandaiPanduanSelesai(accessToken: String, userId: String) {
+        http.patch("rest/v1/profiles") {
+            bearerAuth(accessToken)
+            parameter("id", "eq.$userId")
+            header("Prefer", "return=minimal")
+            setBody(ProfileUpdateDto(onboardingCompleted = true))
+        }.pastikanBerhasil()
+    }
+
+    suspend fun ambilProgres(accessToken: String, userId: String): List<LearningProgressDto> =
+        http.get("rest/v1/learning_progress") {
+            bearerAuth(accessToken)
+            parameter("user_id", "eq.$userId")
+            parameter("select", "module_id,completed_at")
+            parameter("order", "module_id.asc")
+        }.pastikanBerhasil().body()
+
+    suspend fun tambahProgres(accessToken: String, baris: LearningProgressInsertDto) {
+        http.post("rest/v1/learning_progress") {
+            bearerAuth(accessToken)
+            header("Prefer", "return=minimal")
+            setBody(baris)
+        }.pastikanBerhasil()
+    }
 
     private companion object {
         const val KOLOM_PROFIL = "id,full_name,role,onboarding_completed,consent_given_at,created_at"

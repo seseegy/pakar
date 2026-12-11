@@ -6,6 +6,7 @@ import id.snr.pakar.data.remote.RestApi
 import id.snr.pakar.data.remote.SupabaseConfig
 import id.snr.pakar.data.remote.buatHttpClient
 import id.snr.pakar.data.repository.AuthRepository
+import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.data.session.SessionManager
 import io.ktor.client.engine.android.Android
 
@@ -16,12 +17,16 @@ class AppContainer(context: Context) {
 
     val sessionManager = SessionManager(context)
 
+    private val restApi by lazy { RestApi(http) }
+
     val authRepository: AuthRepository by lazy {
         AuthRepository(
             authApi = AuthApi(http),
-            restApi = RestApi(http),
+            restApi = restApi,
             penyimpanan = sessionManager,
             terkonfigurasi = config.siap,
         )
     }
+
+    val learningRepository: LearningRepository by lazy { LearningRepository(authRepository, restApi) }
 }

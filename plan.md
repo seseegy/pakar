@@ -37,6 +37,7 @@ Aturan main:
 | Kuis | Terbuka: bisa kapan saja, bisa berulang. Analisis memakai skor pengerjaan pertama |
 | Data yang dikumpulkan | Nama, email, persetujuan, waktu selesai modul, jawaban dan skor kuis |
 | Login | Email dan kata sandi saja untuk saat ini |
+| Lupa kata sandi | Disembunyikan dari layar Masuk; pasien menghubungi peneliti, peneliti mengatur ulang di dashboard Supabase (keputusan 2026-12-11) |
 | Ilustrasi | Memakai gambar lama di `app/src/main/res/drawable/` |
 | Hak cipta | Atas nama pemilik (SNR), diurus pihak lain |
 | Pengujian | Tampilan diperiksa lewat gambar di mesin pengembang; sisanya diuji pemilik di HP |
@@ -358,9 +359,9 @@ Isi tiap layar mengikuti `docs/revisi_materi.txt`.
 | Layar | Isi wajib |
 |---|---|
 | Splash | Gambar `img_splash_welcome`, logo UM PKU, nama aplikasi |
-| Login | Email, kata sandi, tombol Masuk, tautan Daftar dan Lupa kata sandi |
+| Login | Email, kata sandi, tombol Masuk, tautan Daftar; catatan "Lupa kata sandi? Hubungi peneliti" |
 | Register | Nama lengkap, email, kata sandi, teks persetujuan, kotak centang wajib, tombol Daftar |
-| ForgotPassword | Email, tombol kirim tautan, pesan setelah terkirim |
+| ForgotPassword | Dibuat tetapi disembunyikan (keputusan pemilik); aktif lagi bila SMTP dan halaman atur-ulang disiapkan |
 | Guide | "4 langkah mudah belajar bersama PAKAR", ilustrasi `img_guide_support` |
 | Home | "Halo, {nama}", tata cara, tombol Mulai Belajar, pilihan materi, teks Sumber & catatan versi revisi, logo UM PKU |
 | MaterialList | 4 modul dengan ilustrasi dan tanda selesai/belum |
@@ -524,12 +525,13 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 
 ### Tahap 3 — Materi
 
-- [ ] 3.1 `Materi.kt`: isi 4 modul dari `revisi_materi.txt`, dipetakan ke ilustrasi.
-- [ ] 3.2 `BankSoal.kt`: 14 pernyataan dan kunci.
-- [ ] 3.3 Layar Guide dan Home.
-- [ ] 3.4 Layar MaterialList dan MaterialDetail, pop-up materi selesai.
+- [x] 3.1 `Materi.kt`: isi 4 modul dari `revisi_materi.txt`, dipetakan ke ilustrasi.
+- [x] 3.2 `BankSoal.kt`: 14 pernyataan dan kunci.
+- [x] 3.3 Layar Guide dan Home.
+- [x] 3.4 Layar MaterialList dan MaterialDetail, pop-up materi selesai.
 - [ ] 3.5 `LearningRepository`: kirim dan baca `learning_progress`.
       Syarat selesai: menekan tombol pada pop-up menambah baris di `learning_progress`.
+      (Kode selesai dan diuji dengan server tiruan; menunggu uji pemilik di HP.)
 
 ### Tahap 4 — Kuis
 

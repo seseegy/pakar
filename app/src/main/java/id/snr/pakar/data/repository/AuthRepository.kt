@@ -87,6 +87,21 @@ class AuthRepository(
         simpanProfil(s, profil)
     }.onFailure { if (it is GalatAkun.SesiBerakhir || it is GalatAkun.ProfilTidakLengkap) penyimpanan.hapus() }
 
+    /** Menandai panduan sudah dilihat agar tidak tampil lagi (profiles.onboarding_completed). */
+    suspend fun selesaikanPanduan(): Result<Unit> = jalankan {
+        denganToken { token ->
+            val s = penyimpanan.ambil() ?: throw GalatAkun.SesiBerakhir()
+            restApi.tandaiPanduanSelesai(token, s.userId)
+        }
+        penyimpanan.ambil()?.let { penyimpanan.simpan(it.copy(onboardingCompleted = true)) }
+    }
+
+    /** Id pengguna yang sedang masuk, atau galat bila belum masuk. */
+    internal suspend fun idPengguna(): String = penyimpanan.ambil()?.userId ?: throw GalatAkun.SesiBerakhir()
+
+    /** Menjalankan [blok] dan membungkus galat menjadi [GalatAkun] (dipakai repository lain). */
+    internal suspend fun <T> jalankanAman(blok: suspend () -> T): Result<T> = jalankan(blok)
+
     /** Mengirim tautan pemulihan kata sandi ke email. */
     suspend fun pulihkanKataSandi(email: String): Result<Unit> = jalankan {
         authApi.pulihkan(email.trim())

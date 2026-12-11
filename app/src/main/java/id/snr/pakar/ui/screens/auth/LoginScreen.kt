@@ -1,7 +1,6 @@
 package id.snr.pakar.ui.screens.auth
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -83,12 +82,11 @@ class LoginViewModel(private val repo: AuthRepository) : ViewModel() {
     }
 }
 
-/** Layar Masuk (plan.md 4.6): email, kata sandi, tombol Masuk, tautan Daftar dan Lupa kata sandi. */
+/** Layar Masuk (plan.md 4.6): email, kata sandi, tombol Masuk, tautan Daftar. */
 @Composable
 fun LoginScreen(
     onBerhasil: (Route) -> Unit,
     onDaftar: () -> Unit,
-    onLupaSandi: () -> Unit,
 ) {
     val vm = pakarViewModel { LoginViewModel(it.authRepository) }
     LaunchedEffect(vm.keadaan.tujuan) { vm.keadaan.tujuan?.let(onBerhasil) }
@@ -98,7 +96,6 @@ fun LoginScreen(
         onSandi = vm::ubahSandi,
         onMasuk = vm::masuk,
         onDaftar = onDaftar,
-        onLupaSandi = onLupaSandi,
     )
 }
 
@@ -109,7 +106,6 @@ fun LoginKonten(
     onSandi: (String) -> Unit,
     onMasuk: () -> Unit,
     onDaftar: () -> Unit,
-    onLupaSandi: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val fokus = LocalFocusManager.current
@@ -158,9 +154,14 @@ fun LoginKonten(
                         onMasuk()
                     },
                 )
-                Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                    PAKARTextButton(text = "Lupa kata sandi?", onClick = onLupaSandi)
-                }
+                // Keputusan pemilik 2026-12-11: "Lupa kata sandi" disembunyikan; pemulihan
+                // dilakukan peneliti lewat dashboard Supabase (flaky.md butir 22).
+                Text(
+                    text = "Lupa kata sandi? Hubungi peneliti untuk mengatur ulang.",
+                    modifier = Modifier.padding(top = 4.dp),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = AbuHangat,
+                )
             }
             Spacer(Modifier.height(16.dp))
             BannerGalat(keadaan.galat)
