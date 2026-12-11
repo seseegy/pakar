@@ -1,0 +1,51 @@
+[Normal] Isi Aplikasi PAKAR
+[Normal] 0. Layar awal
+[Normal] Masuk dan mulai
+[Normal] Beranda
+[Normal] Tata cara penggunaan:
+[List Paragraph] Gambar ilustrasi nya kepotong & ada gambar ilustrasi yang belum sesuai seperti perawatan dan dukungan & kenali kondisimu
+[List Paragraph] Tata cara penggunaannya di bagian beranda, lalu dibawahnya ada tombol untuk mulai belajar
+[List Paragraph] ⁠Tambah logo umpku
+[List Paragraph] Bagian sumber & catatan. kalimat ini (Materi mengikuti dokumen materi pakar final (1). docx. Sebagian rujukan dalam dokumen masih diberi tanda [cek]. Sumber bibliografi lengkap harus dicocokkan dengan proposal dan divalidasi ahli sebelum penelitian. SADARI bukan pengganti skrining atau diagnosis. Kuis 14 item merupakan alat ukur pengetahuan versi revisi, bukan diagnosis.) diganti pakai yang ini (Materi dalam aplikasi ini disusun dari sumber ilmiah yang tercantum pada halaman Sumber. Daftar sumber lengkap mengikuti Daftar Pustaka proposal dan divalidasi oleh ahli sebelum penelitian dimulai. SADARI membantu mengenali perubahan pada payudara, tetapi bukan pengganti pemeriksaan atau diagnosis oleh tenaga kesehatan. Kuis 14 pernyataan merupakan alat ukur pengetahuan dalam penelitian ini, bukan alat diagnosis.)
+[Normal] 6. Kuis Kanker Payudara (Benar/Salah, sama dengan kuesioner)
+[Normal] Tombol jawaban: Benar atau Salah.
+[Normal] Jumlah jawaban benar : ....
+Skor = (jumlah jawaban benar ÷ 14) × 100 = ....%
+Kategori : ☐ Baik (76–100%) ☐ Cukup (56–75%) ☐ Kurang (<56%)
+[Normal] Kunci jawaban 
+Favorable, kunci Benar (skor 1 jika dijawab Benar): item 1, 3, 4, 5, 6, 7, 8, 10, 11, 13, 14.
+Unfavorable, kunci Salah (skor 1 jika dijawab Salah): item 2, 9, 12.
+[Normal] Sumber soal: diadaptasi dari Sugiharto (2014).
+[Normal] 7. Progress dan Profil
+[Normal] Progress: persentase materi yang sudah dipelajari, jumlah materi yang sudah dibaca (dari 5), dan persentase tiap materi (Kenali Kanker Payudara, Kenali Kondisimu, Perawatan dan Dukungan, Gaya Hidup dan Kesejahteraan, Kuis).
+[Normal] Profil: data diri, riwayat pembelajaran, bantuan, tentang aplikasi, keluar.
+[Normal] 8. Halaman Sumber (di dalam aplikasi)
+[Normal] Khaerunnisa et al. (2023); Samad et al. (2025); Khayati et al. (2021); Xiong et al. (2025); Sofa et al. (2024); Winarti et al. (2026); Muna et al. (2025); Sugiharto (2014).
+[TABLE 0 1x2]
+ | 
+[TABLE 1 1x2]
+ | Diatas kalimat selamat datang ada kalimat (Halo, “user”) / Pilihan materinya  / Kenali Kanker Payudara / Apa itu kanker payudara? / Kanker payudara merupakan keganasan yang berasal dari jaringan payudara, terutama epitel duktus dan lobulus. Kondisi ini terjadi akibat mutasi genetik yang menyebabkan sel tumbuh abnormal secara cepat dan tidak terkendali. Sel abnormal tersebut membentuk massa tumor, menginvasi jaringan sekitar, serta menyebar ke organ lain melalui pembuluh limfe dan darah (metastasis). Kanker payudara merupakan penyakit multifaktorial yang dipengaruhi faktor genetik, seperti mutasi gen BRCA1, BRCA2, dan TP53, faktor lingkungan, serta pola makan . Kanker payudara juga merupakan kanker yang paling sering dialami perempuan dan menjadi salah satu penyebab utama kematian akibat kanker di dunia  / Bagaimana Dampak Kanker Payudara terhadap Kualitas Hidup Pasien? / Kanker payudara tidak hanya berdampak pada kondisi fisik, tetapi juga pada kualitas hidup (quality of life) pasien, yaitu persepsi pasien terhadap kondisi hidupnya yang mencakup aspek fisik, psikologis, dan sosial. Pasien dapat mengalami nyeri dan kelelahan  cemas, perubahan citra tubuh, serta gangguan aktivitas dan hubungan sosial. Pengetahuan yang baik membantu pasien patuh dan terarah dalam pengobatan  sehingga edukasi penting untuk mendukung kualitas hidup pasien.
+[TABLE 2 1x2]
+ | Kenali Kondisimu  / Apa Saja Faktor Risiko Kanker Payudara? /      Kanker payudara dapat dipengaruhi oleh berbagai faktor, baik genetik, hormonal, maupun reproduksi. Beberapa faktor yang dapat meningkatkan risiko kanker payudara antara lain: / 1. Riwayat Keluarga dan Genetik /      Memiliki anggota keluarga dengan riwayat kanker payudara dapat meningkatkan risiko hingga 7,8 kali. Hal ini berkaitan dengan faktor keturunan dan mutasi gen BRCA1, BRCA2, serta TP53. / 2. Penggunaan Kontrasepsi Hormonal /      Penggunaan kontrasepsi hormonal dikaitkan dengan peningkatan risiko hingga 5,6 kali. Paparan hormon dari kontrasepsi dapat memengaruhi pertumbuhan sel pada jaringan payudara. / 3. Riwayat Menyusui /      Wanita yang tidak menyusui atau menyusui kurang dari 6–12 bulan memiliki risiko hingga 4,5 kali lebih besar. Menyusui dapat membantu mengurangi paparan hormon estrogen. / 4. Usia Menarche Dini /     Mengalami menstruasi pertama (menarche) sebelum usia 12 tahun dapat meningkatkan risiko hingga 3,4 kali. Hal ini karena tubuh mengalami paparan hormon estrogen lebih awal sehingga berlangsung lebih lama (Sofa et al., 2024). / Faktor hormonal dan reproduksi  / Menstruasi pertama usia dini, Menopause terlambat, Tidak menyusui, Kontrasepsi jangka panjang, penggunaan terapi sulih estrogen / Faktor gaya hidup yang dapat diubah / Merokok, Konsumsi alkohol, Makanan cepat saji dan tinggi lemak, Kurang aktivitas fisik / ⓘ Memiliki factor Risiko tidak berarti pasti terkena kanker payudara. Tetap lakukan SADARI dan periksa ke tenaga kesehatan / Tanda dan gejala  /      Perubahan payudara yang perlu diperhatikan: / Benjolan pada payudara, Ukuran, bentuk atau kesimetrisan berubah, Puting tertarik ke dalam, Cairan keluar dari puting, Kulit memerah, berkerut, atau seperti kulit jeruk, Nyeri pada payudara. / ⓘ Tidak semua benjolan pasti kanker. Bila menemukan perubahan, luka yang tidak sembuh, atau cairan dari putting, segera konsultasi dengan tenaga Kesehatan. / Pemeriksaan Payudara Sendiri (SADARI) /      SADARI Adalah melihat dan meraba payudara sendiri secara rutin. Dengan SADARI, kamu mengenal kondisi payudaramu yang normal sehingga lebih mudah menyadari bila ada perubahan. / Berdiri di depan cermin, perhatikan bentuk, ukuran, kulit, dan puting kedua payudara. / Angkat kedua tangan ke atas kepala, lalu perhatikan kembali apakah ada perubahan.  / Raba dengan ujung jari dirapatkan, raba seluruh bagian payudara dengan Gerakan memutar ke ketiak. / Perhatikan puting apakah ada cairan keluar saat tidak menyusui. / Ulangi perabaan sambil berbaring. / Kapan perlu konsultasi /      Segera temui tenaga Kesehatan (puskesmas, klinik, atau rumah sakit) bila kamu menemukan: / Benjolan pada payudara atau ketiak, Perubahan ukuran, bentuk, atau kesimetrian payudara, Puting tertarik ke dalam, Cairan keluar dari puting saat tidak menyusui, Kulit memerah, berkerut, atau seperti kulit jeruk, Bengkak atau luka yang tidak kunjung sembuh / ⓘ Jangan menunda. Pemeriksaan lebih awal membantu tenaga Kesehatan menemukan Langkah yang tepat untukmu / (setelah materi selesai ada pop up seperti “Materi sudah selesai dibaca”)
+[TABLE 3 1x2]
+ | Perawatan dan Dukungan / Kenali jenis pengobatan kanker payudara serta cara menjalani jadwal, kontrol, dan komunikasi dengan tenaga Kesehatan / Jenis pengobatan / Operasi  / Pembedahan untuk mengangkat jaringan kanker. / Kemoterapi  / Pemberian obat untuk membunuh atau menghambat pertumbuhan sel kanker. / Terapi sinar / Penggunaan sinar (radiasi) untuk menghancurkan sel kanker pada area tertentu. / Terapi hormon  / Pengobatan untuk menghambat hormon yang membantu pertumbuhan sel kanker. / Terapi target / Obat yang bekerja menyasar bagian tertentu sel kanker. / ⓘ Pilihan pengobatan disesuaikan dengan kondisi tiap pasien. / Jadwal pengobatan dan control rutin / Jadwal pengobatan / Patuhi jadwal sesuai anjuran dokter / Kontrol rutin / Lakukan pemeriksaan secara rutin / Komunikasi dengan tenaga kesehatan /      Jangan ragu bertanya dan menyampaikan keluhan. / Komunikasi dengan tenaga kesehatan / Jangan ragu bertanya dan menyampaikan keluhan. / Dukungan keluarga / Ajak keluarga mendampingi agar kamu tidak menjalaninya sendiri. / Sumber: Winarti et al. (2026); Muna et al. (2025); Xiong et al. (2025).
+[TABLE 4 1x2]
+ | Gaya Hidup dan Kesejahteraan / Pola makan yang sehat / Banyak makan sayur, buah, dan protein. Kurangi makanan tinggi lemak dan cepat saji. / Aktivitas fisik / Olahraga tingan rutin sesuai kemampuan, seperti berjalan kaki. / Mengelola stress / Cara mengelola stress seperti tarik napas dalam, beribadah, atau berbagi cerita dengan keluarga atau teman / Istirahat yang cukup  / Tidur cukup dan teratur untuk membantu pemulihan tubuh. / ⓘ Hidup sehat membantu proses pengobatan dan meningkatkan kualitas hidup. / Sumber: Sofa et al. (2024).
+[TABLE 5 1x2]
+ | Tata Cara Penggunaan (sebelum ke beranda ada tata cara penggunaannya) / 4 langkah mudah belajar Bersama PAKAR / Mulai dari Beranda / Ketuk “Mulai Belajar” atau pilih materi yang kamu butuhkan / Baca materi / Baca tiap materi sampai selesai. Kamu boleh membacanya berulang kali. / Kerjakan kuis  / Setelah membaca, kerjakan kuis 14 pernyataan Benar/Salah untuk menguji pemahamanmu.
+[TABLE 6 15x5]
+No | Pertanyaan | Benar | Salah | Nilai
+1 | Keluarnya cairan saat tidak menyusui pada puting payudara merupakan tanda dari kanker payudara |  |  | 
+2 | Adanya benjolan pada payudara merupakan tanda pasti kanker payudara |  |  | 
+3 | Bengkak dan luka yang tidak sembuh-sembuh pada payudara merupakan tanda dari kanker payudara |  |  | 
+4 | Menyusui menurunkan risiko kanker payudara |  |  | 
+5 | Salah satu keluarga yang pernah sakit kanker payudara merupakan risiko terjadinya kanker payudara |  |  | 
+6 | Mual muntah merupakan akibat dari kemoterapi |  |  | 
+7 | Olahraga merupakan salah satu pencegahan kanker payudara |  |  | 
+8 | Terapi sinar merupakan salah satu penanganan kanker payudara |  |  | 
+9 | Penanganan kanker payudara adalah dengan operasi saja |  |  | 
+10 | Kemoterapi merupakan salah satu penanganan kanker payudara |  |  | 
+11 | Pemeriksaan payudara sendiri adalah melihat dan memeriksa payudara sendiri setiap bulan |  |  | 
+12 | Pemeriksaan payudara sendiri secara rutin, tidak dapat mengetahui perubahan payudara |  |  | 
+13 | Pemeriksaan payudara sendiri bermanfaat untuk pencegahan kanker payudara |  |  | 
+14 | Pemeriksaan payudara sendiri mengajarkan perempuan untuk mengetahui payudara normal |  |  | 
