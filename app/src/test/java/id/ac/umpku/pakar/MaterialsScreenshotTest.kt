@@ -33,8 +33,10 @@ class MaterialsScreenshotTest {
                 HomeScreen(
                     profile = UserProfile("u1", "Siti Aminah", "patient", true, null),
                     completed = completed,
+                    quizAttempts = emptyList(),
                     onStartLearning = {},
                     onOpenModule = {},
+                    onOpenQuiz = {},
                 )
             }
         }

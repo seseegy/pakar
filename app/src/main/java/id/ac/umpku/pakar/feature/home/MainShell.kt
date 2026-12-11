@@ -36,6 +36,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,11 +49,18 @@ import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.AuthException
 import id.ac.umpku.pakar.data.remote.AuthSession
 import id.ac.umpku.pakar.data.remote.ProgressRepository
+import id.ac.umpku.pakar.data.remote.QuizAttempt
+import id.ac.umpku.pakar.data.remote.QuizRepository
 import id.ac.umpku.pakar.data.remote.UserProfile
 import id.ac.umpku.pakar.feature.auth.LoadingScreen
 import id.ac.umpku.pakar.feature.materials.MaterialDetailScreen
 import id.ac.umpku.pakar.feature.materials.MaterialsHubScreen
 import id.ac.umpku.pakar.feature.materials.ModuleOverviewScreen
+import id.ac.umpku.pakar.feature.quiz.QuizAnswerSheetScreen
+import id.ac.umpku.pakar.feature.quiz.QuizHistoryScreen
+import id.ac.umpku.pakar.feature.quiz.QuizResultScreen
+import id.ac.umpku.pakar.feature.quiz.QuizScreen
+import id.ac.umpku.pakar.feature.quiz.formatScorePercent
 import kotlinx.coroutines.launch
 
 private enum class Tab { HOME, MATERIALS, PROGRESS, PROFILE }
@@ -61,6 +69,10 @@ private sealed interface Route {
     data object Root : Route
     data class Overview(val moduleId: Int) : Route
     data class Detail(val optionId: String) : Route
+    data object Quiz : Route
+    data class QuizResult(val attemptId: String) : Route
+    data class QuizAnswers(val attemptId: String, val fromHistory: Boolean) : Route
+    data object QuizHistory : Route
 }
 
 /**
@@ -74,6 +86,7 @@ fun MainShell(
     onLogout: () -> Unit,
 ) {
     val repository = remember { ProgressRepository() }
+    val quizRepository = remember { QuizRepository() }
     val scope = rememberCoroutineScope()
     var completed by remember { mutableStateOf<Set<String>?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
@@ -84,6 +97,10 @@ fun MainShell(
     var finishedModuleTitle by remember { mutableStateOf<String?>(null) }
     var confirmLogout by remember { mutableStateOf(false) }
     var reloadKey by remember { mutableStateOf(0) }
+    var quizAttempts by remember { mutableStateOf<List<QuizAttempt>?>(null) }
+    var quizSubmitting by remember { mutableStateOf(false) }
+    var quizError by remember { mutableStateOf<String?>(null) }
+    var quizSession by remember { mutableStateOf(0) }
 
     LaunchedEffect(session.userId, reloadKey) {
         loadError = null
@@ -92,6 +109,7 @@ fun MainShell(
                 .filter { it.completed }
                 .map { it.optionId }
                 .toSet()
+            quizAttempts = quizRepository.fetchAttempts(session)
         } catch (e: AuthException) {
             loadError = e.friendlyMessage
         }
@@ -139,6 +157,28 @@ fun MainShell(
         }
     }
 
+    fun startQuiz() {
+        quizError = null
+        quizSession++
+        route = Route.Quiz
+    }
+
+    fun submitQuiz(answers: List<Boolean>) {
+        quizSubmitting = true
+        quizError = null
+        scope.launch {
+            try {
+                val attempt = quizRepository.submit(session, answers)
+                quizAttempts = (quizAttempts.orEmpty() + attempt)
+                route = Route.QuizResult(attempt.id)
+            } catch (e: AuthException) {
+                quizError = e.friendlyMessage
+            } finally {
+                quizSubmitting = false
+            }
+        }
+    }
+
     val content: @Composable () -> Unit = {
         when {
             loadError != null && completed == null -> Column(
@@ -167,15 +207,17 @@ fun MainShell(
                     shape = RoundedCornerShape(99.dp),
                 ) { Text(stringResource(R.string.retry)) }
             }
-            completed == null ->
+            completed == null || quizAttempts == null ->
                 LoadingScreen(stringResource(R.string.progress_loading))
             else -> {
                 val done = completed.orEmpty()
+                val attempts = quizAttempts.orEmpty()
                 when (val current = route) {
                     Route.Root -> when (tab) {
                         Tab.HOME -> HomeScreen(
                             profile = profile,
                             completed = done,
+                            quizAttempts = attempts,
                             onStartLearning = {
                                 val next = PakarContent.firstIncomplete(done)
                                 if (next == null) {
@@ -185,11 +227,16 @@ fun MainShell(
                                 }
                             },
                             onOpenModule = { route = Route.Overview(it) },
+                            onOpenQuiz = { startQuiz() },
                         )
                         Tab.MATERIALS -> MaterialsHubScreen(done) {
                             route = Route.Overview(it)
                         }
-                        Tab.PROGRESS -> ProgressSummaryScreen(done)
+                        Tab.PROGRESS -> ProgressSummaryScreen(
+                            completed = done,
+                            quizAttempts = attempts,
+                            onOpenQuizHistory = { route = Route.QuizHistory },
+                        )
                         Tab.PROFILE -> ProfileSummaryScreen(
                             profile = profile,
                             email = session.email,
@@ -228,6 +275,69 @@ fun MainShell(
                                 onComplete = { completeCurrent(section.optionId) },
                             )
                         }
+                    }
+                    Route.Quiz -> {
+                        BackHandler(enabled = !quizSubmitting) {
+                            route = Route.Root
+                        }
+                        key(quizSession) {
+                            QuizScreen(
+                                submitting = quizSubmitting,
+                                errorMessage = quizError,
+                                onExit = { route = Route.Root },
+                                onSubmit = { submitQuiz(it) },
+                            )
+                        }
+                    }
+                    is Route.QuizResult -> {
+                        val attempt = attempts.firstOrNull {
+                            it.id == current.attemptId
+                        }
+                        if (attempt == null) {
+                            route = Route.Root
+                        } else {
+                            BackHandler { route = Route.Root }
+                            QuizResultScreen(
+                                attempt = attempt,
+                                participantName = profile.fullName,
+                                isFirstAttempt = attempts.firstOrNull()?.id ==
+                                    attempt.id,
+                                onShowAnswers = {
+                                    route = Route.QuizAnswers(attempt.id, false)
+                                },
+                                onRetry = { startQuiz() },
+                                onHome = { tab = Tab.HOME; route = Route.Root },
+                            )
+                        }
+                    }
+                    is Route.QuizAnswers -> {
+                        val attempt = attempts.firstOrNull {
+                            it.id == current.attemptId
+                        }
+                        if (attempt == null) {
+                            route = Route.Root
+                        } else {
+                            val back: () -> Unit = {
+                                route = if (current.fromHistory) {
+                                    Route.QuizHistory
+                                } else {
+                                    Route.QuizResult(attempt.id)
+                                }
+                            }
+                            BackHandler { back() }
+                            QuizAnswerSheetScreen(attempt = attempt, onBack = back)
+                        }
+                    }
+                    Route.QuizHistory -> {
+                        BackHandler { route = Route.Root }
+                        QuizHistoryScreen(
+                            attempts = attempts,
+                            onBack = { route = Route.Root },
+                            onStart = { startQuiz() },
+                            onOpen = {
+                                route = Route.QuizAnswers(it.id, true)
+                            },
+                        )
                     }
                 }
             }
@@ -315,7 +425,11 @@ fun MainShell(
 }
 
 @Composable
-private fun ProgressSummaryScreen(completed: Set<String>) {
+private fun ProgressSummaryScreen(
+    completed: Set<String>,
+    quizAttempts: List<QuizAttempt>,
+    onOpenQuizHistory: () -> Unit,
+) {
     val total = PakarContent.totalSections
     val done = PakarContent.modules.sumOf { module ->
         module.sections.count { it.optionId in completed }
@@ -394,6 +508,49 @@ private fun ProgressSummaryScreen(completed: Set<String>) {
                 }
                 Spacer(Modifier.height(12.dp))
             }
+            QuizProgressCard(quizAttempts, onOpenQuizHistory)
+        }
+    }
+}
+
+@Composable
+private fun QuizProgressCard(
+    quizAttempts: List<QuizAttempt>,
+    onOpenQuizHistory: () -> Unit,
+) {
+    Card(
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface,
+        ),
+        shape = RoundedCornerShape(20.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                stringResource(R.string.quiz_progress_title),
+                style = MaterialTheme.typography.titleMedium,
+            )
+            Spacer(Modifier.height(8.dp))
+            Text(
+                if (quizAttempts.isEmpty()) {
+                    stringResource(R.string.quiz_progress_not_done)
+                } else {
+                    stringResource(
+                        R.string.quiz_progress_done,
+                        formatScorePercent(quizAttempts.first().scorePercent),
+                        quizAttempts.first().category,
+                        quizAttempts.size,
+                    )
+                },
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.height(12.dp))
+            OutlinedButton(
+                onClick = onOpenQuizHistory,
+                modifier = Modifier.fillMaxWidth().height(52.dp),
+                shape = RoundedCornerShape(99.dp),
+            ) { Text(stringResource(R.string.quiz_open_history)) }
         }
     }
 }

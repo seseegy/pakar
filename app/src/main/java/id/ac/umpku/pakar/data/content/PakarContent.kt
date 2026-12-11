@@ -25,6 +25,22 @@ data class MaterialSection(
     val showGeneInfo: Boolean = false,
 )
 
+/** Satu pernyataan kuis Benar/Salah beserta kunci dan pembahasannya. */
+data class QuizQuestion(
+    val statement: String,
+    /** true = kunci Benar, false = kunci Salah. */
+    val answerKey: Boolean,
+    val explanation: String,
+)
+
+/** Skor kuis; rumus dan kategori sama persis dengan trigger server. */
+data class QuizScore(
+    val correctCount: Int,
+    val wrongCount: Int,
+    val scorePercent: Double,
+    val category: String,
+)
+
 data class MaterialModule(
     val id: Int,
     val title: String,
@@ -412,6 +428,126 @@ object PakarContent {
         "Muna et al. (2025)",
         "Sugiharto (2014) — sumber soal kuis, diadaptasi",
     )
+
+    /**
+     * 14 pernyataan kuis dari dokumen revisi (diadaptasi dari Sugiharto 2014).
+     * Kunci Salah hanya item 2, 9, 12; sisanya Benar. Kunci yang sama dikunci
+     * di trigger score_quiz_attempt() Supabase — ubah keduanya bersamaan.
+     */
+    val quizQuestions: List<QuizQuestion> = listOf(
+        QuizQuestion(
+            "Keluarnya cairan saat tidak menyusui pada puting payudara " +
+                "merupakan tanda dari kanker payudara",
+            true,
+            "Cairan yang keluar dari puting saat tidak menyusui adalah tanda " +
+                "perubahan yang perlu segera diperiksa ke tenaga kesehatan.",
+        ),
+        QuizQuestion(
+            "Adanya benjolan pada payudara merupakan tanda pasti kanker payudara",
+            false,
+            "Tidak semua benjolan pasti kanker, tetapi benjolan baru tetap " +
+                "perlu diperiksa ke tenaga kesehatan.",
+        ),
+        QuizQuestion(
+            "Bengkak dan luka yang tidak sembuh-sembuh pada payudara " +
+                "merupakan tanda dari kanker payudara",
+            true,
+            "Bengkak atau luka pada payudara yang tidak kunjung sembuh adalah " +
+                "tanda yang harus segera dikonsultasikan.",
+        ),
+        QuizQuestion(
+            "Menyusui menurunkan risiko kanker payudara",
+            true,
+            "Menyusui membantu mengurangi paparan hormon estrogen, sehingga " +
+                "menurunkan risiko kanker payudara.",
+        ),
+        QuizQuestion(
+            "Salah satu keluarga yang pernah sakit kanker payudara merupakan " +
+                "risiko terjadinya kanker payudara",
+            true,
+            "Riwayat keluarga dengan kanker payudara meningkatkan risiko, " +
+                "berkaitan dengan faktor keturunan dan mutasi gen.",
+        ),
+        QuizQuestion(
+            "Mual muntah merupakan akibat dari kemoterapi",
+            true,
+            "Mual dan muntah adalah efek samping yang dapat muncul akibat " +
+                "kemoterapi; sampaikan keluhanmu ke tenaga kesehatan.",
+        ),
+        QuizQuestion(
+            "Olahraga merupakan salah satu pencegahan kanker payudara",
+            true,
+            "Aktivitas fisik dan olahraga ringan rutin adalah gaya hidup " +
+                "sehat yang membantu pencegahan.",
+        ),
+        QuizQuestion(
+            "Terapi sinar merupakan salah satu penanganan kanker payudara",
+            true,
+            "Terapi sinar memakai radiasi untuk menghancurkan sel kanker " +
+                "pada area tertentu.",
+        ),
+        QuizQuestion(
+            "Penanganan kanker payudara adalah dengan operasi saja",
+            false,
+            "Selain operasi ada kemoterapi, terapi sinar, terapi hormon, dan " +
+                "terapi target; pilihan disesuaikan kondisi tiap pasien.",
+        ),
+        QuizQuestion(
+            "Kemoterapi merupakan salah satu penanganan kanker payudara",
+            true,
+            "Kemoterapi adalah pemberian obat untuk membunuh atau menghambat " +
+                "pertumbuhan sel kanker.",
+        ),
+        QuizQuestion(
+            "Pemeriksaan payudara sendiri adalah melihat dan memeriksa " +
+                "payudara sendiri setiap bulan",
+            true,
+            "SADARI dilakukan rutin setiap bulan dengan melihat dan meraba " +
+                "payudara sendiri.",
+        ),
+        QuizQuestion(
+            "Pemeriksaan payudara sendiri secara rutin, tidak dapat " +
+                "mengetahui perubahan payudara",
+            false,
+            "SADARI rutin justru membantu mengenali kondisi normal payudara " +
+                "sehingga perubahan lebih mudah disadari.",
+        ),
+        QuizQuestion(
+            "Pemeriksaan payudara sendiri bermanfaat untuk pencegahan " +
+                "kanker payudara",
+            true,
+            "SADARI bermanfaat mengenali perubahan lebih awal sehingga " +
+                "pemeriksaan ke tenaga kesehatan tidak terlambat.",
+        ),
+        QuizQuestion(
+            "Pemeriksaan payudara sendiri mengajarkan perempuan untuk " +
+                "mengetahui payudara normal",
+            true,
+            "Dengan SADARI kamu mengenal kondisi payudaramu yang normal dan " +
+                "lebih peka bila ada perubahan.",
+        ),
+    )
+
+    /**
+     * Hitung skor lokal untuk pratinjau/tes. Skor resmi tetap dari server:
+     * trigger menghitung ulang dari answers dan mengabaikan kiriman klien.
+     * Kategori dokumen revisi: Baik 76–100, Cukup 56–75, Kurang <56.
+     */
+    fun scoreQuiz(answers: List<Boolean>): QuizScore {
+        require(answers.size == quizQuestions.size) {
+            "answers harus ${quizQuestions.size} boolean"
+        }
+        val correct = answers.indices.count {
+            answers[it] == quizQuestions[it].answerKey
+        }
+        val percent = Math.round(correct * 100.0 / quizQuestions.size * 100) / 100.0
+        val category = when {
+            percent >= 76 -> "Baik"
+            percent >= 56 -> "Cukup"
+            else -> "Kurang"
+        }
+        return QuizScore(correct, quizQuestions.size - correct, percent, category)
+    }
 
     /** Teks Sumber & catatan versi revisi, tampil di beranda. */
     const val SOURCES_AND_NOTES: String =

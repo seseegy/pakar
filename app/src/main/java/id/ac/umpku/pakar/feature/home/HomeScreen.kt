@@ -19,19 +19,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,17 +39,20 @@ import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.core.designsystem.PakarColors
 import id.ac.umpku.pakar.data.content.MaterialModule
 import id.ac.umpku.pakar.data.content.PakarContent
+import id.ac.umpku.pakar.data.remote.QuizAttempt
 import id.ac.umpku.pakar.data.remote.UserProfile
+import id.ac.umpku.pakar.feature.quiz.formatScorePercent
 
 /** Beranda Fase 3: sapaan, hero, kemajuan jujur, modul+kuis, tata cara, sumber. */
 @Composable
 fun HomeScreen(
     profile: UserProfile,
     completed: Set<String>,
+    quizAttempts: List<QuizAttempt>,
     onStartLearning: () -> Unit,
     onOpenModule: (Int) -> Unit,
+    onOpenQuiz: () -> Unit,
 ) {
-    var showQuizInfo by remember { mutableStateOf(false) }
     val total = PakarContent.totalSections
     val doneCount = PakarContent.modules.sumOf { module ->
         module.sections.count { it.optionId in completed }
@@ -174,7 +171,7 @@ fun HomeScreen(
                 ),
                 shape = RoundedCornerShape(20.dp),
                 modifier = Modifier.fillMaxWidth()
-                    .clickable(role = Role.Button) { showQuizInfo = true },
+                    .clickable(role = Role.Button) { onOpenQuiz() },
             ) {
                 Row(
                     modifier = Modifier.padding(16.dp),
@@ -189,7 +186,18 @@ fun HomeScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(
-                            stringResource(R.string.home_quiz_subtitle),
+                            if (quizAttempts.isEmpty()) {
+                                stringResource(R.string.quiz_status_not_done)
+                            } else {
+                                stringResource(
+                                    R.string.quiz_status_done,
+                                    formatScorePercent(
+                                        quizAttempts.first().scorePercent,
+                                    ),
+                                    quizAttempts.first().category,
+                                    quizAttempts.size,
+                                )
+                            },
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -278,18 +286,7 @@ fun HomeScreen(
             )
         }
     }
-    if (showQuizInfo) {
-        AlertDialog(
-            onDismissRequest = { showQuizInfo = false },
-            title = { Text(stringResource(R.string.home_quiz_soon_title)) },
-            text = { Text(stringResource(R.string.home_quiz_soon_body)) },
-            confirmButton = {
-                TextButton(onClick = { showQuizInfo = false }) {
-                    Text(stringResource(R.string.close))
-                }
-            },
-        )
-    }
+
 }
 
 @Composable
