@@ -16,6 +16,11 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
   bantuan, pill versi, dan kartu referensi bernomor tampil rapi tanpa
   tumpang tindih. Pill waktu selesai sempat menjepit judul modul di
   riwayat, diperbaiki ditumpuk di bawah judul sebelum golden final.
+- CI verifikasi 48900503907 sempat gagal hanya golden `quizResult`
+  yang flaky (bingkai Lottie, dicatat flaky butir 14); tes diperbaiki
+  deterministik dan Record Goldens 48901262990 sukses. CI pada commit
+  perbaikan gagal karena Maven Central 429 saat unduh Robolectric,
+  bukan kode; push catatan ini memicu verifikasi ulang.
 - Berikutnya: Fase U7 splash beranimasi, PDF selaras token, audit
   konsistensi akhir, render ulang seluruh layar, dan daftar uji
   manual HP.
