@@ -141,8 +141,11 @@ navigasi dan repository. `core` tidak tahu soal fitur. Isi materi hanya hidup di
 - Ikon: hanya ikon yang dipakai, bukan Material Icons Extended utuh.
 - Font Poppins + Inter dengan file bobot asli, atau satu keluarga font bila bobot
   asli tidak tersedia. Tidak ada sintesis bobot dari satu file.
-- Tes: JUnit + coroutines-test untuk unit, Compose UI test untuk alur utama,
-  Roborazzi untuk golden layar kunci bila CI sanggup.
+- Tes: JUnit + coroutines-test untuk unit, Compose UI test untuk alur utama.
+- Render golden Compose lewat CI GitHub Actions memakai Roborazzi, karena
+  sandbox tidak bisa menjalankan Gradle. Workflow punya mode record untuk
+  merekam golden dan mengunggahnya sebagai artifact, mode verify untuk
+  membandingkan pada CI biasa. Cara ini sudah terbukti di proyek wisp-orb.
 
 ## 4. Panduan backend (Supabase)
 
@@ -364,7 +367,8 @@ Semua fase dikerjakan di branch `plan/pembangunan-ulang`. Selesai satu fase -> p
 
 ### Fase 8 — Pengujian dan pengerasan
 
-- Tes unit isi/skor/repository/viewmodel, tes UI alur utama, golden layar kunci.
+- Tes unit isi/skor/repository/viewmodel, tes UI alur utama, golden layar kunci
+  dirender dan diverifikasi lewat CI GitHub Actions (Roborazzi).
 - Uji tanpa koneksi, jaringan putus di tengah submit, login kedaluwarsa, data kosong,
   huruf besar sistem, layar kecil dan lebar.
 - `allowBackup=false`, tidak ada data pribadi di log, pesan error bersih,
