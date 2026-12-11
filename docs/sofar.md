@@ -3,6 +3,25 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U5 kuis dan hasil selesai
+
+- Bukti: Record Goldens run 48896990857 dan 48897860458 serta Release
+  run 48896990940 sukses; APK release bertanda tangan 2.093.966 byte
+  (Lottie kini terpakai), jauh di bawah batas 10 MB. CI run 48896990942
+  gagal hanya pada 6 tes golden kuis yang memang berubah/baru; golden
+  baru sudah direkam dan ter-commit ke branch (total 35 layar), push
+  catatan ini memicu CI verifikasi ulang. Tes alur kuis penuh
+  (peringatan kosong, 14 jawaban terkirim, error kirim mempertahankan
+  jawaban) hijau, jadi perilaku kuis tidak berubah.
+- Render kuis, kuis terjawab, hasil, lembar jawaban, riwayat, dan
+  riwayat kosong diperiksa visual: indikator nomor, kartu Benar terpilih
+  pastel berbingkai, Lottie titik perayaan mengelilingi pita, cincin
+  78% dan persen persis 78,57%, kartu tepat/belum tepat, pill skor
+  analisis tampil rapi. Label Sebelumnya sempat terpotong, diperbaiki
+  padding isi tombol designsystem; judul kuis kini satu baris.
+- Berikutnya: Fase U6 progress, profil, info (cincin/batang spring,
+  angka berjalan, menu profil, bantuan, tentang, sumber pencarian).
+
 ## 2026-12-12 — Fase U5 kuis dan hasil dimulai
 
 - Bukti awal: CI run 48895871672 kedua job sukses pada ab239e2
