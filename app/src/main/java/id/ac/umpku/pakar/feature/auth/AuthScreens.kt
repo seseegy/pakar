@@ -453,9 +453,9 @@ fun CheckEmailScreen(email: String, onBackToLogin: () -> Unit) {
 fun GuideScreen(
     loading: Boolean,
     errorMessage: String?,
-    onStartLearning: () -> Unit,
     buttonLabel: String? = null,
     onBack: (() -> Unit)? = null,
+    onStartLearning: () -> Unit,
 ) {
     val steps = listOf(
         R.string.guide_step1_title to R.string.guide_step1_body,
