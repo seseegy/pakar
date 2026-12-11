@@ -94,6 +94,8 @@
     <string name="section_gene_button">Info gen BRCA1, BRCA2, TP53</string>
     <string name="section_gene_title">Mengenal gen BRCA1, BRCA2, dan TP53</string>
     <string name="section_source">Sumber: %1$s</string>
+    <string name="section_accordion_open">Terbuka</string>
+    <string name="section_accordion_closed">Tertutup, ketuk untuk membuka</string>
     <string name="module_finished_title">Materi sudah selesai dibaca</string>
     <string name="module_finished_body">Kamu sudah menuntaskan modul %1$s. Kerja yang bagus, lanjutkan ke materi berikutnya ya.</string>
     <string name="module_finished_ok">Lanjut</string>

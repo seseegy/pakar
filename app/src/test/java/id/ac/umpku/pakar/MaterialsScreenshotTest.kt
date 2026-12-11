@@ -1,7 +1,9 @@
 package id.ac.umpku.pakar
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import id.ac.umpku.pakar.core.designsystem.PakarTheme
@@ -88,5 +90,28 @@ class MaterialsScreenshotTest {
         }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("screenshots/material-detail.png")
+    }
+
+    @Test
+    fun materialDetailAccordion() {
+        val (module, section) = PakarContent.section("m2-tanda-gejala")!!
+        compose.setContent {
+            PakarTheme {
+                MaterialDetailScreen(
+                    module = module,
+                    section = section,
+                    completed = completed,
+                    saving = false,
+                    errorMessage = null,
+                    onBack = {},
+                    onOpenSection = {},
+                    onComplete = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Benjolan pada payudara").performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("screenshots/material-detail-accordion.png")
     }
 }

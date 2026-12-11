@@ -190,6 +190,33 @@ fun Modifier.pakarStaggerEnter(index: Int): Modifier = composed {
 }
 
 /**
+ * Ilustrasi berlanjut antar layar (Fase U4): gambar yang sama di hub,
+ * overview, dan detail masuk membesar halus dari skala kecil dengan
+ * spring, seolah ilustrasi yang sama diteruskan, bukan diganti.
+ * Hanya alpha dan skala, layout tidak bergerak.
+ */
+fun Modifier.pakarImageEnter(): Modifier = composed {
+    val reduced = rememberReducedMotion()
+    var visible by remember { mutableStateOf(reduced) }
+    LaunchedEffect(Unit) { visible = true }
+    val progress by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = if (reduced) {
+            tween(PakarTokens.DurationFast)
+        } else {
+            PakarMotion.springIndicator()
+        },
+        label = "pakarImageEnter",
+    )
+    this.graphicsLayer {
+        alpha = progress.coerceIn(0f, 1f)
+        val scale = if (reduced) 1f else 0.96f + 0.04f * progress
+        scaleX = scale
+        scaleY = scale
+    }
+}
+
+/**
  * Umpan balik sentuh hidup: skala turun halus saat ditekan,
  * kembali dengan spring. Tanpa ripple bawaan.
  */

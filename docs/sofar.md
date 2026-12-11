@@ -3,6 +3,27 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U4 materi dimulai
+
+- Bukti awal: CI run 48893150329 hijau pada aa2c3e9 (verifikasi U3),
+  APK release unsigned 2.013.810 byte.
+- `MaterialsScreens.kt` ditulis ulang dari komponen designsystem saja,
+  tanpa Card/Button/LinearProgressIndicator standar: hub kartu modul
+  berilustrasi dengan pill label, batang kemajuan spring, dan status;
+  overview banner pastel ilustrasi yang sama, daftar bagian stagger,
+  tombol lanjut/baca lagi; detail pill posisi, batang posisi, kartu isi
+  (poin titik gradasi, langkah lencana nomor, sitasi berikon), kartu
+  catatan, banner sudah dibaca, pilihan bagian lain, bilah aksi bawah
+  dengan petunjuk gulir dan tombol selesai ber-loading titik.
+- Akordeon gejala: kotak pastel, chevron berputar spring, isi membuka
+  expand+fade, semantics keadaan terbuka/tertutup. Lembar info gen:
+  kartu per gen dengan pill nama gen. Dialog selesai modul sudah
+  `PakarDialog` sejak U2. Ilustrasi berlanjut hub ke overview ke detail
+  memakai gambar Coil yang sama dengan `pakarImageEnter` membesar spring
+  di `PakarMotion.kt` (bukan shared-element, dicatat apa adanya).
+- Golden baru material-detail-accordion (akordeon pertama dibuka).
+  Bukti CI, golden, dan ukuran APK release dicatat setelah run hijau.
+
 ## 2026-12-12 — Fase U3 navigasi dan beranda selesai
 
 - Bukti: Record Goldens run 48891120697 dan Release run 48891120758
