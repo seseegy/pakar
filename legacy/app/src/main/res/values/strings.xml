@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">PAKAR</string>
+    <string name="app_full_name">Platform Aplikasi Kanker</string>
+    <string name="app_tagline">Edukasi hari ini, untuk kesehatan esok.</string>
+    <string name="institution_name">Universitas Muhammadiyah PKU Surakarta</string>
+    <string name="institution_short">UMPKU Surakarta</string>
+    <string name="splash_subtitle">Kenali, cegah, dan pahami kanker payudara bersama PAKAR.</string>
+    <string name="nav_home">Beranda</string>
+    <string name="nav_materials">Materi</string>
+    <string name="nav_progress">Progress</string>
+    <string name="nav_profile">Profil</string>
+    <string name="about_app_text">PAKAR (Platform Aplikasi Kanker) adalah aplikasi edukasi kanker payudara dari Universitas Muhammadiyah PKU Surakarta. Aplikasi ini bersifat edukasi dan tidak menggantikan konsultasi dengan tenaga kesehatan. Versi 1.0.</string>
+    <string name="sources_and_notes_text">Materi dalam aplikasi ini disusun dari sumber ilmiah yang tercantum pada halaman Sumber. Daftar sumber lengkap mengikuti Daftar Pustaka proposal dan divalidasi oleh ahli sebelum penelitian dimulai. SADARI membantu mengenali perubahan pada payudara, tetapi bukan pengganti pemeriksaan atau diagnosis oleh tenaga kesehatan. Kuis 14 pernyataan merupakan alat ukur pengetahuan dalam penelitian ini, bukan alat diagnosis.</string>
+</resources>

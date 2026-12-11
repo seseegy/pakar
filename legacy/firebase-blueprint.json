@@ -1,0 +1,167 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Profil pengguna PAKAR yang masuk menggunakan Google Sign-In.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID Firebase Auth pemilik profil."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Nama lengkap pengguna."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username unik pengguna tanpa spasi."
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["GOOGLE"],
+          "description": "Penyedia autentikasi akun."
+        },
+        "onboardingCompleted": {
+          "type": "boolean",
+          "description": "Menandai apakah panduan Tata Cara Penggunaan sudah diselesaikan."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan profil via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan profil via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "username",
+        "authProvider",
+        "onboardingCompleted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LearningProgress": {
+      "title": "LearningProgress",
+      "description": "Status penyelesaian satu sub-bagian materi edukasi per pengguna.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID Firebase Auth pemilik progres."
+        },
+        "moduleId": {
+          "type": "integer",
+          "description": "Nomor modul materi (1 sampai 4)."
+        },
+        "optionId": {
+          "type": "string",
+          "description": "Identitas sub-bagian materi (mis. m1_p1)."
+        },
+        "completed": {
+          "type": "boolean",
+          "description": "Status apakah sub-bagian telah selesai dibaca."
+        },
+        "completedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp penyelesaian via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembaruan via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "moduleId",
+        "optionId",
+        "completed",
+        "completedAt",
+        "updatedAt"
+      ]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "Catatan hasil kuis 14 pernyataan Benar/Salah yang tidak dapat diubah setelah disimpan.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "UID Firebase Auth peserta kuis."
+        },
+        "fullName": {
+          "type": "string",
+          "description": "Nama lengkap peserta saat mengerjakan kuis."
+        },
+        "username": {
+          "type": "string",
+          "description": "Username peserta saat mengerjakan kuis."
+        },
+        "correctCount": {
+          "type": "integer",
+          "description": "Jumlah jawaban benar (0 sampai 14)."
+        },
+        "wrongCount": {
+          "type": "integer",
+          "description": "Jumlah jawaban salah (0 sampai 14)."
+        },
+        "scorePercent": {
+          "type": "integer",
+          "description": "Skor persentase akhir (0 sampai 100)."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Baik", "Cukup", "Kurang"],
+          "description": "Kategori skor hasil kuis."
+        },
+        "answers": {
+          "type": "array",
+          "description": "Daftar 14 jawaban pengguna (1 = Benar, 0 = Salah)."
+        },
+        "completedAtMillis": {
+          "type": "integer",
+          "description": "Waktu pengerjaan dalam milidetik epoch."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp pembuatan catatan via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "username",
+        "correctCount",
+        "wrongCount",
+        "scorePercent",
+        "category",
+        "answers",
+        "completedAtMillis",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Profil pengguna terisolasi berdasarkan UID."
+    },
+    "/users/{userId}/learning_progress/{optionId}": {
+      "schema": { "$ref": "#/entities/LearningProgress" },
+      "description": "Progres baca sub-bagian materi milik pengguna."
+    },
+    "/users/{userId}/quiz_attempts/{attemptId}": {
+      "schema": { "$ref": "#/entities/QuizAttempt" },
+      "description": "Riwayat hasil kuis 14 soal milik pengguna."
+    }
+  }
+}

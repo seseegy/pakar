@@ -1,0 +1,6 @@
+{
+  "name": "PAKAR",
+  "description": "Aplikasi edukasi kanker payudara dari Universitas Muhammadiyah PKU Surakarta (UMPKU).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

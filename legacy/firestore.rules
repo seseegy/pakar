@@ -1,0 +1,153 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.fullName is string &&
+             data.fullName.size() >= 1 &&
+             data.fullName.size() <= 80 &&
+             data.username is string &&
+             data.username.size() >= 3 &&
+             data.username.size() <= 30 &&
+             data.username.matches('^[a-zA-Z0-9_\\.]+$') &&
+             data.authProvider is string &&
+             data.authProvider in ['GOOGLE'] &&
+             data.onboardingCompleted is bool &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidLearningProgress(data, optionId) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.moduleId is int &&
+             data.moduleId >= 1 &&
+             data.moduleId <= 4 &&
+             data.optionId is string &&
+             data.optionId == optionId &&
+             data.optionId.size() >= 3 &&
+             data.optionId.size() <= 32 &&
+             data.completed is bool &&
+             data.completedAt is timestamp &&
+             data.completedAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidQuizAttempt(data) {
+      return data.userId is string &&
+             data.userId == request.auth.uid &&
+             data.userId.size() <= 128 &&
+             data.fullName is string &&
+             data.fullName.size() >= 1 &&
+             data.fullName.size() <= 80 &&
+             data.username is string &&
+             data.username.size() >= 3 &&
+             data.username.size() <= 30 &&
+             data.correctCount is int &&
+             data.correctCount >= 0 &&
+             data.correctCount <= 14 &&
+             data.wrongCount is int &&
+             data.wrongCount >= 0 &&
+             data.wrongCount <= 14 &&
+             data.correctCount + data.wrongCount == 14 &&
+             data.scorePercent is int &&
+             data.scorePercent >= 0 &&
+             data.scorePercent <= 100 &&
+             data.category is string &&
+             data.category in ['Baik', 'Cukup', 'Kurang'] &&
+             data.answers is list &&
+             data.answers.size() == 14 &&
+             data.answers[0] is int &&
+             data.completedAtMillis is int &&
+             data.completedAtMillis > 0 &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'fullName', 'username', 'authProvider', 'onboardingCompleted', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'fullName', 'username', 'authProvider', 'onboardingCompleted', 'createdAt', 'updatedAt']) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().authProvider == existing().authProvider &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['fullName', 'username', 'onboardingCompleted', 'updatedAt']);
+
+      allow delete: if false;
+
+      match /learning_progress/{optionId} {
+        allow get: if isOwner(userId) && isValidId(optionId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(optionId) &&
+                         incoming().keys().hasAll(['userId', 'moduleId', 'optionId', 'completed', 'completedAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'moduleId', 'optionId', 'completed', 'completedAt', 'updatedAt']) &&
+                         isValidLearningProgress(incoming(), optionId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(optionId) &&
+                         isValidLearningProgress(incoming(), optionId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().moduleId == existing().moduleId &&
+                         incoming().optionId == existing().optionId &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'completedAt', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(optionId);
+      }
+
+      match /quiz_attempts/{attemptId} {
+        allow get: if isOwner(userId) && isValidId(attemptId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(attemptId) &&
+                         incoming().keys().hasAll(['userId', 'fullName', 'username', 'correctCount', 'wrongCount', 'scorePercent', 'category', 'answers', 'completedAtMillis', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'fullName', 'username', 'correctCount', 'wrongCount', 'scorePercent', 'category', 'answers', 'completedAtMillis', 'createdAt']) &&
+                         isValidQuizAttempt(incoming());
+
+        allow update: if false;
+        allow delete: if false;
+      }
+    }
+  }
+}

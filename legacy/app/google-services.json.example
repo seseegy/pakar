@@ -1,0 +1,48 @@
+{
+  "_comment": "Ini contoh tanpa nilai asli. Salin menjadi app/google-services.json dan isi dengan nilai dari Firebase console project Anda. Jangan simpan berkas aslinya di repo.",
+  "project_info": {
+    "project_number": "<NOMOR_PROJECT_FIREBASE>",
+    "project_id": "<ID_PROJECT_FIREBASE>",
+    "storage_bucket": "<ID_PROJECT_FIREBASE>.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "<APP_ID_ANDROID>",
+        "android_client_info": {
+          "package_name": "com.aistudio.pakar.umpkuw"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "<CLIENT_ID_OAUTH_ANDROID>",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.aistudio.pakar.umpkuw",
+            "certificate_hash": "<SIDIK_JARI_KEYSTORE>"
+          }
+        },
+        {
+          "client_id": "<CLIENT_ID_OAUTH_WEB>",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "<KUNCI_API_FIREBASE>"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "<CLIENT_ID_OAUTH_WEB>",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
