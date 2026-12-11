@@ -46,29 +46,29 @@ end;
 $$;
 
 insert into public.learning_progress (user_id, module_id, option_id, completed)
-values ('11111111-1111-1111-1111-111111111111', 1, 'm1-bagian-1', true);
+values ('11111111-1111-1111-1111-111111111111', 1, 'm1-apa-itu', true);
 
 do $$
 declare
     first_completed timestamptz;
 begin
     select completed_at into first_completed from public.learning_progress
-    where option_id = 'm1-bagian-1';
+    where option_id = 'm1-apa-itu';
     if first_completed is null then
         raise exception 'completed_at tidak terisi server';
     end if;
     -- Tandai selesai lagi: waktu pertama dipertahankan.
     update public.learning_progress set completed = true
-    where option_id = 'm1-bagian-1';
+    where option_id = 'm1-apa-itu';
     if (select completed_at from public.learning_progress
-        where option_id = 'm1-bagian-1') <> first_completed then
+        where option_id = 'm1-apa-itu') <> first_completed then
         raise exception 'completed_at pertama tidak dipertahankan';
     end if;
     -- Progress untuk pasien lain ditolak RLS.
     begin
         insert into public.learning_progress
             (user_id, module_id, option_id, completed)
-        values ('22222222-2222-2222-2222-222222222222', 1, 'm1-bagian-1', true);
+        values ('22222222-2222-2222-2222-222222222222', 1, 'm1-apa-itu', true);
         raise exception 'A berhasil menulis progress B';
     exception when others then
         if sqlerrm like 'A berhasil%' then raise; end if;
@@ -183,10 +183,35 @@ begin
     begin
         insert into public.learning_progress
             (user_id, module_id, option_id, completed)
-        values ('11111111-1111-1111-1111-111111111111', 2, 'm2-bagian-1', true);
+        values ('11111111-1111-1111-1111-111111111111', 2, 'm2-faktor-risiko', true);
         raise exception 'admin berhasil menulis progress pasien';
     exception when others then
         if sqlerrm like 'admin berhasil%' then raise; end if;
+    end;
+end;
+$$;
+
+-- option_id karangan / pasangan modul salah ditolak constraint Fase 3.
+reset role;
+set role authenticated;
+set test.uid = '11111111-1111-1111-1111-111111111111';
+do $$
+begin
+    begin
+        insert into public.learning_progress
+            (user_id, module_id, option_id, completed)
+        values ('11111111-1111-1111-1111-111111111111', 1, 'bagian-karangan', true);
+        raise exception 'option karangan diterima';
+    exception when others then
+        if sqlerrm like 'option karangan%' then raise; end if;
+    end;
+    begin
+        insert into public.learning_progress
+            (user_id, module_id, option_id, completed)
+        values ('11111111-1111-1111-1111-111111111111', 4, 'm1-apa-itu', true);
+        raise exception 'pasangan modul-option salah diterima';
+    exception when others then
+        if sqlerrm like 'pasangan modul%' then raise; end if;
     end;
 end;
 $$;

@@ -41,7 +41,7 @@ import id.ac.umpku.pakar.data.remote.UserProfile
 import id.ac.umpku.pakar.feature.auth.CheckEmailScreen
 import id.ac.umpku.pakar.feature.auth.ForgotPasswordScreen
 import id.ac.umpku.pakar.feature.auth.GuideScreen
-import id.ac.umpku.pakar.feature.auth.HomePlaceholderScreen
+import id.ac.umpku.pakar.feature.home.MainShell
 import id.ac.umpku.pakar.feature.auth.LoadingScreen
 import id.ac.umpku.pakar.feature.auth.LoginScreen
 import id.ac.umpku.pakar.feature.auth.RegisterScreen
@@ -206,7 +206,8 @@ private fun PakarApp() {
                 }
             },
         )
-        is Gate.Home -> HomePlaceholderScreen(
+        is Gate.Home -> MainShell(
+            session = current.session,
             profile = current.profile,
             onLogout = {
                 scope.launch {

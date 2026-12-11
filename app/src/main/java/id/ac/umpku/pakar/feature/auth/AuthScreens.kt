@@ -538,63 +538,6 @@ fun GuideScreen(
     }
 }
 
-/**
- * Beranda sementara Fase 2: membuktikan gerbang sesi dan panduan sekali.
- * Beranda penuh (modul, kemajuan, tata cara) dibangun di Fase 3.
- */
-@Composable
-fun HomePlaceholderScreen(profile: UserProfile, onLogout: () -> Unit) {
-    var confirmLogout by remember { mutableStateOf(false) }
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 24.dp, vertical = 32.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            stringResource(R.string.home_greeting, profile.fullName),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(12.dp))
-        Text(
-            stringResource(R.string.home_placeholder),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(32.dp))
-        OutlinedButton(
-            onClick = { confirmLogout = true },
-            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(99.dp),
-        ) {
-            Text(stringResource(R.string.auth_logout))
-        }
-    }
-    if (confirmLogout) {
-        AlertDialog(
-            onDismissRequest = { confirmLogout = false },
-            title = { Text(stringResource(R.string.auth_logout_title)) },
-            text = { Text(stringResource(R.string.auth_logout_body)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirmLogout = false
-                    onLogout()
-                }) { Text(stringResource(R.string.auth_logout)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmLogout = false }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
-    }
-}
-
 @Composable
 fun LoadingScreen(message: String) {
     Column(

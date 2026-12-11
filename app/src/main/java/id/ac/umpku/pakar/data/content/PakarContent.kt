@@ -1,0 +1,425 @@
+package id.ac.umpku.pakar.data.content
+
+import androidx.annotation.DrawableRes
+import id.ac.umpku.pakar.R
+
+/**
+ * Seluruh isi edukasi PAKAR (Fase 3 plan.md), dikunci dari dokumen revisi
+ * materi. Isi hanya hidup di sini, tidak tersebar di layar. option_id bagian
+ * adalah kunci progress di Supabase (learning_progress.option_id) dan dikunci
+ * constraint migration supabase; jangan diganti setelah data pasien masuk.
+ */
+data class MaterialSection(
+    val optionId: String,
+    val title: String,
+    val summary: String,
+    @DrawableRes val imageRes: Int,
+    val paragraphs: List<String> = emptyList(),
+    val bullets: List<String> = emptyList(),
+    val steps: List<String> = emptyList(),
+    /** Butir akordeon (judul to isi), dipakai bagian tanda dan gejala. */
+    val accordion: List<Pair<String, String>> = emptyList(),
+    val note: String? = null,
+    val citation: String? = null,
+    /** Tampilkan tombol lembar info gen BRCA1/BRCA2/TP53. */
+    val showGeneInfo: Boolean = false,
+)
+
+data class MaterialModule(
+    val id: Int,
+    val title: String,
+    val subtitle: String,
+    val intro: String,
+    @DrawableRes val imageRes: Int,
+    val sections: List<MaterialSection>,
+)
+
+object PakarContent {
+    val modules: List<MaterialModule> = listOf(
+        MaterialModule(
+            id = 1,
+            title = "Kenali Kanker Payudara",
+            subtitle = "Apa itu kanker payudara dan dampaknya",
+            intro = "Kenali apa itu kanker payudara, peran gen, dan dampaknya " +
+                "terhadap kualitas hidup pasien.",
+            imageRes = R.drawable.img_medical_anatomy,
+            sections = listOf(
+                MaterialSection(
+                    optionId = "m1-apa-itu",
+                    title = "Apa itu kanker payudara?",
+                    summary = "Keganasan dari jaringan payudara, terutama epitel " +
+                        "duktus dan lobulus.",
+                    imageRes = R.drawable.img_medical_anatomy,
+                    paragraphs = listOf(
+                        "Kanker payudara merupakan keganasan yang berasal dari " +
+                            "jaringan payudara, terutama epitel duktus dan lobulus. " +
+                            "Kondisi ini terjadi akibat mutasi genetik yang " +
+                            "menyebabkan sel tumbuh abnormal secara cepat dan tidak " +
+                            "terkendali.",
+                        "Sel abnormal tersebut membentuk massa tumor, menginvasi " +
+                            "jaringan sekitar, serta menyebar ke organ lain melalui " +
+                            "pembuluh limfe dan darah (metastasis).",
+                        "Kanker payudara juga merupakan kanker yang paling sering " +
+                            "dialami perempuan dan menjadi salah satu penyebab utama " +
+                            "kematian akibat kanker di dunia.",
+                    ),
+                ),
+                MaterialSection(
+                    optionId = "m1-gen-penyebab",
+                    title = "Gen dan faktor penyebab",
+                    summary = "Penyakit multifaktorial: gen BRCA1, BRCA2, TP53, " +
+                        "lingkungan, dan pola makan.",
+                    imageRes = R.drawable.img_clay_kenali_kondisi,
+                    paragraphs = listOf(
+                        "Kanker payudara merupakan penyakit multifaktorial yang " +
+                            "dipengaruhi faktor genetik, seperti mutasi gen BRCA1, " +
+                            "BRCA2, dan TP53, faktor lingkungan, serta pola makan.",
+                        "Ketuk tombol info gen di bawah untuk mengenal peran ketiga " +
+                            "gen tersebut.",
+                    ),
+                    showGeneInfo = true,
+                ),
+                MaterialSection(
+                    optionId = "m1-kualitas-hidup",
+                    title = "Dampak terhadap kualitas hidup",
+                    summary = "Dampak fisik, psikologis, dan sosial bagi pasien.",
+                    imageRes = R.drawable.img_care_consultation,
+                    paragraphs = listOf(
+                        "Kanker payudara tidak hanya berdampak pada kondisi fisik, " +
+                            "tetapi juga pada kualitas hidup (quality of life) pasien, " +
+                            "yaitu persepsi pasien terhadap kondisi hidupnya yang " +
+                            "mencakup aspek fisik, psikologis, dan sosial.",
+                        "Pasien dapat mengalami nyeri dan kelelahan, cemas, perubahan " +
+                            "citra tubuh, serta gangguan aktivitas dan hubungan sosial.",
+                        "Pengetahuan yang baik membantu pasien patuh dan terarah dalam " +
+                            "pengobatan, sehingga edukasi penting untuk mendukung " +
+                            "kualitas hidup pasien.",
+                    ),
+                ),
+            ),
+        ),
+        MaterialModule(
+            id = 2,
+            title = "Kenali Kondisimu",
+            subtitle = "Faktor risiko, gejala, SADARI, dan kapan konsultasi",
+            intro = "Kenali faktor risiko dan tanda perubahan payudara, lakukan " +
+                "SADARI, dan ketahui kapan perlu segera konsultasi.",
+            imageRes = R.drawable.img_clay_kenali_kondisi,
+            sections = listOf(
+                MaterialSection(
+                    optionId = "m2-faktor-risiko",
+                    title = "Apa saja faktor risiko kanker payudara?",
+                    summary = "Riwayat keluarga, kontrasepsi hormonal, menyusui, " +
+                        "dan usia menarche dini.",
+                    imageRes = R.drawable.img_clay_kenali_kondisi,
+                    paragraphs = listOf(
+                        "Kanker payudara dapat dipengaruhi oleh berbagai faktor, baik " +
+                            "genetik, hormonal, maupun reproduksi. Beberapa faktor " +
+                            "yang dapat meningkatkan risiko antara lain:",
+                    ),
+                    bullets = listOf(
+                        "Riwayat keluarga dan genetik: memiliki anggota keluarga " +
+                            "dengan riwayat kanker payudara dapat meningkatkan risiko " +
+                            "hingga 7,8 kali, berkaitan dengan mutasi gen BRCA1, " +
+                            "BRCA2, serta TP53.",
+                        "Penggunaan kontrasepsi hormonal dikaitkan dengan peningkatan " +
+                            "risiko hingga 5,6 kali. Paparan hormon dapat memengaruhi " +
+                            "pertumbuhan sel pada jaringan payudara.",
+                        "Riwayat menyusui: wanita yang tidak menyusui atau menyusui " +
+                            "kurang dari 6–12 bulan memiliki risiko hingga 4,5 kali " +
+                            "lebih besar. Menyusui membantu mengurangi paparan " +
+                            "hormon estrogen.",
+                        "Usia menarche dini: menstruasi pertama sebelum usia 12 tahun " +
+                            "dapat meningkatkan risiko hingga 3,4 kali karena paparan " +
+                            "hormon estrogen lebih awal dan berlangsung lebih lama.",
+                    ),
+                    citation = "Sofa et al. (2024)",
+                    showGeneInfo = true,
+                ),
+                MaterialSection(
+                    optionId = "m2-faktor-lain",
+                    title = "Faktor hormonal, reproduksi, dan gaya hidup",
+                    summary = "Faktor lain yang perlu kamu kenali, sebagian bisa diubah.",
+                    imageRes = R.drawable.img_clay_lifestyle_activity,
+                    paragraphs = listOf("Faktor hormonal dan reproduksi:"),
+                    bullets = listOf(
+                        "Menstruasi pertama usia dini",
+                        "Menopause terlambat",
+                        "Tidak menyusui",
+                        "Kontrasepsi jangka panjang",
+                        "Penggunaan terapi sulih estrogen",
+                        "Faktor gaya hidup yang dapat diubah: merokok, konsumsi " +
+                            "alkohol, makanan cepat saji dan tinggi lemak, kurang " +
+                            "aktivitas fisik",
+                    ),
+                    note = "Memiliki faktor risiko tidak berarti pasti terkena kanker " +
+                        "payudara. Tetap lakukan SADARI dan periksa ke tenaga kesehatan.",
+                ),
+                MaterialSection(
+                    optionId = "m2-tanda-gejala",
+                    title = "Tanda dan gejala",
+                    summary = "Perubahan payudara yang perlu diperhatikan.",
+                    imageRes = R.drawable.img_medical_anatomy,
+                    paragraphs = listOf("Perubahan payudara yang perlu diperhatikan:"),
+                    accordion = listOf(
+                        "Benjolan pada payudara" to
+                            "Benjolan baru pada payudara atau ketiak perlu diperiksa " +
+                            "ke tenaga kesehatan.",
+                        "Ukuran, bentuk, atau kesimetrisan berubah" to
+                            "Perubahan ukuran atau bentuk salah satu payudara yang " +
+                            "tidak biasa perlu diperhatikan.",
+                        "Puting tertarik ke dalam" to
+                            "Puting yang tertarik ke dalam, padahal sebelumnya tidak, " +
+                            "adalah tanda yang perlu dikonsultasikan.",
+                        "Cairan keluar dari puting" to
+                            "Cairan yang keluar dari puting saat tidak menyusui perlu " +
+                            "segera diperiksa.",
+                        "Kulit memerah, berkerut, atau seperti kulit jeruk" to
+                            "Perubahan kulit payudara seperti memerah, berkerut, atau " +
+                            "bertekstur seperti kulit jeruk perlu diperiksa.",
+                        "Nyeri pada payudara" to
+                            "Nyeri pada payudara yang menetap sebaiknya " +
+                            "dikonsultasikan ke tenaga kesehatan.",
+                    ),
+                    note = "Tidak semua benjolan pasti kanker. Bila menemukan " +
+                        "perubahan, luka yang tidak sembuh, atau cairan dari puting, " +
+                        "segera konsultasi dengan tenaga kesehatan.",
+                ),
+                MaterialSection(
+                    optionId = "m2-sadari",
+                    title = "Pemeriksaan Payudara Sendiri (SADARI)",
+                    summary = "Melihat dan meraba payudara sendiri secara rutin.",
+                    imageRes = R.drawable.img_clay_sadari,
+                    paragraphs = listOf(
+                        "SADARI adalah melihat dan meraba payudara sendiri secara " +
+                            "rutin. Dengan SADARI, kamu mengenal kondisi payudaramu " +
+                            "yang normal sehingga lebih mudah menyadari bila ada " +
+                            "perubahan.",
+                    ),
+                    steps = listOf(
+                        "Berdiri di depan cermin, perhatikan bentuk, ukuran, kulit, " +
+                            "dan puting kedua payudara.",
+                        "Angkat kedua tangan ke atas kepala, lalu perhatikan kembali " +
+                            "apakah ada perubahan.",
+                        "Raba dengan ujung jari dirapatkan, raba seluruh bagian " +
+                            "payudara dengan gerakan memutar ke ketiak.",
+                        "Perhatikan puting apakah ada cairan keluar saat tidak menyusui.",
+                        "Ulangi perabaan sambil berbaring.",
+                    ),
+                ),
+                MaterialSection(
+                    optionId = "m2-kapan-konsultasi",
+                    title = "Kapan perlu konsultasi",
+                    summary = "Tanda yang membuatmu harus segera menemui tenaga kesehatan.",
+                    imageRes = R.drawable.img_care_consultation,
+                    paragraphs = listOf(
+                        "Segera temui tenaga kesehatan (puskesmas, klinik, atau rumah " +
+                            "sakit) bila kamu menemukan:",
+                    ),
+                    bullets = listOf(
+                        "Benjolan pada payudara atau ketiak",
+                        "Perubahan ukuran, bentuk, atau kesimetrian payudara",
+                        "Puting tertarik ke dalam",
+                        "Cairan keluar dari puting saat tidak menyusui",
+                        "Kulit memerah, berkerut, atau seperti kulit jeruk",
+                        "Bengkak atau luka yang tidak kunjung sembuh",
+                    ),
+                    note = "Jangan menunda. Pemeriksaan lebih awal membantu tenaga " +
+                        "kesehatan menemukan langkah yang tepat untukmu.",
+                ),
+            ),
+        ),
+        MaterialModule(
+            id = 3,
+            title = "Perawatan dan Dukungan",
+            subtitle = "Pengobatan, jadwal kontrol, dan dukungan keluarga",
+            intro = "Kenali jenis pengobatan kanker payudara serta cara menjalani " +
+                "jadwal, kontrol, dan komunikasi dengan tenaga kesehatan.",
+            imageRes = R.drawable.img_care_consultation,
+            sections = listOf(
+                MaterialSection(
+                    optionId = "m3-pengobatan-utama",
+                    title = "Jenis pengobatan: operasi, kemoterapi, terapi sinar",
+                    summary = "Tiga pengobatan utama kanker payudara.",
+                    imageRes = R.drawable.img_care_consultation,
+                    bullets = listOf(
+                        "Operasi: pembedahan untuk mengangkat jaringan kanker.",
+                        "Kemoterapi: pemberian obat untuk membunuh atau menghambat " +
+                            "pertumbuhan sel kanker.",
+                        "Terapi sinar: penggunaan sinar (radiasi) untuk menghancurkan " +
+                            "sel kanker pada area tertentu.",
+                    ),
+                    note = "Pilihan pengobatan disesuaikan dengan kondisi tiap pasien.",
+                    citation = "Winarti et al. (2026); Muna et al. (2025); " +
+                        "Xiong et al. (2025)",
+                ),
+                MaterialSection(
+                    optionId = "m3-terapi-hormon-target",
+                    title = "Terapi hormon dan terapi target",
+                    summary = "Pengobatan yang menghambat hormon dan menyasar sel kanker.",
+                    imageRes = R.drawable.img_medical_anatomy,
+                    bullets = listOf(
+                        "Terapi hormon: pengobatan untuk menghambat hormon yang " +
+                            "membantu pertumbuhan sel kanker.",
+                        "Terapi target: obat yang bekerja menyasar bagian tertentu " +
+                            "sel kanker.",
+                    ),
+                    note = "Pilihan pengobatan disesuaikan dengan kondisi tiap pasien.",
+                    citation = "Winarti et al. (2026); Muna et al. (2025); " +
+                        "Xiong et al. (2025)",
+                ),
+                MaterialSection(
+                    optionId = "m3-jadwal-kontrol",
+                    title = "Jadwal pengobatan dan kontrol rutin",
+                    summary = "Patuhi jadwal pengobatan dan lakukan kontrol rutin.",
+                    imageRes = R.drawable.img_guide_support,
+                    bullets = listOf(
+                        "Jadwal pengobatan: patuhi jadwal sesuai anjuran dokter.",
+                        "Kontrol rutin: lakukan pemeriksaan secara rutin.",
+                    ),
+                    citation = "Winarti et al. (2026); Muna et al. (2025); " +
+                        "Xiong et al. (2025)",
+                ),
+                MaterialSection(
+                    optionId = "m3-komunikasi",
+                    title = "Komunikasi dengan tenaga kesehatan",
+                    summary = "Jangan ragu bertanya dan menyampaikan keluhan.",
+                    imageRes = R.drawable.img_care_consultation,
+                    paragraphs = listOf(
+                        "Jangan ragu bertanya dan menyampaikan keluhan kepada tenaga " +
+                            "kesehatan yang merawatmu. Pertanyaan dan keluhanmu " +
+                            "membantu mereka menentukan langkah perawatan yang tepat.",
+                    ),
+                    citation = "Winarti et al. (2026); Muna et al. (2025); " +
+                        "Xiong et al. (2025)",
+                ),
+                MaterialSection(
+                    optionId = "m3-dukungan-keluarga",
+                    title = "Dukungan keluarga",
+                    summary = "Ajak keluarga mendampingi agar tidak menjalaninya sendiri.",
+                    imageRes = R.drawable.img_guide_support,
+                    paragraphs = listOf(
+                        "Ajak keluarga mendampingi agar kamu tidak menjalaninya " +
+                            "sendiri. Dukungan keluarga membantu menjalani pengobatan " +
+                            "dan menjaga semangatmu.",
+                    ),
+                    citation = "Winarti et al. (2026); Muna et al. (2025); " +
+                        "Xiong et al. (2025)",
+                ),
+            ),
+        ),
+        MaterialModule(
+            id = 4,
+            title = "Gaya Hidup dan Kesejahteraan",
+            subtitle = "Pola makan, aktivitas fisik, stres, dan istirahat",
+            intro = "Gaya hidup sehat membantu proses pengobatan dan meningkatkan " +
+                "kualitas hidup.",
+            imageRes = R.drawable.img_clay_lifestyle_nutrition,
+            sections = listOf(
+                MaterialSection(
+                    optionId = "m4-pola-makan",
+                    title = "Pola makan yang sehat",
+                    summary = "Sayur, buah, dan protein; kurangi lemak dan cepat saji.",
+                    imageRes = R.drawable.img_clay_lifestyle_nutrition,
+                    paragraphs = listOf(
+                        "Banyak makan sayur, buah, dan protein. Kurangi makanan " +
+                            "tinggi lemak dan cepat saji.",
+                    ),
+                    note = "Hidup sehat membantu proses pengobatan dan meningkatkan " +
+                        "kualitas hidup.",
+                    citation = "Sofa et al. (2024)",
+                ),
+                MaterialSection(
+                    optionId = "m4-aktivitas-fisik",
+                    title = "Aktivitas fisik",
+                    summary = "Olahraga ringan rutin sesuai kemampuan.",
+                    imageRes = R.drawable.img_clay_lifestyle_activity,
+                    paragraphs = listOf(
+                        "Olahraga ringan rutin sesuai kemampuan, seperti berjalan kaki.",
+                    ),
+                    note = "Hidup sehat membantu proses pengobatan dan meningkatkan " +
+                        "kualitas hidup.",
+                    citation = "Sofa et al. (2024)",
+                ),
+                MaterialSection(
+                    optionId = "m4-mengelola-stres",
+                    title = "Mengelola stres",
+                    summary = "Tarik napas dalam, beribadah, berbagi cerita.",
+                    imageRes = R.drawable.img_clay_lifestyle_stress,
+                    paragraphs = listOf(
+                        "Cara mengelola stres seperti tarik napas dalam, beribadah, " +
+                            "atau berbagi cerita dengan keluarga atau teman.",
+                    ),
+                    note = "Hidup sehat membantu proses pengobatan dan meningkatkan " +
+                        "kualitas hidup.",
+                    citation = "Sofa et al. (2024)",
+                ),
+                MaterialSection(
+                    optionId = "m4-istirahat",
+                    title = "Istirahat yang cukup",
+                    summary = "Tidur cukup dan teratur untuk pemulihan tubuh.",
+                    imageRes = R.drawable.img_clay_lifestyle_rest,
+                    paragraphs = listOf(
+                        "Tidur cukup dan teratur untuk membantu pemulihan tubuh.",
+                    ),
+                    note = "Hidup sehat membantu proses pengobatan dan meningkatkan " +
+                        "kualitas hidup.",
+                    citation = "Sofa et al. (2024)",
+                ),
+            ),
+        ),
+    )
+
+    val totalSections: Int get() = modules.sumOf { it.sections.size }
+
+    fun module(id: Int): MaterialModule? = modules.firstOrNull { it.id == id }
+
+    fun section(optionId: String): Pair<MaterialModule, MaterialSection>? {
+        for (module in modules) {
+            val section = module.sections.firstOrNull { it.optionId == optionId }
+            if (section != null) return module to section
+        }
+        return null
+    }
+
+    /** Bagian pertama yang belum selesai, urut modul lalu bagian. */
+    fun firstIncomplete(completed: Set<String>): Pair<MaterialModule, MaterialSection>? {
+        for (module in modules) {
+            for (section in module.sections) {
+                if (section.optionId !in completed) return module to section
+            }
+        }
+        return null
+    }
+
+    val geneInfo: List<Pair<String, String>> = listOf(
+        "BRCA1" to "Gen penekan tumor. Mutasinya meningkatkan risiko kanker " +
+            "payudara dan dapat diturunkan dalam keluarga.",
+        "BRCA2" to "Gen penekan tumor lain yang berperan memperbaiki kerusakan DNA. " +
+            "Mutasinya juga meningkatkan risiko kanker payudara.",
+        "TP53" to "Gen penjaga genom yang mengatur pertumbuhan sel. Mutasinya " +
+            "berkaitan dengan pertumbuhan sel yang tidak terkendali.",
+    )
+
+    /** 8 referensi dokumen revisi; daftar pustaka lengkap mengikuti proposal. */
+    val references: List<String> = listOf(
+        "Khaerunnisa et al. (2023)",
+        "Samad et al. (2025)",
+        "Khayati et al. (2021)",
+        "Xiong et al. (2025)",
+        "Sofa et al. (2024)",
+        "Winarti et al. (2026)",
+        "Muna et al. (2025)",
+        "Sugiharto (2014) — sumber soal kuis, diadaptasi",
+    )
+
+    /** Teks Sumber & catatan versi revisi, tampil di beranda. */
+    const val SOURCES_AND_NOTES: String =
+        "Materi dalam aplikasi ini disusun dari sumber ilmiah yang tercantum pada " +
+            "halaman Sumber. Daftar sumber lengkap mengikuti Daftar Pustaka " +
+            "proposal dan divalidasi oleh ahli sebelum penelitian dimulai. SADARI " +
+            "membantu mengenali perubahan pada payudara, tetapi bukan pengganti " +
+            "pemeriksaan atau diagnosis oleh tenaga kesehatan. Kuis 14 pernyataan " +
+            "merupakan alat ukur pengetahuan dalam penelitian ini, bukan alat " +
+            "diagnosis."
+}

@@ -22,8 +22,8 @@ where id = 'bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb';
 insert into public.learning_progress
     (user_id, module_id, option_id, completed)
 values
-    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1, 'm1-bagian-1', true),
-    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1, 'm1-bagian-2', true)
+    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1, 'm1-apa-itu', true),
+    ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 1, 'm1-gen-penyebab', true)
 on conflict (user_id, option_id) do update set completed = excluded.completed;
 
 -- Skor tetap dihitung trigger server dari answers, bukan dari nilai di sini.

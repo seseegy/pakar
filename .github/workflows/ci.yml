@@ -36,7 +36,7 @@ jobs:
       - name: Migration, tes RLS, seed dua kali, rekap
         run: |
           $PSQL -f supabase/tests/ci_stub.sql
-          $PSQL -f supabase/migrations/20261212024800_init_pakar.sql
+          for f in supabase/migrations/*.sql; do echo "== $f"; $PSQL -f "$f"; done
           $PSQL -f supabase/tests/rls_test.sql
           $PSQL -f supabase/seed.sql
           $PSQL -f supabase/seed.sql

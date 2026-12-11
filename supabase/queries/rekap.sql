@@ -52,14 +52,20 @@ where p.role = 'patient'
 order by p.created_at;
 
 -- 4. Progress per modul: bagian selesai dan waktu bagian terakhir selesai.
--- Modul dinyatakan tuntas bila bagian_selesai sama dengan jumlah bagian
--- modul itu di aplikasi (daftar final dikunci Fase 3); waktu selesai modul
--- adalah waktu_bagian_terakhir pada baris yang tuntas.
+-- Jumlah bagian per modul mengikuti PakarContent Fase 3 (3/5/5/4 = 17).
+-- waktu_selesai_modul hanya terisi bila modul tuntas.
 select
     p.full_name as nama,
     lp.module_id as modul,
     count(*) filter (where lp.completed) as bagian_selesai,
-    max(lp.completed_at) as waktu_bagian_terakhir
+    case lp.module_id when 1 then 3 when 2 then 5 when 3 then 5 else 4 end
+        as total_bagian,
+    count(*) filter (where lp.completed)
+        = case lp.module_id when 1 then 3 when 2 then 5 when 3 then 5 else 4 end
+        as modul_tuntas,
+    case when count(*) filter (where lp.completed)
+        = case lp.module_id when 1 then 3 when 2 then 5 when 3 then 5 else 4 end
+        then max(lp.completed_at) end as waktu_selesai_modul
 from public.learning_progress lp
 join public.profiles p on p.id = lp.user_id
 where p.role = 'patient'
