@@ -1,28 +1,40 @@
 package id.snr.pakar.ui.components
 
 import androidx.annotation.DrawableRes
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
-import id.snr.pakar.ui.theme.PAKARDimens
-import id.snr.pakar.ui.theme.PAKARShape
+import androidx.compose.ui.res.imageResource
+import id.snr.pakar.ui.theme.LocalKurangiGerak
+import id.snr.pakar.ui.theme.PAKARMotion
+import kotlinx.coroutines.launch
 
 /** Rasio cadangan bila ukuran gambar tidak diketahui (16:9, ukuran 1376×768). */
 private const val RASIO_CADANGAN = 16f / 9f
 
 /**
- * Ilustrasi utuh di dalam kartu. Bingkai mengikuti rasio asli gambar (16:9 untuk
- * 1376×768, 4:3 untuk 1200×896) dan gambar ditampilkan dengan [ContentScale.Fit],
- * sehingga tidak ada bagian yang terpotong (plan.md bagian 4.3).
+ * Ilustrasi utuh di dalam kartu melayang (plan.md 4.3–4.4). Bingkai mengikuti rasio asli
+ * gambar dan gambar memakai [ContentScale.Fit], sehingga tidak ada bagian yang terpotong.
+ * Latar kartu mengambil warna sudut gambar agar menyatu. Saat pertama tampil, gambar
+ * memudar masuk sambil sedikit membesar.
  */
 @Composable
 fun IllustrationCard(
@@ -30,24 +42,44 @@ fun IllustrationCard(
     contentDescription: String?,
     modifier: Modifier = Modifier,
 ) {
-    val painter = painterResource(imageRes)
+    val bitmap = ImageBitmap.imageResource(imageRes)
+    val painter = remember(bitmap) { BitmapPainter(bitmap) }
+    val latar = remember(bitmap) { warnaSudut(bitmap) }
     val rasio = rasioGambar(painter.intrinsicSize)
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = PAKARShape.Kartu,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(PAKARDimens.GarisKartu, MaterialTheme.colorScheme.outlineVariant),
-    ) {
+
+    val kurangiGerak = LocalKurangiGerak.current
+    var sudahTampil by rememberSaveable(imageRes) { mutableStateOf(kurangiGerak) }
+    val alfa = remember { Animatable(if (sudahTampil) 1f else 0f) }
+    val skala = remember { Animatable(if (sudahTampil) 1f else 0.96f) }
+    LaunchedEffect(Unit) {
+        if (!sudahTampil) {
+            launch { alfa.animateTo(1f, tween(PAKARMotion.PANJANG, easing = PAKARMotion.Standar)) }
+            skala.animateTo(1f, tween(PAKARMotion.PANJANG + 150, easing = PAKARMotion.TegasMelambat))
+            sudahTampil = true
+        }
+    }
+
+    PermukaanKartu(modifier = modifier) {
         Image(
             painter = painter,
             contentDescription = contentDescription,
             modifier = Modifier
                 .fillMaxWidth()
-                .aspectRatio(rasio),
+                .aspectRatio(rasio)
+                .background(latar)
+                .graphicsLayer {
+                    alpha = alfa.value
+                    scaleX = skala.value
+                    scaleY = skala.value
+                },
             contentScale = ContentScale.Fit,
         )
     }
 }
+
+/** Warna piksel kiri atas gambar, dipakai sebagai latar kartu. */
+private fun warnaSudut(bitmap: ImageBitmap): Color =
+    runCatching { bitmap.toPixelMap(0, 0, 1, 1)[0, 0] }.getOrDefault(Color.Transparent)
 
 /** Rasio lebar ÷ tinggi gambar; rasio cadangan bila ukurannya tidak diketahui. */
 internal fun rasioGambar(ukuran: Size): Float {

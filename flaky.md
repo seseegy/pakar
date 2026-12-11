@@ -194,6 +194,26 @@ Tingkat dampak:
   akhirnya tergantung peluncur HP. Mohon diperiksa pemilik di HP. Lint juga
   menyarankan ikon monokrom (Android 13 "themed icons"); belum dibuat.
 
+### 20. Pilihan font dan arah desain premium — Lewati (pemilik)
+
+- Revisi premium memakai **Fraunces** (serif) untuk judul dan **Plus Jakarta Sans**
+  untuk teks lain, disertakan di APK (lisensi SIL OFL 1.1, bebas dipakai komersial;
+  teks lisensi ikut di `assets/licenses/`). Ini menggantikan Roboto di `plan.md` 4.2
+  lama.
+- **Yang perlu dijawab:** apakah gaya ini sesuai selera pemilik (lihat tangkapan layar
+  `app/build/outputs/roborazzi/kerangka_screen.png`). Mengganti font cukup di
+  `Type.kt` dan `res/font/`.
+- Untuk hak cipta: font pihak ketiga berlisensi OFL bukan ciptaan pemilik; sebutkan
+  di manual bila diminta.
+
+### 21. Bayangan, gerak, dan getar belum bisa dinilai dari tangkapan layar — Lewati (langkah 7.5)
+
+- Robolectric merender bayangan sangat samar atau tidak sama sekali, dan gambar diam
+  tidak menunjukkan kehalusan animasi, pegas tekan, perpindahan layar, maupun getar.
+  Semua itu perlu dirasakan pemilik di HP (dimasukkan ke langkah 7.5).
+- Bayangan berwarna anggur hanya tampil di Android 9 ke atas; di Android 7–8 bayangan
+  tetap ada tetapi berwarna abu (keterbatasan sistem).
+
 ## Info (tidak perlu jawaban)
 
 - Password minimal di project Supabase masih 6 karakter (bawaan). Untuk akun

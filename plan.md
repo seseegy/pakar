@@ -81,7 +81,7 @@ pakar/
         │   │   │   └── model/               Profile, LearningProgress, QuizAttempt, AdminPatient
         │   │   ├── domain/                  SkorKuis.kt, Materi.kt (4 modul), BankSoal.kt (14 soal)
         │   │   ├── ui/
-        │   │   │   ├── theme/               Color.kt, Type.kt, Shape.kt, Theme.kt
+        │   │   │   ├── theme/               Color.kt, Type.kt, Shape.kt, Theme.kt, Motion.kt
         │   │   │   ├── components/          PAKARTopBar, PAKARButton, IllustrationCard,
         │   │   │   │                        SectionCard, PopUpMateriSelesai
         │   │   │   ├── navigation/          Route.kt, PAKARNavHost.kt
@@ -95,6 +95,7 @@ pakar/
         │   │   └── util/                    Formatters.kt, CsvExporter.kt, PdfExporter.kt
         │   └── res/
         │       ├── drawable/                gambar lama (ilustrasi, splash, logo)
+        │       ├── font/                    Fraunces dan Plus Jakarta Sans (OFL)
         │       ├── values/                  strings.xml, colors.xml, themes.xml
         │       ├── xml/                     backup_rules.xml, data_extraction_rules.xml
         │       └── mipmap-*/                ikon aplikasi
@@ -185,6 +186,38 @@ berkas di `data/remote/`.
 
 ## 4. Panduan UI/UX
 
+### 4.0 Arah desain: premium, hangat, tenang
+
+Revisi pemilik (2026-12-11): tampilan, tata letak, dan animasi dibuat **mewah dan
+halus**. Tidak ada satu pun komponen yang terasa bawaan (default) Material.
+Dikerjakan bertahap: fondasinya di Tahap 1B, lalu setiap layar baru di Tahap 2–6
+langsung memakai aturan bagian ini.
+
+Prinsip:
+
+1. **Tenang dan lega.** Ruang kosong lebih banyak daripada isi; satu fokus per layar.
+   Pasien membaca materi kesehatan yang berat, jadi tampilan harus menenangkan,
+   bukan ramai.
+2. **Kedalaman yang lembut.** Kartu melayang dengan bayangan berwarna anggur yang
+   samar, bukan bayangan abu-abu tebal. Latar krem dengan semburat merah muda,
+   bukan warna datar.
+3. **Tipografi berkarakter.** Judul memakai huruf serif yang anggun, isi memakai
+   sans-serif modern yang mudah dibaca (4.2).
+4. **Setiap sentuhan terasa.** Semua elemen yang bisa disentuh memberi umpan balik:
+   sedikit mengecil saat ditekan, kembali dengan pegas, dan getar halus pada aksi
+   penting (4.9).
+5. **Gerak bermakna dan singkat.** Isi layar muncul berurutan dengan halus, layar
+   berpindah dengan geser-pudar, angka dan progres bergerak naik. Tidak ada
+   animasi hiasan yang memperlambat pengguna.
+6. **Premium tetap mudah diakses.** Kontras teks tetap minimal 4,5:1, target sentuh
+   48 dp, teks tidak terpotong pada ukuran font besar, dan animasi dikurangi bila
+   pengguna mematikan animasi di pengaturan HP.
+
+Yang dihindari (tanda tampilan "default"): tombol pill ungu/abu bawaan, kartu abu
+datar, bayangan hitam, `TopAppBar` polos, `Divider` abu di mana-mana,
+`CircularProgressIndicator` polos di tengah layar kosong, dialog `AlertDialog`
+bawaan, perpindahan layar tanpa transisi, dan font Roboto untuk judul.
+
 ### 4.1 Palet warna
 
 Diambil dari ilustrasi lama dan ikon aplikasi.
@@ -213,23 +246,41 @@ Aturan warna:
 - Teks di atas anggur memakai putih. Teks di atas krem memakai cokelat tua.
 - Kontras teks utama minimal 4,5:1 terhadap latarnya.
 
+Warna turunan untuk kesan premium (bukan warna baru, hanya olahan palet di atas):
+
+| Token | Isi | Dipakai untuk |
+|---|---|---|
+| Gradasi anggur | `#B91F55` → `#8E173F`, diagonal | Tombol utama, kartu sorotan (hero), lingkar progres |
+| Latar berkabut | Krem `#F7F1EB` dengan semburat merah muda `#F9DDE9` samar di sudut atas | Latar seluruh layar |
+| Bayangan anggur | `#8E173F` dengan alfa 8–18 % | Bayangan kartu dan tombol |
+| Kilau kartu | Garis tepi putih alfa 60 % di atas tepi beige | Tepi atas kartu agar tampak "terangkat" |
+| Tirai teks | Gradasi transparan → krem | Di bawah ilustrasi atau di ujung daftar yang bisa digulir |
+
 ### 4.2 Tipografi
 
-Material 3 default (Roboto di Android). Gunakan sistem `MaterialTheme.typography`.
+Dua keluarga huruf, disertakan di dalam APK (`res/font/`, lisensi SIL OFL 1.1),
+sehingga tampil sama di semua HP tanpa unduhan:
 
-| Gaya | Ukuran | Dipakai untuk |
-|---|---|---|
-| HeadlineLarge | 32 | Judul beranda, judul dashboard |
-| HeadlineSmall | 24 | Judul layar, judul modul |
-| TitleLarge | 22 | Judul kartu besar, nama pasien |
-| TitleMedium | 16, tebal | Judul bagian, judul kartu |
-| BodyLarge | 16 | Isi materi |
-| BodyMedium | 14 | Teks bantuan, keterangan |
-| LabelLarge | 14, tebal | Tombol, tab |
-| LabelMedium | 12 | Chip, label kecil |
+- **Fraunces** (serif, semibold): judul besar dan judul layar. Memberi kesan
+  hangat dan elegan.
+- **Plus Jakarta Sans** (sans-serif, karya desainer Indonesia): semua teks lain.
+  Bentuk huruf lebar dan jelas untuk dibaca lama.
 
-- Isi materi memakai `BodyLarge` dengan tinggi baris 1,6 agar nyaman dibaca lama.
+| Gaya | Keluarga | Ukuran / tinggi baris | Dipakai untuk |
+|---|---|---|---|
+| DisplaySmall | Fraunces 600 | 36 / 44 | Sapaan besar ("Halo, {nama}"), angka skor |
+| HeadlineLarge | Fraunces 600 | 32 / 40 | Judul beranda, judul dashboard |
+| HeadlineSmall | Fraunces 600 | 24 / 32 | Judul layar, judul modul |
+| TitleLarge | Plus Jakarta Sans 700 | 20 / 28 | Judul kartu besar, nama pasien |
+| TitleMedium | Plus Jakarta Sans 700 | 16 / 24 | Judul bagian, judul kartu |
+| BodyLarge | Plus Jakarta Sans 400 | 16 / 26 | Isi materi (tinggi baris ±1,6) |
+| BodyMedium | Plus Jakarta Sans 400 | 14 / 22 | Teks bantuan, keterangan |
+| LabelLarge | Plus Jakarta Sans 600 | 15 / 20, jarak huruf 0,2 | Tombol, tab |
+| LabelMedium | Plus Jakarta Sans 600 | 12 / 16, jarak huruf 0,4 | Chip, label kecil, "overline" |
+
 - Batasi lebar teks materi sekitar 60–70 karakter per baris.
+- Judul serif tidak dipakai di bawah 20 sp (serif kecil sulit dibaca di layar).
+- Angka (skor, statistik) memakai angka tabular agar tidak bergoyang saat beranimasi.
 
 ### 4.3 Bentuk dan jarak
 
@@ -243,26 +294,42 @@ Material 3 default (Roboto di Android). Gunakan sistem `MaterialTheme.typography
 | Jarak antarbagian | 24 dp |
 | Jarak antarkartu | 12 dp |
 | Jarak dalam kartu | 16 dp |
-| Tinggi minimum tombol utama | 52 dp |
+| Tinggi minimum tombol utama | 56 dp (semula 52 dp; dinaikkan untuk revisi premium) |
 | Garis tepi kartu | 1 dp warna beige |
+
+| Sudut kartu sorotan (hero) | 28 dp |
+| Bayangan kartu | 10 dp, warna bayangan anggur 10 % |
+| Bayangan tombol utama | 12 dp, warna bayangan anggur 18 % |
+| Bayangan kartu saat ditekan | turun ke 4 dp |
 
 Ilustrasi: ditampilkan utuh dengan `ContentScale.Fit` di dalam kartu yang
 rasionya mengikuti gambar (16:9 untuk 1376×768, 4:3 untuk 1200×896). Tidak dipotong.
+Latar kartu ilustrasi mengikuti warna tepi gambar agar gambar tampak menyatu.
 
 ### 4.4 Komponen yang dipakai berulang
 
-| Komponen | Isi |
-|---|---|
-| `PAKARTopBar` | Judul, tombol kembali bila perlu, aksi kanan |
-| `PAKARButton` | Tombol utama anggur, tinggi 52 dp, lebar penuh, teks putih |
-| `PAKARSecondaryButton` | Tombol dengan garis tepi anggur, latar transparan |
-| `IllustrationCard` | Gambar ilustrasi dengan rasio aslinya di dalam kartu |
-| `SectionCard` | Kartu putih krem dengan judul dan isi |
-| `InfoNote` | Kotak catatan singkat (misalnya "Bukan alat diagnosis") |
-| `PopUpMateriSelesai` | Dialog "Materi sudah selesai dibaca" dengan tombol |
-| `BenarSalahPill` | Pilihan Benar/Salah untuk kuis |
-| `StatTile` | Angka besar dan label untuk ringkasan admin |
-| `StatusChip` | Chip kategori Baik/Cukup/Kurang |
+Semua komponen dibuat sendiri di `ui/components/` di atas Material 3; layar tidak
+memakai komponen Material mentah secara langsung.
+
+| Komponen | Isi | Rasa premium |
+|---|---|---|
+| `PAKARBackground` | Latar layar | Krem berkabut dengan semburat merah muda di sudut atas |
+| `PAKARTopBar` | Judul, tombol kembali bila perlu, aksi kanan | Judul serif; transparan di atas latar, berubah menjadi kaca krem dengan garis tipis saat isi digulir; tombol kembali bundar |
+| `PAKARButton` | Tombol utama, tinggi 56 dp, lebar penuh, teks putih | Gradasi anggur, bayangan anggur, mengecil 3 % saat ditekan dengan pegas, getar halus, keadaan memuat (indikator kecil menggantikan teks dengan pudar-silang) |
+| `PAKARSecondaryButton` | Garis tepi anggur, latar transparan | Latar merah muda lembut memudar masuk saat ditekan, mengecil dengan pegas |
+| `PAKARTextButton` | Tautan teks (misalnya "Lupa kata sandi?") | Garis bawah muncul saat ditekan |
+| `SectionCard` | Kartu putih krem dengan judul dan isi | Melayang dengan bayangan anggur samar, kilau tepi atas; bila bisa ditekan: mengecil 2 % dan bayangan turun |
+| `HeroCard` | Kartu sorotan di beranda dan hasil kuis | Gradasi anggur, sudut 28 dp, teks putih, pola lingkaran samar di sudut |
+| `IllustrationCard` | Gambar ilustrasi dengan rasio aslinya | Muncul dengan pudar dan sedikit membesar; latar menyatu dengan gambar |
+| `InfoNote` | Kotak catatan singkat (misalnya "Bukan alat diagnosis") | Garis aksen anggur di kiri, ikon dalam lingkaran merah muda |
+| `PAKARTextField` | Kolom isian | Label melayang, tepi menebal dan berwarna anggur saat fokus, pesan galat bergeser masuk |
+| `PopUpMateriSelesai` | Dialog "Materi sudah selesai dibaca" dengan tombol | Lembar bawah (bottom sheet) dengan ikon centang yang tergambar, bukan `AlertDialog` |
+| `BenarSalahPill` | Pilihan Benar/Salah untuk kuis | Pilihan terpilih mengisi warna dengan animasi, ikon muncul dengan pegas |
+| `StatTile` | Angka besar dan label untuk ringkasan admin | Angka menghitung naik saat muncul |
+| `StatusChip` | Chip kategori Baik/Cukup/Kurang | Titik warna di depan teks, latar warna lembut |
+| `ProgressRing` | Persentase progres | Lingkar gradasi yang terisi bergerak |
+| `PAKARBottomBar` | Navigasi bawah pasien | Melayang (bukan menempel), penanda aktif berbentuk kapsul yang bergeser |
+| `PAKARLoading` / `PAKAREmpty` / `PAKARError` | Keadaan layar (4.7) | Kerangka berkilau (shimmer) sebagai pengganti putaran polos; ilustrasi kecil untuk kosong/galat |
 
 ### 4.5 Navigasi
 
@@ -310,11 +377,13 @@ Isi tiap layar mengikuti `docs/revisi_materi.txt`.
 
 ### 4.7 Keadaan yang wajib ditangani di setiap layar
 
-- **Memuat:** indikator berputar di tengah.
+- **Memuat:** kerangka berkilau (shimmer) berbentuk isi yang akan datang; indikator
+  berputar hanya di dalam tombol.
 - **Gagal:** pesan singkat dan tombol "Coba lagi".
 - **Tidak ada koneksi:** pesan bahwa aplikasi perlu internet, tombol coba lagi.
 - **Kosong:** ilustrasi kecil dan kalimat pemandu.
-- **Berhasil:** pesan singkat (Snackbar), bukan dialog.
+- **Berhasil:** pesan singkat (Snackbar bergaya PAKAR: melayang, sudut 16 dp,
+  latar cokelat tua), bukan dialog.
 
 ### 4.8 Prinsip umum
 
@@ -322,7 +391,50 @@ Isi tiap layar mengikuti `docs/revisi_materi.txt`.
 - Satu aksi utama per layar.
 - Tidak ada teks yang terpotong; teks panjang dibungkus, bukan dipotong.
 - Daftar bisa digulir; tombol tetap terlihat di bawah bila penting.
-- Animasi hanya untuk perpindahan dan umpan balik, singkat.
+- Animasi hanya untuk perpindahan dan umpan balik, singkat (4.9).
+
+### 4.9 Gerak dan animasi
+
+Token gerak ada di `ui/theme/Motion.kt`; layar tidak menulis angka durasi sendiri.
+
+| Token | Nilai | Dipakai untuk |
+|---|---|---|
+| Durasi singkat | 150 ms | Perubahan warna, umpan balik tekan |
+| Durasi sedang | 300 ms | Muncul/hilang elemen, pudar-silang |
+| Durasi panjang | 450 ms | Perpindahan layar, lembar bawah |
+| Easing tegas-melambat | `CubicBezier(0.05, 0.7, 0.1, 1.0)` | Elemen masuk |
+| Easing tegas-mempercepat | `CubicBezier(0.3, 0.0, 0.8, 0.15)` | Elemen keluar |
+| Easing standar | `CubicBezier(0.2, 0.0, 0.0, 1.0)` | Perubahan di tempat |
+| Pegas tekan | redaman 0,6; kekakuan sedang | Mengecil/membesar saat disentuh |
+| Jeda berurutan | 60 ms per elemen, paling banyak 6 elemen | Isi layar muncul berurutan |
+
+Aturan:
+
+- **Perpindahan layar:** maju = layar baru bergeser 8 % dari kanan sambil memudar
+  masuk, layar lama bergeser 4 % ke kiri sambil memudar keluar; kembali = kebalikannya.
+  Pindah tab bawah = pudar-silang tanpa geser.
+- **Isi layar:** muncul berurutan (pudar + naik 16 dp) hanya saat layar pertama kali
+  tampil, tidak diulang saat kembali ke layar itu atau saat digulir.
+- **Umpan balik sentuh:** semua yang bisa ditekan mengecil 2–3 % dengan pegas. Getar
+  halus hanya untuk aksi penting (Daftar, Masuk, Selesai materi, Kirim kuis, pilih
+  jawaban kuis).
+- **Angka dan progres:** bergerak naik dari 0 dalam 600–800 ms saat pertama tampil.
+- **Kurangi gerak:** bila "Hapus animasi" aktif di pengaturan HP (skala durasi
+  animator 0), semua animasi masuk dan berurutan dimatikan; umpan balik warna tetap.
+- Animasi tidak boleh menghalangi: tombol sudah bisa ditekan selama animasi masuk.
+
+### 4.10 Daftar periksa premium untuk setiap layar baru
+
+Layar dianggap selesai bila:
+
+1. Memakai `PAKARBackground`, `PAKARTopBar`, dan komponen dari 4.4, bukan komponen
+   Material mentah.
+2. Judul layar memakai serif, isi memakai Plus Jakarta Sans.
+3. Isi muncul berurutan; semua elemen yang bisa ditekan punya umpan balik tekan.
+4. Keempat keadaan 4.7 tampil dengan komponen PAKAR (shimmer, kosong, galat).
+5. Tangkapan layar Roborazzi diambil pada ukuran normal, layar kecil (360×640 dp),
+   dan font besar (skala 1,3), dan sudah diperiksa: tidak ada teks terpotong, tidak
+   ada elemen bertumpuk, tidak ada yang tampak "default".
 
 ---
 
@@ -348,6 +460,7 @@ Hanya versi stabil. Angka dicatat di `gradle/libs.versions.toml`.
 | kotlinx-serialization | 1.13.0 | |
 | JUnit | 4.13.2 | Unit test |
 | Roborazzi + Compose | 1.81.0 | Tangkapan layar di mesin pengembang |
+| Fraunces, Plus Jakarta Sans | Google Fonts, TTF statis | Disertakan di `res/font/`, lisensi SIL OFL 1.1 |
 | Robolectric | 4.16 | Ditambahkan di langkah 1.6; dibutuhkan Roborazzi. Uji memakai API 34 (lihat `flaky.md`) |
 
 Versi Compose BOM yang lebih baru tersedia, tetapi belum pernah dicoba
@@ -376,6 +489,28 @@ centang, tulis `sofar.md`.
 - [x] 1.4 Komponen dasar: `PAKARTopBar`, `PAKARButton`, `SectionCard`, `IllustrationCard`.
 - [x] 1.5 Ikon aplikasi dari `pakar_app_icon.jpg` ke `mipmap-*`.
 - [x] 1.6 Pengujian tangkapan layar Roborazzi berjalan untuk satu layar contoh.
+
+### Tahap 1B — Fondasi desain premium
+
+Revisi pemilik 2026-12-11. Dikerjakan bertahap; setiap langkah ditutup dengan
+tangkapan layar Roborazzi yang sudah diperiksa.
+
+- [x] 1B.1 Revisi panduan desain di `plan.md` (4.0–4.10) dan susun langkah ini.
+- [x] 1B.2 Tipografi: font Fraunces dan Plus Jakarta Sans di `res/font/` beserta
+      lisensinya, skala tipe baru di `Type.kt`.
+- [x] 1B.3 Token premium: warna turunan dan gradasi (`Color.kt`), bayangan dan sudut
+      (`Shape.kt`), gerak (`Motion.kt`), deteksi "kurangi gerak".
+- [x] 1B.4 Komponen premium: `PAKARBackground`, `PAKARTopBar`, `PAKARButton`,
+      `PAKARSecondaryButton`, `SectionCard`, `HeroCard`, `IllustrationCard`, `InfoNote`,
+      modifier tekan-pegas dan muncul-berurutan.
+- [x] 1B.5 Transisi perpindahan layar di `PAKARNavHost`.
+- [x] 1B.6 Layar contoh memakai semuanya; tangkapan layar normal, layar kecil, dan font
+      besar diperiksa. Syarat selesai: `assembleDebug`, `lintDebug` (0 error), dan
+      `testDebugUnitTest` berhasil.
+
+Komponen premium lain di 4.4 (`PAKARTextField`, `PopUpMateriSelesai`,
+`BenarSalahPill`, `StatTile`, `StatusChip`, `ProgressRing`, `PAKARBottomBar`, keadaan
+layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sama.
 
 ### Tahap 2 — Akun
 
@@ -425,6 +560,8 @@ centang, tulis `sofar.md`.
 - [ ] 7.2 Perbaikan tampilan dari hasil pemeriksaan.
 - [ ] 7.3 Tangkapan layar pada dua ukuran layar dan ukuran font besar.
 - [ ] 7.4 Periksa semua keadaan di 4.7.
+- [ ] 7.5 Audit premium: setiap layar lulus daftar periksa 4.10; gerak terasa mulus
+      di HP pemilik (tanpa patah-patah), dan "Hapus animasi" dihormati.
 
 ### Tahap 8 — Rilis dan serah terima
 

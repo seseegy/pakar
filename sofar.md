@@ -69,6 +69,7 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 | 0.3 Lisensi Android SDK | selesai | Disetujui pemilik; lihat log 2026-12-11 |
 | 0.4 Build aplikasi kosong pertama | selesai | `assembleDebug` berhasil, APK 16,8 MB |
 | 1.1 – 1.6 Fondasi aplikasi | selesai | 2026-12-11; 2 versi diubah (lifecycle, navigation) |
+| 1B.1 – 1B.6 Fondasi desain premium | selesai | 2026-12-11; revisi pemilik |
 | 2.1 – 2.5 Akun | belum | |
 | 3.1 – 3.5 Materi | belum | |
 | 4.1 – 4.4 Kuis | belum | |
@@ -264,3 +265,90 @@ repo di `/home/user/pakar`, JDK 17 dan Android SDK dipasang dulu di awal sesi.
   ```
 
 Berhenti di sini sesuai perintah: Tahap 2 belum dimulai.
+
+### 2026-12-11 — Tahap 1B: revisi desain premium (permintaan pemilik)
+
+Pemilik meminta tampilan, tata letak, dan animasi dibuat lebih mewah dan halus
+secara bertahap, dan mengizinkan `plan.md` direvisi. Pekerjaan Tahap 0–1 sudah
+dikomit dan di-push ke `opencode` (`a43f394`) atas izin pemilik.
+
+#### 1B.1 Revisi panduan desain — selesai
+
+- `plan.md` bagian 4: baru 4.0 (arah desain dan hal yang dihindari), warna turunan
+  di 4.1 (gradasi anggur, latar berkabut, bayangan anggur), 4.2 tipografi baru
+  (Fraunces + Plus Jakarta Sans), bayangan dan sudut hero di 4.3, tabel komponen
+  4.4 dengan kolom "rasa premium", keadaan memuat memakai shimmer (4.7), 4.9 gerak
+  dan animasi (token durasi/easing/pegas, aturan kurangi gerak), 4.10 daftar
+  periksa premium per layar.
+- Tinggi tombol utama 52 → 56 dp. Bagian 2 (struktur), 5 (font), dan 6 (Tahap 1B,
+  langkah 7.5) disesuaikan. Bagian 1 (keputusan pemilik) dan palet asli tidak diubah.
+
+#### 1B.2 Tipografi — selesai
+
+- Font TTF statis dari Google Fonts (`fonts.googleapis.com/css2`, berkas di
+  `fonts.gstatic.com`; `github.com/google/fonts` terblokir dari container ini):
+  `res/font/fraunces_semibold.ttf` (v1.000) dan `plus_jakarta_sans_{regular,medium,
+  semibold,bold}.ttf` (v2.071), masing-masing ±64–72 KB, memuat huruf Latin termasuk
+  `é` dan tanda kutip lengkung.
+- Hak cipta dibaca dari tabel `name` font: "Copyright 2020 The Fraunces Project
+  Authors" dan "Copyright 2020 The Plus Jakarta Sans Project Authors", lisensi SIL
+  OFL 1.1, tanpa Reserved Font Name. Teks lisensi lengkap (dari paket npm
+  `@fontsource/*`) disertakan di `app/src/main/assets/licenses/OFL-*.txt` agar ikut
+  dalam APK, sesuai syarat OFL.
+- `Type.kt` ditulis ulang: skala 4.2, judul serif dengan jarak huruf −0,2 sp,
+  `LineHeightStyle` seimbang, `AngkaTabular` (`tnum`) untuk skor/statistik.
+- Diperiksa di tangkapan layar Roborazzi: kedua font tampil.
+
+#### 1B.3 Token premium — selesai
+
+- `Color.kt`: `GradasiAnggur` (#B91F55 → #8E173F diagonal), `GradasiNonaktif`,
+  `BayanganKartu` (anggur tua 10 %), `BayanganTombol` (18 %), `KilauTepi`,
+  `SemburatLatar`. Palet asli tidak diubah.
+- `Shape.kt`: `PAKARShape.Hero` 28 dp, `PAKARElevation` (kartu 10/4 dp, tombol
+  12/4 dp), `TinggiTombol` 56 dp.
+- `Motion.kt` (baru): durasi 150/300/450/700 ms, easing tegas-melambat,
+  tegas-mempercepat, standar, pegas tekan, jeda berurutan 60 ms (maks 6),
+  `LocalKurangiGerak` dan `kurangiGerakAktif()` yang membaca
+  `Settings.Global.ANIMATOR_DURATION_SCALE`. `PAKARTheme(kurangiGerak = ...)`
+  menyediakannya ke seluruh layar. Diuji `KurangiGerakTest` (2 uji).
+
+#### 1B.4 Komponen premium — selesai
+
+- `Gerak.kt`: `Modifier.tekanPegas` (mengecil 2–3 % dengan pegas) dan
+  `Modifier.munculBerurutan(urutan)` (pudar + naik 16 dp, hanya saat pertama tampil,
+  disimpan dengan `rememberSaveable`, mati bila kurangi gerak).
+- `PAKARBackground`: krem dengan semburat merah muda kanan atas dan terakota samar.
+- `PAKARTopBar` ditulis ulang tanpa `TopAppBar` Material: judul serif, tombol
+  kembali bundar, transparan → krem pekat + garis tipis saat `terguling`.
+- `PAKARButton`: gradasi anggur, bayangan anggur, tekan-pegas, ripple putih,
+  `getar` (haptic `Confirm`), `memuat` (indikator kecil, pudar-silang).
+  `PAKARSecondaryButton`: tepi anggur 1,5 dp, latar merah muda saat ditekan.
+- `SectionCard`: permukaan melayang dengan tepi berkilau, `overline`, opsional bisa
+  ditekan (bayangan turun 10 → 4 dp). `HeroCard` (baru): gradasi, sudut 28 dp, pola
+  lingkaran. `IllustrationCard`: latar dari warna sudut gambar, muncul pudar +
+  membesar 0,96 → 1. `InfoNote` (baru): garis aksen dan ikon dalam lingkaran.
+
+#### 1B.5 Transisi layar — selesai
+
+- `PAKARNavHost`: maju = geser 8 % dari kanan + pudar masuk, layar lama geser 4 %
+  ke kiri + pudar keluar; kembali = kebalikannya (`TransisiLayar`). Tanpa transisi
+  bila kurangi gerak aktif.
+
+#### 1B.6 Layar contoh dan pemeriksaan — selesai
+
+- `KerangkaScreen` memakai latar, bilah atas, kartu sorotan, ilustrasi, kartu,
+  catatan, dan tombol, semuanya muncul berurutan. `LayarSementara` memakai komponen
+  yang sama.
+- `KerangkaScreenshotTest` (5): normal 411×891 dp, layar kecil 360×640 dp, font
+  besar (skala 1,3), layar sementara, dan lembar keadaan komponen (tombol aktif,
+  memuat, nonaktif, kartu, catatan). Semua gambar diperiksa: tidak ada teks
+  terpotong, teks font besar membungkus dengan benar, keadaan nonaktif terbaca.
+- Hasil: `assembleDebug` dan `testDebugUnitTest` → `BUILD SUCCESSFUL`, 12 uji,
+  0 gagal; `lintDebug` → 0 errors, 39 warnings (kategori sama seperti Tahap 1,
+  tidak ada peringatan baru dari kode). APK debug 24.889.581 byte.
+- Perintah:
+  ```
+  export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
+  ./gradlew assembleDebug lintDebug testDebugUnitTest --max-workers=2
+  # gambar: app/build/outputs/roborazzi/
+  ```

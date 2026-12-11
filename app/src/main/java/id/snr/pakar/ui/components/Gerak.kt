@@ -1,0 +1,68 @@
+package id.snr.pakar.ui.components
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.composed
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.dp
+import id.snr.pakar.ui.theme.LocalKurangiGerak
+import id.snr.pakar.ui.theme.PAKARMotion
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+
+/**
+ * Mengecil sedikit selama ditekan, lalu kembali dengan pegas (plan.md 4.9).
+ * Tetap aktif saat "Hapus animasi" menyala karena ini umpan balik, bukan hiasan.
+ */
+fun Modifier.tekanPegas(
+    interactionSource: InteractionSource,
+    skala: Float = PAKARMotion.SKALA_TEKAN_TOMBOL,
+): Modifier = composed {
+    val ditekan by interactionSource.collectIsPressedAsState()
+    val kurangiGerak = LocalKurangiGerak.current
+    val s by animateFloatAsState(
+        targetValue = if (ditekan && !kurangiGerak) skala else 1f,
+        animationSpec = PAKARMotion.pegasTekan(),
+        label = "tekanPegas",
+    )
+    graphicsLayer {
+        scaleX = s
+        scaleY = s
+    }
+}
+
+/**
+ * Isi layar muncul berurutan: memudar masuk sambil naik 16 dp, dengan jeda
+ * [urutan] × 60 ms (paling banyak 6 elemen). Hanya saat pertama kali tampil; tidak
+ * diulang saat kembali ke layar. Dimatikan bila "Hapus animasi" menyala.
+ */
+fun Modifier.munculBerurutan(urutan: Int = 0): Modifier = composed {
+    val kurangiGerak = LocalKurangiGerak.current
+    var sudahTampil by rememberSaveable { mutableStateOf(kurangiGerak) }
+    if (sudahTampil) return@composed this
+
+    val jarakPx = with(LocalDensity.current) { 16.dp.toPx() }
+    val alfa = remember { Animatable(0f) }
+    val geser = remember { Animatable(jarakPx) }
+    LaunchedEffect(Unit) {
+        delay(urutan.coerceIn(0, PAKARMotion.MAKS_BERURUTAN).toLong() * PAKARMotion.JEDA_BERURUTAN)
+        launch { alfa.animateTo(1f, tween(PAKARMotion.SEDANG, easing = PAKARMotion.Standar)) }
+        geser.animateTo(0f, tween(PAKARMotion.PANJANG, easing = PAKARMotion.TegasMelambat))
+        sudahTampil = true
+    }
+    graphicsLayer {
+        alpha = alfa.value
+        translationY = geser.value
+    }
+}

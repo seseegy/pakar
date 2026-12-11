@@ -3,6 +3,7 @@ package id.snr.pakar.ui.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 
 /**
  * Skema warna PAKAR. Hanya ada versi terang: latar selalu krem, kartu putih krem
@@ -45,12 +46,21 @@ val PAKARColorScheme = lightColorScheme(
     outlineVariant = Beige,
 )
 
+/**
+ * Tema PAKAR. [kurangiGerak] bawaannya mengikuti pengaturan "Hapus animasi" di HP;
+ * pengujian boleh mengisinya langsung.
+ */
 @Composable
-fun PAKARTheme(content: @Composable () -> Unit) {
-    MaterialTheme(
-        colorScheme = PAKARColorScheme,
-        typography = PAKARTypography,
-        shapes = PAKARShapes,
-        content = content,
-    )
+fun PAKARTheme(
+    kurangiGerak: Boolean = rememberKurangiGerak(),
+    content: @Composable () -> Unit,
+) {
+    CompositionLocalProvider(LocalKurangiGerak provides kurangiGerak) {
+        MaterialTheme(
+            colorScheme = PAKARColorScheme,
+            typography = PAKARTypography,
+            shapes = PAKARShapes,
+            content = content,
+        )
+    }
 }

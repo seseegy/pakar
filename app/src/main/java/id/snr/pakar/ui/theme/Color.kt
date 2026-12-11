@@ -1,6 +1,9 @@
 package id.snr.pakar.ui.theme
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 
 // Palet PAKAR, plan.md bagian 4.1. Diambil dari ilustrasi lama dan ikon aplikasi.
 
@@ -48,3 +51,27 @@ val LatarSalah = Color(0xFFFBE0E6)
 
 /** Teks di atas warna anggur. */
 val Putih = Color(0xFFFFFFFF)
+
+// Warna turunan untuk kesan premium (plan.md 4.1). Hanya olahan palet di atas.
+
+/** Gradasi anggur diagonal: tombol utama, kartu sorotan, lingkar progres. */
+val GradasiAnggur: Brush = Brush.linearGradient(
+    colors = listOf(Anggur, AnggurTua),
+    start = Offset.Zero,
+    end = Offset.Infinite,
+)
+
+/** Gradasi anggur saat tombol dinonaktifkan: datar dan pudar. */
+val GradasiNonaktif: Brush = SolidColor(Beige)
+
+/** Warna bayangan kartu: anggur tua 10 %. */
+val BayanganKartu = AnggurTua.copy(alpha = 0.10f)
+
+/** Warna bayangan tombol utama: anggur tua 18 %. */
+val BayanganTombol = AnggurTua.copy(alpha = 0.18f)
+
+/** Kilau tepi atas kartu: putih 60 %. */
+val KilauTepi = Putih.copy(alpha = 0.60f)
+
+/** Semburat merah muda di sudut atas latar. */
+val SemburatLatar = MerahMudaLembut.copy(alpha = 0.85f)
