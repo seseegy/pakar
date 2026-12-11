@@ -46,6 +46,7 @@ import id.ac.umpku.pakar.data.remote.AuthSession
 import id.ac.umpku.pakar.data.remote.ProfileRepository
 import id.ac.umpku.pakar.data.remote.ProgressRepository
 import id.ac.umpku.pakar.data.remote.SectionProgress
+import id.ac.umpku.pakar.data.remote.SupabaseAuthRepository
 import id.ac.umpku.pakar.data.remote.QuizAttempt
 import id.ac.umpku.pakar.data.remote.QuizRepository
 import id.ac.umpku.pakar.data.remote.UserProfile
@@ -92,7 +93,13 @@ fun MainShell(
     session: AuthSession,
     profile: UserProfile,
     onLogout: () -> Unit,
+    onSessionExpired: () -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val authRepository = remember { SupabaseAuthRepository(context) }
+    // Token akses berumur pendek: sesi aktif bisa berganti lewat refresh
+    // di tengah pemakaian tanpa mengeluarkan pasien dari aplikasi.
+    var currentSession by remember(session.userId) { mutableStateOf(session) }
     val repository = remember { ProgressRepository() }
     val quizRepository = remember { QuizRepository() }
     val profileRepository = remember { ProfileRepository() }
@@ -115,11 +122,36 @@ fun MainShell(
     var quizError by remember { mutableStateOf<String?>(null) }
     var quizSession by remember { mutableStateOf(0) }
 
+    /**
+     * Jalankan panggilan server; bila token akses kedaluwarsa (401), tukar
+     * refresh token sekali lalu ulangi panggilan yang sama. Permintaan yang
+     * ditolak 401 belum diproses server, jadi pengulangan tidak menggandakan
+     * data. Kegagalan jaringan tidak diulang otomatis: hasil kiriman tidak
+     * diketahui, pasien yang memutuskan mencoba lagi dari layar.
+     */
+    suspend fun <T> withFreshSession(block: suspend (AuthSession) -> T): T =
+        try {
+            block(currentSession)
+        } catch (e: AuthException) {
+            if (!e.isSessionExpired) throw e
+            val fresh = try {
+                authRepository.refreshSession(currentSession)
+            } catch (refreshError: AuthException) {
+                if (!refreshError.isNetwork) onSessionExpired()
+                throw refreshError
+            }
+            currentSession = fresh
+            block(fresh)
+        }
+
     LaunchedEffect(session.userId, reloadKey) {
         loadError = null
         try {
-            progressRows = repository.fetchProgress(session)
-            quizAttempts = quizRepository.fetchAttempts(session)
+            val (rows, attempts) = withFreshSession { active ->
+                repository.fetchProgress(active) to quizRepository.fetchAttempts(active)
+            }
+            progressRows = rows
+            quizAttempts = attempts
         } catch (e: AuthException) {
             loadError = e.friendlyMessage
         }
@@ -156,9 +188,9 @@ fun MainShell(
         detailError = null
         scope.launch {
             try {
-                val row = repository.markCompleted(
-                    session, module.id, section.optionId,
-                )
+                val row = withFreshSession { active ->
+                    repository.markCompleted(active, module.id, section.optionId)
+                }
                 progressRows = progressRows.orEmpty()
                     .filterNot { it.optionId == optionId } + row
                 val updated = current + optionId
@@ -182,7 +214,7 @@ fun MainShell(
         quizError = null
         scope.launch {
             try {
-                val attempt = quizRepository.submit(session, answers)
+                val attempt = withFreshSession { active -> quizRepository.submit(active, answers) }
                 quizAttempts = (quizAttempts.orEmpty() + attempt)
                 route = Route.QuizResult(attempt.id)
             } catch (e: AuthException) {
@@ -199,7 +231,9 @@ fun MainShell(
         nameSaved = false
         scope.launch {
             try {
-                currentProfile = profileRepository.updateFullName(session, name)
+                currentProfile = withFreshSession { active ->
+                    profileRepository.updateFullName(active, name)
+                }
                 nameSaved = true
             } catch (e: AuthException) {
                 nameError = e.friendlyMessage
@@ -273,7 +307,7 @@ fun MainShell(
                         )
                         Tab.PROFILE -> ProfileScreen(
                             profile = currentProfile,
-                            email = session.email,
+                            email = currentSession.email,
                             savingName = savingName,
                             nameError = nameError,
                             nameSaved = nameSaved,

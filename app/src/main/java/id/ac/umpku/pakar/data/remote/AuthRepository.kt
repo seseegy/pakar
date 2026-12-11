@@ -31,7 +31,23 @@ class AuthException(
     val friendlyMessage: String,
     val code: String? = null,
     val isNetwork: Boolean = false,
-) : Exception(friendlyMessage)
+    val httpStatus: Int? = null,
+) : Exception(friendlyMessage) {
+    /**
+     * Token akses kedaluwarsa/ditolak server: aman dicoba ulang sekali setelah
+     * refresh token dipakai, karena permintaan pertama ditolak sebelum diproses
+     * (tidak ada data ganda). 403 bukan sesi kedaluwarsa: itu penolakan akses.
+     */
+    val isSessionExpired: Boolean
+        get() = !isNetwork && (httpStatus == 401 || code in SESSION_EXPIRED_CODES)
+
+    private companion object {
+        val SESSION_EXPIRED_CODES = setOf(
+            "PGRST303", "refresh_token_not_found", "refresh_token_already_used",
+            "session_not_found", "session_expired", "bad_jwt", "no_authorization",
+        )
+    }
+}
 
 /** Terjemahan kode error Supabase Auth; pesan mentah server tidak diteruskan. */
 fun friendlyAuthError(code: String?, httpStatus: Int): String = when (code) {
@@ -46,7 +62,8 @@ fun friendlyAuthError(code: String?, httpStatus: Int): String = when (code) {
     "validation_failed" -> "Data yang kamu isi belum benar. Periksa kembali."
     "signup_disabled" -> "Pendaftaran sedang ditutup. Hubungi petugas untuk bantuan."
     else -> when {
-        httpStatus == 401 || httpStatus == 403 -> "Sesi kamu berakhir. Silakan masuk lagi."
+        httpStatus == 401 -> "Sesi kamu berakhir. Silakan masuk lagi."
+        httpStatus == 403 -> "Kamu tidak punya akses untuk itu. Coba masuk lagi ya."
         httpStatus >= 500 -> "Server sedang bermasalah. Coba lagi sebentar lagi."
         else -> "Terjadi kendala. Coba lagi ya."
     }
@@ -82,6 +99,8 @@ interface AuthRepository {
     suspend fun signIn(email: String, password: String): Pair<AuthSession, UserProfile>
     suspend fun signUp(name: String, email: String, password: String): SignUpResult
     suspend fun sendPasswordReset(email: String)
+    /** Tukar refresh token menjadi sesi baru (token akses kedaluwarsa). */
+    suspend fun refreshSession(session: AuthSession): AuthSession
     suspend fun completeOnboarding(session: AuthSession): UserProfile
     suspend fun signOut(session: AuthSession?)
 }
@@ -93,14 +112,9 @@ class SupabaseAuthRepository(context: Context) : AuthRepository {
     override suspend fun restoreSession(): Pair<AuthSession, UserProfile>? {
         val refresh = prefs.getString(KEY_REFRESH, null) ?: return null
         return try {
-            val json = request(
-                "POST", "/auth/v1/token?grant_type=refresh_token",
-                JSONObject().put("refresh_token", refresh),
-            ) as JSONObject
-            val session = parseSession(json) ?: run {
+            val session = refreshWith(refresh) ?: run {
                 clearSession(); return null
             }
-            saveSession(session)
             session to fetchProfile(session)
         } catch (e: AuthException) {
             // Jaringan putus bukan berarti sesi hangus: simpan token agar bisa
@@ -108,6 +122,22 @@ class SupabaseAuthRepository(context: Context) : AuthRepository {
             if (!e.isNetwork) clearSession()
             throw e
         }
+    }
+
+    override suspend fun refreshSession(session: AuthSession): AuthSession =
+        refreshWith(session.refreshToken)
+            ?: throw AuthException(
+                "Sesi kamu berakhir. Silakan masuk lagi.", httpStatus = 401,
+            )
+
+    private suspend fun refreshWith(refreshToken: String): AuthSession? {
+        val json = request(
+            "POST", "/auth/v1/token?grant_type=refresh_token",
+            JSONObject().put("refresh_token", refreshToken),
+        ) as JSONObject
+        val session = parseSession(json) ?: return null
+        saveSession(session)
+        return session
     }
 
     override suspend fun signIn(

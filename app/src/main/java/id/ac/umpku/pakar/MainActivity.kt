@@ -81,6 +81,7 @@ private fun PakarApp() {
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var resetSent by remember { mutableStateOf(false) }
+    val sessionExpiredMessage = stringResource(R.string.auth_session_expired)
 
     fun enter(session: AuthSession, profile: UserProfile) {
         error = null
@@ -215,6 +216,13 @@ private fun PakarApp() {
                     error = null
                     gate = Gate.Login
                 }
+            },
+            onSessionExpired = {
+                // Refresh token juga ditolak: kembali ke masuk dengan pesan
+                // jelas, bukan layar error yang tidak bisa dipulihkan.
+                scope.launch { repository.signOut(null) }
+                error = sessionExpiredMessage
+                gate = Gate.Login
             },
         )
         is Gate.SessionError -> SessionErrorScreen(

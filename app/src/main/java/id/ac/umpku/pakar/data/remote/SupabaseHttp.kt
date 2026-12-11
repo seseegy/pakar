@@ -59,7 +59,7 @@ object SupabaseHttp {
                 val error = runCatching { JSONObject(text) }.getOrNull()
                 val code = error?.optString("error_code")?.ifEmpty { null }
                     ?: error?.optString("code")?.ifEmpty { null }
-                throw AuthException(friendlyAuthError(code, status), code)
+                throw AuthException(friendlyAuthError(code, status), code, httpStatus = status)
             }
             when {
                 text.isBlank() -> JSONObject()

@@ -37,6 +37,7 @@
     <string name="auth_consent_body">PAKAR mengumpulkan nama, email, waktu selesai modul, serta jawaban dan skor kuis untuk keperluan edukasi dan penelitian. Data hanya dilihat pemilik aplikasi dan tidak dibagikan ke pihak lain.</string>
     <string name="auth_consent_check">Saya setuju data saya digunakan seperti penjelasan di atas.</string>
     <string name="auth_consent_required">Persetujuan wajib dicentang untuk mendaftar.</string>
+    <string name="auth_session_expired">Sesi kamu berakhir. Silakan masuk lagi.</string>
     <string name="auth_logout_title">Keluar dari PAKAR?</string>
     <string name="auth_logout_body">Kamu bisa masuk lagi kapan saja dengan email dan password.</string>
     <string name="auth_checking_session">Memeriksa sesi kamu…</string>
