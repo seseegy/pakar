@@ -40,6 +40,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
+import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.AuthException
 import id.ac.umpku.pakar.data.remote.AuthSession
@@ -464,21 +466,21 @@ fun MainShell(
     }
 
     val tabs = listOf(
-        Tab.HOME to R.string.tab_home,
-        Tab.MATERIALS to R.string.tab_materials,
-        Tab.PROGRESS to R.string.tab_progress,
-        Tab.PROFILE to R.string.tab_profile,
+        Triple(Tab.HOME, R.string.tab_home, PakarIcons.Home),
+        Triple(Tab.MATERIALS, R.string.tab_materials, PakarIcons.Materials),
+        Triple(Tab.PROGRESS, R.string.tab_progress, PakarIcons.Progress),
+        Triple(Tab.PROFILE, R.string.tab_profile, PakarIcons.Profile),
     )
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         if (maxWidth >= 840.dp) {
             Row(modifier = Modifier.fillMaxSize()) {
                 NavigationRail {
-                    tabs.forEach { (item, labelRes) ->
+                    tabs.forEach { (item, labelRes, iconRes) ->
                         NavigationRailItem(
                             selected = tab == item && route == Route.Root,
                             onClick = { tab = item; route = Route.Root },
-                            icon = { Text(stringResource(labelRes).take(1)) },
+                            icon = { PakarIcon(iconRes, contentDescription = null) },
                             label = { Text(stringResource(labelRes)) },
                         )
                     }
@@ -489,11 +491,11 @@ fun MainShell(
             Scaffold(
                 bottomBar = {
                     NavigationBar {
-                        tabs.forEach { (item, labelRes) ->
+                        tabs.forEach { (item, labelRes, iconRes) ->
                             NavigationBarItem(
                                 selected = tab == item && route == Route.Root,
                                 onClick = { tab = item; route = Route.Root },
-                                icon = { Text(stringResource(labelRes).take(1)) },
+                                icon = { PakarIcon(iconRes, contentDescription = null) },
                                 label = { Text(stringResource(labelRes)) },
                             )
                         }

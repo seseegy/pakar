@@ -1,7 +1,6 @@
 package id.ac.umpku.pakar.feature.materials
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -41,16 +40,20 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.core.designsystem.PakarColors
+import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarImage
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.data.content.MaterialModule
 import id.ac.umpku.pakar.data.content.MaterialSection
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.feature.home.ModuleCard
+import id.ac.umpku.pakar.feature.home.IconBadge
 import id.ac.umpku.pakar.feature.home.NumberBadge
 
 @Composable
@@ -102,7 +105,13 @@ fun ModuleOverviewScreen(
     ) {
         Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
             TextButton(onClick = onBack) {
-                Text("‹ " + stringResource(R.string.back))
+                PakarIcon(
+                    PakarIcons.Back,
+                    contentDescription = null,
+                    size = PakarTokens.IconSizeSmall,
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.back))
             }
             Text(
                 stringResource(R.string.home_module_label, module.id),
@@ -119,8 +128,8 @@ fun ModuleOverviewScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Image(
-                        painter = painterResource(module.imageRes),
+                    PakarImage(
+                        resId = module.imageRes,
                         contentDescription = null,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
                         contentScale = ContentScale.FillWidth,
@@ -170,6 +179,8 @@ fun ModuleOverviewScreen(
                         else R.string.module_continue,
                     ),
                 )
+                Spacer(Modifier.width(10.dp))
+                PakarIcon(PakarIcons.Forward, contentDescription = null)
             }
         }
     }
@@ -194,7 +205,8 @@ private fun SectionCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NumberBadge(if (isDone) "✓" else "${index + 1}")
+            if (isDone) IconBadge(PakarIcons.Check)
+            else NumberBadge("${index + 1}")
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(section.title, style = MaterialTheme.typography.titleMedium)
@@ -206,6 +218,12 @@ private fun SectionCard(
                     maxLines = 2,
                 )
             }
+            Spacer(Modifier.width(8.dp))
+            PakarIcon(
+                PakarIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }
@@ -238,7 +256,13 @@ fun MaterialDetailScreen(
         ) {
             Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
                 TextButton(onClick = onBack) {
-                    Text("‹ " + stringResource(R.string.back))
+                    PakarIcon(
+                        PakarIcons.Back,
+                        contentDescription = null,
+                        size = PakarTokens.IconSizeSmall,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.back))
                 }
                 Text(
                     stringResource(
@@ -256,8 +280,8 @@ fun MaterialDetailScreen(
                 Spacer(Modifier.height(16.dp))
                 Text(section.title, style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(16.dp))
-                Image(
-                    painter = painterResource(section.imageRes),
+                PakarImage(
+                    resId = section.imageRes,
                     contentDescription = null,
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
                     contentScale = ContentScale.FillWidth,
@@ -324,7 +348,13 @@ fun MaterialDetailScreen(
                                         style = MaterialTheme.typography.titleMedium,
                                         modifier = Modifier.weight(1f),
                                     )
-                                    Text(if (expanded) "−" else "+")
+                                    PakarIcon(
+                                        if (expanded) PakarIcons.Close
+                                        else PakarIcons.ChevronDown,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        size = PakarTokens.IconSizeSmall,
+                                    )
                                 }
                                 AnimatedVisibility(visible = expanded) {
                                     Text(
@@ -342,7 +372,11 @@ fun MaterialDetailScreen(
                                 onClick = { showGeneInfo = true },
                                 modifier = Modifier.fillMaxWidth().height(52.dp),
                                 shape = RoundedCornerShape(99.dp),
-                            ) { Text(stringResource(R.string.section_gene_button)) }
+                            ) {
+                                PakarIcon(PakarIcons.Info, contentDescription = null)
+                                Spacer(Modifier.width(10.dp))
+                                Text(stringResource(R.string.section_gene_button))
+                            }
                         }
                         if (section.citation != null) {
                             Spacer(Modifier.height(12.dp))
@@ -363,11 +397,22 @@ fun MaterialDetailScreen(
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(
-                            section.note,
-                            style = MaterialTheme.typography.bodyMedium,
+                        Row(
                             modifier = Modifier.padding(16.dp),
-                        )
+                            verticalAlignment = Alignment.Top,
+                        ) {
+                            PakarIcon(
+                                PakarIcons.Info,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                size = PakarTokens.IconSizeSmall,
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                section.note,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
                 }
                 if (isDone) {
@@ -379,12 +424,23 @@ fun MaterialDetailScreen(
                         shape = RoundedCornerShape(20.dp),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
-                        Text(
-                            "✓ " + stringResource(R.string.section_already_read),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = PakarColors.Success,
+                        Row(
                             modifier = Modifier.padding(16.dp),
-                        )
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            PakarIcon(
+                                PakarIcons.CircleCheck,
+                                contentDescription = null,
+                                tint = PakarColors.Success,
+                                size = PakarTokens.IconSizeSmall,
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                stringResource(R.string.section_already_read),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = PakarColors.Success,
+                            )
+                        }
                     }
                 }
                 val others = module.sections.filter { it.optionId != section.optionId }
@@ -449,6 +505,10 @@ fun MaterialDetailScreen(
                                 color = MaterialTheme.colorScheme.onPrimary,
                                 strokeWidth = 2.dp,
                             )
+                            Spacer(Modifier.width(10.dp))
+                        }
+                        if (!saving) {
+                            PakarIcon(PakarIcons.Check, contentDescription = null)
                             Spacer(Modifier.width(10.dp))
                         }
                         Text(stringResource(R.string.section_complete_next))

@@ -160,8 +160,8 @@
     <string name="history_title">Riwayat Belajar</string>
     <string name="history_open">Lihat Riwayat Belajar</string>
     <string name="history_materials_title">Materi</string>
-    <string name="history_section_done">\u2713 %1$s</string>
-    <string name="history_section_pending">\u25cb %1$s</string>
+    <string name="history_section_done">%1$s</string>
+    <string name="history_section_pending">%1$s</string>
     <string name="profile_consent_at">Persetujuan data: %1$s</string>
     <string name="profile_data_title">Data diri</string>
     <string name="profile_save_name">Simpan Nama</string>

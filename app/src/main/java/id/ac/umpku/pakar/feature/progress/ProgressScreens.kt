@@ -31,6 +31,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.core.designsystem.PakarColors
+import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.data.content.MaterialModule
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.QuizAttempt
@@ -249,7 +252,11 @@ fun ProgressScreen(
             onClick = onOpenHistory,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp),
-        ) { Text(stringResource(R.string.history_open)) }
+        ) {
+            PakarIcon(PakarIcons.Clock, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.history_open))
+        }
     }
 }
 
@@ -269,7 +276,13 @@ fun HistoryScreen(
     ScreenColumn {
         Row(verticalAlignment = Alignment.CenterVertically) {
             TextButton(onClick = onBack) {
-                Text("← " + stringResource(R.string.back))
+                PakarIcon(
+                    PakarIcons.Back,
+                    contentDescription = null,
+                    size = PakarTokens.IconSizeSmall,
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(stringResource(R.string.back))
             }
             Spacer(Modifier.width(8.dp))
             Text(
@@ -314,22 +327,39 @@ fun HistoryScreen(
                     module.sections.forEach { section ->
                         val row = byOption[section.optionId]
                         val doneAt = row?.takeIf { it.completed }?.completedAt
-                        Text(
-                            stringResource(
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PakarIcon(
                                 if (row?.completed == true) {
-                                    R.string.history_section_done
+                                    PakarIcons.CircleCheck
                                 } else {
-                                    R.string.history_section_pending
+                                    PakarIcons.Clock
                                 },
-                                section.title,
-                            ) + if (doneAt != null) {
-                                " • " + formatAttemptDate(doneAt)
-                            } else {
-                                ""
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                                contentDescription = null,
+                                tint = if (row?.completed == true) {
+                                    PakarColors.Success
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                                size = PakarTokens.IconSizeSmall,
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                stringResource(
+                                    if (row?.completed == true) {
+                                        R.string.history_section_done
+                                    } else {
+                                        R.string.history_section_pending
+                                    },
+                                    section.title,
+                                ) + if (doneAt != null) {
+                                    " • " + formatAttemptDate(doneAt)
+                                } else {
+                                    ""
+                                },
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         Spacer(Modifier.height(4.dp))
                     }
                 }

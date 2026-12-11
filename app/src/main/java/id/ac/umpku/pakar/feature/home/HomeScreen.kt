@@ -1,6 +1,5 @@
 package id.ac.umpku.pakar.feature.home
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -30,13 +29,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.core.designsystem.PakarColors
+import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarImage
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.data.content.MaterialModule
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.QuizAttempt
@@ -89,8 +91,8 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Image(
-                        painter = painterResource(R.drawable.img_guide_support),
+                    PakarImage(
+                        resId = R.drawable.img_guide_support,
                         contentDescription = null,
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
                         contentScale = ContentScale.FillWidth,
@@ -112,6 +114,8 @@ fun HomeScreen(
                                 else R.string.home_continue_learning,
                             ),
                         )
+                        Spacer(Modifier.width(10.dp))
+                        PakarIcon(PakarIcons.Forward, contentDescription = null)
                     }
                     if (allDone) {
                         Spacer(Modifier.height(10.dp))
@@ -177,9 +181,9 @@ fun HomeScreen(
                     modifier = Modifier.padding(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    NumberBadge("K")
+                    IconBadge(PakarIcons.Quiz)
                     Spacer(Modifier.width(14.dp))
-                    Column {
+                    Column(modifier = Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.home_quiz_title),
                             style = MaterialTheme.typography.titleMedium,
@@ -247,7 +251,11 @@ fun HomeScreen(
                 onClick = onStartLearning,
                 modifier = Modifier.fillMaxWidth().height(52.dp),
                 shape = RoundedCornerShape(99.dp),
-            ) { Text(stringResource(R.string.home_start_learning)) }
+            ) {
+                Text(stringResource(R.string.home_start_learning))
+                Spacer(Modifier.width(10.dp))
+                PakarIcon(PakarIcons.Forward, contentDescription = null)
+            }
             Spacer(Modifier.height(24.dp))
             Card(
                 colors = CardDefaults.cardColors(
@@ -257,10 +265,19 @@ fun HomeScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        stringResource(R.string.home_sources_title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PakarIcon(
+                            PakarIcons.Document,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                            size = PakarTokens.IconSizeSmall,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.home_sources_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                     Text(
                         PakarContent.SOURCES_AND_NOTES,
@@ -269,8 +286,8 @@ fun HomeScreen(
                 }
             }
             Spacer(Modifier.height(24.dp))
-            Image(
-                painter = painterResource(R.drawable.logo_umpku_official),
+            PakarImage(
+                resId = R.drawable.logo_umpku_official,
                 contentDescription = stringResource(R.string.institution),
                 modifier = Modifier.widthIn(max = 220.dp).fillMaxWidth()
                     .align(Alignment.CenterHorizontally),
@@ -287,6 +304,22 @@ fun HomeScreen(
         }
     }
 
+}
+
+@Composable
+internal fun IconBadge(icon: Int) {
+    Box(
+        modifier = Modifier.size(40.dp).clip(CircleShape)
+            .background(MaterialTheme.colorScheme.primary),
+        contentAlignment = Alignment.Center,
+    ) {
+        PakarIcon(
+            icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimary,
+            size = PakarTokens.IconSizeSmall,
+        )
+    }
 }
 
 @Composable
@@ -324,7 +357,8 @@ internal fun ModuleCard(
             modifier = Modifier.padding(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NumberBadge(if (done == total) "✓" else "${module.id}")
+            if (done == total) IconBadge(PakarIcons.Check)
+            else NumberBadge("${module.id}")
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
@@ -352,6 +386,12 @@ internal fun ModuleCard(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            Spacer(Modifier.width(8.dp))
+            PakarIcon(
+                PakarIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

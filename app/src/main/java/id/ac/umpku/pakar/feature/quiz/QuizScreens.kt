@@ -46,6 +46,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.core.designsystem.PakarColors
+import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.QuizAttempt
 import android.Manifest
@@ -83,7 +86,13 @@ fun formatAttemptDate(iso: String?): String {
 private fun QuizHeader(title: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = onBack) {
-            Text("← " + stringResource(R.string.back))
+            PakarIcon(
+                PakarIcons.Back,
+                contentDescription = null,
+                size = PakarTokens.IconSizeSmall,
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.back))
         }
         Spacer(Modifier.width(8.dp))
         Text(
@@ -252,16 +261,27 @@ fun QuizScreen(
                             modifier = Modifier.fillMaxSize(),
                             contentAlignment = Alignment.Center,
                         ) {
-                            Text(
-                                (if (selected) "✓ " else "") +
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                PakarIcon(
+                                    if (value) PakarIcons.Check else PakarIcons.Close,
+                                    contentDescription = null,
+                                    tint = if (selected) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.primary
+                                    },
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
                                     stringResource(labelRes),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = if (selected) {
-                                    MaterialTheme.colorScheme.onPrimary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurface
-                                },
-                            )
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = if (selected) {
+                                        MaterialTheme.colorScheme.onPrimary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurface
+                                    },
+                                )
+                            }
                         }
                     }
                 }
@@ -281,14 +301,22 @@ fun QuizScreen(
                 enabled = index > 0 && !submitting,
                 modifier = Modifier.weight(1f).height(52.dp),
                 shape = RoundedCornerShape(99.dp),
-            ) { Text(stringResource(R.string.quiz_previous)) }
+            ) {
+                PakarIcon(PakarIcons.Back, contentDescription = null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.quiz_previous))
+            }
             if (index < questions.lastIndex) {
                 Button(
                     onClick = { index++ },
                     enabled = !submitting,
                     modifier = Modifier.weight(1f).height(52.dp),
                     shape = RoundedCornerShape(99.dp),
-                ) { Text(stringResource(R.string.quiz_next)) }
+                ) {
+                    Text(stringResource(R.string.quiz_next))
+                    Spacer(Modifier.width(8.dp))
+                    PakarIcon(PakarIcons.Forward, contentDescription = null)
+                }
             } else {
                 Button(
                     onClick = { requestFinish() },
@@ -465,7 +493,11 @@ fun QuizPdfActions(attempt: QuizAttempt, participantName: String, isFirstAttempt
         enabled = !busy,
         modifier = Modifier.fillMaxWidth().height(52.dp),
         shape = RoundedCornerShape(99.dp),
-    ) { Text(stringResource(R.string.quiz_pdf_download)) }
+    ) {
+        PakarIcon(PakarIcons.Download, contentDescription = null)
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.quiz_pdf_download))
+    }
     Spacer(Modifier.height(12.dp))
     OutlinedButton(
         onClick = {
@@ -477,7 +509,11 @@ fun QuizPdfActions(attempt: QuizAttempt, participantName: String, isFirstAttempt
         enabled = !busy,
         modifier = Modifier.fillMaxWidth().height(52.dp),
         shape = RoundedCornerShape(99.dp),
-    ) { Text(stringResource(R.string.quiz_pdf_share)) }
+    ) {
+        PakarIcon(PakarIcons.Share, contentDescription = null)
+        Spacer(Modifier.width(10.dp))
+        Text(stringResource(R.string.quiz_pdf_share))
+    }
     feedback?.let {
         Spacer(Modifier.height(10.dp))
         Text(
@@ -523,6 +559,13 @@ fun QuizResultScreen(
                 modifier = Modifier.padding(24.dp).fillMaxWidth(),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                PakarIcon(
+                    PakarIcons.Ribbon,
+                    contentDescription = null,
+                    tint = categoryColor,
+                    size = PakarTokens.Space10,
+                )
+                Spacer(Modifier.height(8.dp))
                 Text(
                     attempt.category,
                     style = MaterialTheme.typography.headlineMedium,
@@ -583,7 +626,11 @@ fun QuizResultScreen(
             onClick = onShowAnswers,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp),
-        ) { Text(stringResource(R.string.quiz_show_answers)) }
+        ) {
+            PakarIcon(PakarIcons.ListChecks, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.quiz_show_answers))
+        }
         Spacer(Modifier.height(12.dp))
         QuizPdfActions(attempt, participantName, isFirstAttempt)
         Spacer(Modifier.height(12.dp))
@@ -591,12 +638,20 @@ fun QuizResultScreen(
             onClick = onRetry,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp),
-        ) { Text(stringResource(R.string.quiz_retry)) }
+        ) {
+            PakarIcon(PakarIcons.Retry, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.quiz_retry))
+        }
         Spacer(Modifier.height(12.dp))
         TextButton(
             onClick = onHome,
             modifier = Modifier.fillMaxWidth().height(52.dp),
-        ) { Text(stringResource(R.string.quiz_back_home)) }
+        ) {
+            PakarIcon(PakarIcons.Home, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.quiz_back_home))
+        }
     }
 }
 
@@ -636,16 +691,27 @@ fun QuizAnswerSheetScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
-                    Text(
-                        stringResource(R.string.quiz_statement_label, i + 1) +
-                            " • " + stringResource(
-                                if (correct) R.string.quiz_answer_correct
-                                else R.string.quiz_answer_wrong,
-                            ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (correct) PakarColors.Success
-                        else PakarColors.Error,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        PakarIcon(
+                            if (correct) PakarIcons.CircleCheck
+                            else PakarIcons.CircleX,
+                            contentDescription = null,
+                            tint = if (correct) PakarColors.Success
+                            else PakarColors.Error,
+                            size = PakarTokens.IconSizeSmall,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            stringResource(R.string.quiz_statement_label, i + 1) +
+                                " • " + stringResource(
+                                    if (correct) R.string.quiz_answer_correct
+                                    else R.string.quiz_answer_wrong,
+                                ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (correct) PakarColors.Success
+                            else PakarColors.Error,
+                        )
+                    }
                     Spacer(Modifier.height(8.dp))
                     Text(
                         question.statement,
@@ -708,6 +774,12 @@ fun QuizHistoryScreen(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(modifier = Modifier.padding(20.dp)) {
+                    PakarIcon(
+                        PakarIcons.Clock,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.height(10.dp))
                     Text(
                         stringResource(R.string.quiz_history_empty_title),
                         style = MaterialTheme.typography.titleMedium,

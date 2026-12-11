@@ -1,6 +1,5 @@
 package id.ac.umpku.pakar.feature.auth
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,6 +23,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -40,7 +40,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -50,6 +49,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
+import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarImage
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.core.util.Validation
 import id.ac.umpku.pakar.data.remote.UserProfile
 
@@ -97,12 +100,23 @@ private fun ErrorBanner(message: String?) {
         shape = RoundedCornerShape(16.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Text(
-            message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onErrorContainer,
+        Row(
             modifier = Modifier.padding(16.dp),
-        )
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            PakarIcon(
+                PakarIcons.CircleX,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onErrorContainer,
+                size = PakarTokens.IconSizeSmall,
+            )
+            Spacer(Modifier.width(10.dp))
+            Text(
+                message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+            )
+        }
     }
     Spacer(Modifier.height(16.dp))
 }
@@ -151,10 +165,12 @@ private fun PasswordField(
         visualTransformation = if (visible) VisualTransformation.None
         else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        leadingIcon = { PakarIcon(PakarIcons.Lock, contentDescription = null) },
         trailingIcon = {
-            TextButton(onClick = { visible = !visible }) {
-                Text(
-                    stringResource(
+            IconButton(onClick = { visible = !visible }) {
+                PakarIcon(
+                    if (visible) PakarIcons.EyeOff else PakarIcons.Eye,
+                    contentDescription = stringResource(
                         if (visible) R.string.auth_hide_password
                         else R.string.auth_show_password,
                     ),
@@ -192,6 +208,7 @@ fun LoginScreen(
             isError = emailError != null,
             supportingText = { if (emailError != null) Text(emailError) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            leadingIcon = { PakarIcon(PakarIcons.Mail, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
@@ -267,6 +284,7 @@ fun RegisterScreen(
             onValueChange = { name = it },
             label = { Text(stringResource(R.string.auth_full_name)) },
             singleLine = true,
+            leadingIcon = { PakarIcon(PakarIcons.Profile, contentDescription = null) },
             isError = nameError != null,
             supportingText = { if (nameError != null) Text(nameError) },
             modifier = Modifier.fillMaxWidth(),
@@ -280,6 +298,7 @@ fun RegisterScreen(
             isError = emailError != null,
             supportingText = { if (emailError != null) Text(emailError) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+            leadingIcon = { PakarIcon(PakarIcons.Mail, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(8.dp))
@@ -321,10 +340,19 @@ fun RegisterScreen(
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(
-                    stringResource(R.string.auth_consent_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PakarIcon(
+                        PakarIcons.ShieldCheck,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        size = PakarTokens.IconSizeSmall,
+                    )
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        stringResource(R.string.auth_consent_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                }
                 Spacer(Modifier.height(6.dp))
                 Text(
                     stringResource(R.string.auth_consent_body),
@@ -402,11 +430,21 @@ fun ForgotPasswordScreen(
                 shape = RoundedCornerShape(16.dp),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(
-                    stringResource(R.string.auth_forgot_sent),
-                    style = MaterialTheme.typography.bodyMedium,
+                Row(
                     modifier = Modifier.padding(16.dp),
-                )
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PakarIcon(
+                        PakarIcons.CircleCheck,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                    )
+                    Spacer(Modifier.width(10.dp))
+                    Text(
+                        stringResource(R.string.auth_forgot_sent),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
             }
             Spacer(Modifier.height(20.dp))
         } else {
@@ -418,6 +456,7 @@ fun ForgotPasswordScreen(
                 isError = emailError != null,
                 supportingText = { if (emailError != null) Text(emailError) },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                leadingIcon = { PakarIcon(PakarIcons.Mail, contentDescription = null) },
                 modifier = Modifier.fillMaxWidth(),
             )
             Spacer(Modifier.height(16.dp))
@@ -443,6 +482,13 @@ fun CheckEmailScreen(email: String, onBackToLogin: () -> Unit) {
         title = stringResource(R.string.auth_check_email_title),
         subtitle = stringResource(R.string.auth_check_email_body, email),
     ) {
+        PakarIcon(
+            PakarIcons.Mail,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            size = PakarTokens.Space10,
+        )
+        Spacer(Modifier.height(20.dp))
         PrimaryButton(stringResource(R.string.auth_back_login), loading = false) {
             onBackToLogin()
         }
@@ -474,7 +520,13 @@ fun GuideScreen(
         Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxWidth()) {
             if (onBack != null) {
                 TextButton(onClick = onBack) {
-                    Text("\u2190 " + stringResource(R.string.back))
+                    PakarIcon(
+                        PakarIcons.Back,
+                        contentDescription = null,
+                        size = PakarTokens.IconSizeSmall,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.back))
                 }
                 Spacer(Modifier.height(8.dp))
             }
@@ -490,8 +542,8 @@ fun GuideScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(20.dp))
-            Image(
-                painter = painterResource(R.drawable.img_guide_support),
+            PakarImage(
+                resId = R.drawable.img_guide_support,
                 contentDescription = null,
                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)),
                 contentScale = ContentScale.FillWidth,
@@ -570,6 +622,13 @@ fun SessionErrorScreen(message: String, onRetry: () -> Unit, onLogin: () -> Unit
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        PakarIcon(
+            PakarIcons.WifiOff,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.primary,
+            size = PakarTokens.Space10,
+        )
+        Spacer(Modifier.height(16.dp))
         Text(
             stringResource(R.string.no_connection_title),
             style = MaterialTheme.typography.titleLarge,
@@ -587,7 +646,11 @@ fun SessionErrorScreen(message: String, onRetry: () -> Unit, onLogin: () -> Unit
             onClick = onRetry,
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp),
-        ) { Text(stringResource(R.string.retry)) }
+        ) {
+            PakarIcon(PakarIcons.Refresh, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.retry))
+        }
         Spacer(Modifier.height(12.dp))
         TextButton(onClick = onLogin) {
             Text(stringResource(R.string.auth_login))

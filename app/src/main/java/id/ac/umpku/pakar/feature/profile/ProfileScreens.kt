@@ -35,6 +35,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.core.designsystem.PakarColors
+import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.core.util.Validation
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.UserProfile
@@ -72,7 +75,13 @@ private fun InfoCard(content: @Composable () -> Unit) {
 private fun DetailHeader(title: String, onBack: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         TextButton(onClick = onBack) {
-            Text("← " + stringResource(R.string.back))
+            PakarIcon(
+                PakarIcons.Back,
+                contentDescription = null,
+                size = PakarTokens.IconSizeSmall,
+            )
+            Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.back))
         }
         Spacer(Modifier.width(8.dp))
         Text(
@@ -85,7 +94,7 @@ private fun DetailHeader(title: String, onBack: () -> Unit) {
 }
 
 @Composable
-private fun MenuRow(label: String, onClick: () -> Unit) {
+private fun MenuRow(icon: Int, label: String, onClick: () -> Unit) {
     Card(
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surface,
@@ -98,13 +107,22 @@ private fun MenuRow(label: String, onClick: () -> Unit) {
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 18.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            PakarIcon(
+                icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
+            Spacer(Modifier.width(14.dp))
             Text(
                 label,
                 style = MaterialTheme.typography.bodyLarge,
                 modifier = Modifier.weight(1f),
             )
-            Text("›", style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary)
+            PakarIcon(
+                PakarIcons.ChevronRight,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+            )
         }
     }
     Spacer(Modifier.height(10.dp))
@@ -141,7 +159,15 @@ fun ProfileScreen(
         )
         Spacer(Modifier.height(20.dp))
         InfoCard {
-            Text(profile.fullName, style = MaterialTheme.typography.titleLarge)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                PakarIcon(
+                    PakarIcons.Profile,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+                Spacer(Modifier.width(10.dp))
+                Text(profile.fullName, style = MaterialTheme.typography.titleLarge)
+            }
             if (email.isNotEmpty()) {
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -172,6 +198,9 @@ fun ProfileScreen(
                 onValueChange = { name = it; touched = true },
                 label = { Text(stringResource(R.string.auth_full_name)) },
                 singleLine = true,
+                leadingIcon = {
+                    PakarIcon(PakarIcons.Profile, contentDescription = null)
+                },
                 isError = fieldError != null,
                 supportingText = {
                     if (fieldError != null) Text(fieldError)
@@ -215,17 +244,21 @@ fun ProfileScreen(
             }
         }
         Spacer(Modifier.height(16.dp))
-        MenuRow(stringResource(R.string.history_title), onOpenHistory)
-        MenuRow(stringResource(R.string.guide_title), onOpenGuide)
-        MenuRow(stringResource(R.string.help_title), onOpenHelp)
-        MenuRow(stringResource(R.string.about_title), onOpenAbout)
-        MenuRow(stringResource(R.string.sources_title), onOpenSources)
+        MenuRow(PakarIcons.Clock, stringResource(R.string.history_title), onOpenHistory)
+        MenuRow(PakarIcons.Materials, stringResource(R.string.guide_title), onOpenGuide)
+        MenuRow(PakarIcons.Help, stringResource(R.string.help_title), onOpenHelp)
+        MenuRow(PakarIcons.Info, stringResource(R.string.about_title), onOpenAbout)
+        MenuRow(PakarIcons.Document, stringResource(R.string.sources_title), onOpenSources)
         Spacer(Modifier.height(14.dp))
         OutlinedButton(
             onClick = onLogout,
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp),
-        ) { Text(stringResource(R.string.auth_logout)) }
+        ) {
+            PakarIcon(PakarIcons.Logout, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
+            Text(stringResource(R.string.auth_logout))
+        }
     }
 }
 
@@ -298,6 +331,7 @@ fun SourcesScreen(onBack: () -> Unit) {
             onValueChange = { query = it },
             label = { Text(stringResource(R.string.sources_search_hint)) },
             singleLine = true,
+            leadingIcon = { PakarIcon(PakarIcons.Search, contentDescription = null) },
             modifier = Modifier.fillMaxWidth(),
         )
         Spacer(Modifier.height(16.dp))

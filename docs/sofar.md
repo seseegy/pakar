@@ -3,6 +3,30 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U1 ikon Lucide dan gambar Coil dimulai
+
+- Audit awal: aplikasi ternyata belum punya ikon sama sekali (tab memakai
+  huruf pertama, tombol kembali dan status memakai karakter teks, mata
+  password memakai teks). U1 memasang ikon sungguhan, bukan mengganti
+  Material Icons.
+- 32 ikon Lucide yang dipakai (ISC, diambil dari SVG resmi
+  lucide-icons/lucide lewat GitHub API) dikonversi ke vector drawable
+  lokal `ic_lucide_*`; `PakarIcons.kt` satu-satunya pintu ikon, ukuran
+  dan warna dari token. Terpasang di tab/rail, tombol kembali, kolom
+  email/password/nama/pencarian, mata password, banner error, consent,
+  cek email, tidak ada koneksi, kartu modul/kuis/bagian, akordeon, info
+  gen, Benar/Salah kuis, unduh/bagikan PDF, hasil, lembar jawaban,
+  riwayat, progress, menu profil, keluar, dan splash. Karakter teks
+  ✓/←/‹/›/+/− sebagai ikon dihapus.
+- `PakarImage.kt`: semua 7 pemakaian ilustrasi/logo kini Coil AsyncImage
+  crossfade durasi token di atas latar pastel, dikecilkan sesuai ukuran
+  tampil. Placeholder memakai ilustrasi itu sendiri agar tampil seketika
+  dan golden Roborazzi menangkap gambar yang sama seperti di HP.
+- CI run 48883947149 pada commit docs U0 gagal karena Maven Central
+  membalas 429 saat unduh Robolectric, bukan karena kode; push U1 ini
+  memicu CI, record golden, dan release bertanda tangan sekaligus.
+  Ukuran APK release dan golden baru dicatat setelah CI hijau.
+
 ## 2026-12-12 — Fase U0 selesai terverifikasi
 
 - CI run 48883094509 hijau penuh, Release run 48883094463 sukses.

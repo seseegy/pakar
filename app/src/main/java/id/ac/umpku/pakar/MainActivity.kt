@@ -4,7 +4,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -13,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -29,10 +29,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarImage
 import id.ac.umpku.pakar.core.designsystem.PakarTheme
 import id.ac.umpku.pakar.data.remote.AuthException
 import id.ac.umpku.pakar.data.remote.AuthSession
@@ -246,15 +248,15 @@ fun SplashScreen(onStart: () -> Unit, modifier: Modifier = Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Image(
-            painter = painterResource(R.drawable.logo_umpku_official),
+        PakarImage(
+            resId = R.drawable.logo_umpku_official,
             contentDescription = stringResource(R.string.institution),
             modifier = Modifier.widthIn(max = 220.dp).fillMaxWidth(),
             contentScale = ContentScale.FillWidth,
         )
         Spacer(Modifier.height(28.dp))
-        Image(
-            painter = painterResource(R.drawable.img_splash_welcome),
+        PakarImage(
+            resId = R.drawable.img_splash_welcome,
             contentDescription = null,
             modifier = Modifier
                 .widthIn(max = 420.dp)
@@ -281,7 +283,11 @@ fun SplashScreen(onStart: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(99.dp),
         ) {
+            PakarIcon(PakarIcons.Heart, contentDescription = null)
+            Spacer(Modifier.width(10.dp))
             Text(stringResource(R.string.splash_start))
+            Spacer(Modifier.width(10.dp))
+            PakarIcon(PakarIcons.Forward, contentDescription = null)
         }
         Spacer(Modifier.height(16.dp))
         Text(
