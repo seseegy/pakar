@@ -20,6 +20,12 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 - Publishable key Supabase masuk `SupabaseConfig.kt` (aman, dibatasi RLS).
   Service role/secret key tidak masuk aplikasi atau repo.
 - Golden splash terekam lewat CI run 48861831139 dan ter-commit ke branch.
+- Tes regresi RLS/skor kini permanen di CI (`supabase/tests/`, job
+  `supabase-test` Postgres 16): isolasi pasien, admin membaca semua, anon
+  ditolak, role tidak bisa dinaikkan sendiri, kuis tidak bisa diubah/dihapus,
+  batas kategori, seed contoh idempoten, rekap berjalan. CI run 48862994456
+  hijau penuh (job Supabase + build/tes/lint Android) pada commit 42ce6c6.
+  Panduan pemilik di `supabase/README.md`.
 - Berikutnya: Fase 2 auth email+password, consent, gerbang sesi.
 
 ## 2026-12-12 — Fase 0 fondasi selesai, CI hijau
