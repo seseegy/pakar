@@ -232,7 +232,9 @@ konsistensinya. Rincian inventaris lama ada di `uiux.md` branch analisis.
 - Radius kartu 16–24 dp, chip 99 dp, tombol utama tinggi 52 dp. Border kartu
   1 dp outline pink, kartu selesai beraksen hijau.
 - Tipografi Poppins untuk judul, Inter untuk isi, skala sama seperti lama.
-- Ilustrasi lama dipakai apa adanya. Pemetaan gambar ke bagian ditinjau agar
+- Ilustrasi lama dipakai apa adanya, dikonversi lokal ke WebP kualitas 80
+  (uji 2026-12-12: 12 gambar 5.460 KB menjadi 392 KB, 93% lebih kecil).
+  Pemetaan gambar ke bagian ditinjau agar
   sedekat mungkin dengan topik; pengulangan yang tidak terhindarkan dicatat.
 - Semua teks di `strings.xml`. Sapaan satu suara: "kamu" untuk pasien.
 - Aksesibilitas: target sentuh >= 48 dp, contentDescription bermakna, kontras teks
