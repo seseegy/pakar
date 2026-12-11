@@ -8,4 +8,51 @@
     <string name="no_connection_title">Tidak ada koneksi internet</string>
     <string name="no_connection_body">PAKAR membutuhkan koneksi internet. Periksa koneksimu lalu coba lagi.</string>
     <string name="retry">Coba Lagi</string>
+    <string name="cancel">Batal</string>
+
+    <string name="auth_login">Masuk</string>
+    <string name="auth_register">Daftar</string>
+    <string name="auth_logout">Keluar</string>
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_confirm_password">Ulangi password</string>
+    <string name="auth_full_name">Nama lengkap</string>
+    <string name="auth_show_password">Lihat</string>
+    <string name="auth_hide_password">Sembunyi</string>
+    <string name="auth_login_title">Selamat datang kembali</string>
+    <string name="auth_login_subtitle">Masuk dengan email dan password untuk melanjutkan belajar bersama PAKAR.</string>
+    <string name="auth_register_title">Buat akun PAKAR</string>
+    <string name="auth_register_subtitle">Daftar dengan nama, email, dan password. Data belajarmu tercatat aman di server.</string>
+    <string name="auth_forgot">Lupa password?</string>
+    <string name="auth_no_account">Belum punya akun?</string>
+    <string name="auth_have_account">Sudah punya akun?</string>
+    <string name="auth_back_login">Kembali ke Masuk</string>
+    <string name="auth_forgot_title">Lupa password</string>
+    <string name="auth_forgot_subtitle">Masukkan email yang kamu pakai mendaftar. Kami kirim tautan untuk membuat password baru.</string>
+    <string name="auth_forgot_send">Kirim Tautan</string>
+    <string name="auth_forgot_sent">Bila email itu terdaftar, tautan membuat password baru sudah dikirim. Periksa kotak masuk dan folder spam ya.</string>
+    <string name="auth_check_email_title">Periksa email kamu</string>
+    <string name="auth_check_email_body">Akunmu hampir siap. Buka tautan verifikasi yang dikirim ke %1$s, lalu kembali ke aplikasi dan masuk.</string>
+    <string name="auth_consent_title">Persetujuan penggunaan data</string>
+    <string name="auth_consent_body">PAKAR mengumpulkan nama, email, waktu selesai modul, serta jawaban dan skor kuis untuk keperluan edukasi dan penelitian. Data hanya dilihat pemilik aplikasi dan tidak dibagikan ke pihak lain.</string>
+    <string name="auth_consent_check">Saya setuju data saya digunakan seperti penjelasan di atas.</string>
+    <string name="auth_consent_required">Persetujuan wajib dicentang untuk mendaftar.</string>
+    <string name="auth_logout_title">Keluar dari PAKAR?</string>
+    <string name="auth_logout_body">Kamu bisa masuk lagi kapan saja dengan email dan password.</string>
+    <string name="auth_checking_session">Memeriksa sesi kamu…</string>
+
+    <string name="guide_title">Tata Cara Penggunaan</string>
+    <string name="guide_subtitle">4 langkah mudah belajar bersama PAKAR</string>
+    <string name="guide_step1_title">Mulai dari Beranda</string>
+    <string name="guide_step1_body">Ketuk “Mulai Belajar” atau pilih materi yang kamu butuhkan.</string>
+    <string name="guide_step2_title">Baca materi</string>
+    <string name="guide_step2_body">Baca tiap materi sampai selesai. Kamu boleh membacanya berulang kali.</string>
+    <string name="guide_step3_title">Kerjakan kuis</string>
+    <string name="guide_step3_body">Setelah membaca, kerjakan kuis 14 pernyataan Benar/Salah untuk menguji pemahamanmu.</string>
+    <string name="guide_step4_title">Lihat hasil dan kemajuan</string>
+    <string name="guide_step4_body">Hasil kuis dan kemajuan belajarmu tercatat otomatis. Kamu bisa mengulang kuis kapan saja.</string>
+    <string name="guide_start">Mulai Belajar</string>
+
+    <string name="home_greeting">Halo, %1$s</string>
+    <string name="home_placeholder">Akunmu sudah siap. Materi belajar PAKAR sedang disiapkan di tahap berikutnya.</string>
 </resources>
