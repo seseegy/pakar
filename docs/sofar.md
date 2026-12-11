@@ -3,6 +3,21 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U3 navigasi dan beranda selesai
+
+- Bukti: Record Goldens run 48891120697 dan Release run 48891120758
+  sukses pada commit 5e444a8; APK release bertanda tangan 2.022.778 byte,
+  jauh di bawah batas 10 MB. CI run 48891120691 gagal hanya pada tes
+  golden layar yang memang berubah (beranda dan kartu modul di hub);
+  golden baru sudah direkam dan ter-commit ke branch (total 32 layar),
+  push catatan ini memicu CI verifikasi ulang.
+- Render beranda, beranda kecil kosong, navigasi bawah, dan rail
+  diperiksa visual: hero gradasi, cincin 17% dan batang kemajuan, kartu
+  modul tuntas hijau, pill Materi pastel dengan label menebal tampil rapi
+  tanpa tumpang tindih.
+- Berikutnya: Fase U4 materi (hub, overview, detail, akordeon, lembar
+  gen, dialog selesai modul, ilustrasi berlanjut hub ke detail).
+
 ## 2026-12-12 — Fase U3 navigasi dan beranda dimulai
 
 - Bukti awal: CI run 48889934567 hijau pada 57f72ad (verifikasi U2),
