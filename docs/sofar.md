@@ -3,6 +3,22 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U2 komponen dasar hidup selesai
+
+- Bukti: Record Goldens run 48888759659 dan Release run 48888759742
+  sukses pada commit ac10072; APK release bertanda tangan 2.026.283 byte,
+  jauh di bawah batas 10 MB. CI run 48888759754 gagal hanya pada 10 tes
+  golden layar yang memang berubah/baru (login, daftar, panduan, lupa
+  password, cek email, loading, error sesi, login-error, empty-state,
+  login huruf besar); golden baru sudah direkam dan ter-commit ke branch
+  (total 30 layar), push catatan ini memicu CI verifikasi ulang.
+- Render login, daftar, panduan, loading, login-error, empty-state, cek
+  email, lupa password, dan error sesi diperiksa visual: merek gradasi,
+  input radius token, kartu consent pastel, indikator langkah panduan,
+  shimmer loading, dan banner error tampil rapi tanpa tumpang tindih.
+- Berikutnya: Fase U3 navigasi bawah pill meluncur, rail layar lebar,
+  transisi tab, dan beranda hidup.
+
 ## 2026-12-12 — Fase U2 komponen dasar hidup dimulai
 
 - Komponen designsystem baru dari token U0: `PakarButton.kt` (utama,
