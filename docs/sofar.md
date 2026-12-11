@@ -3,6 +3,17 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U0 token dan fondasi gerak dimulai
+
+- Interval pemantauan 5 menit diperbarui mengikuti plan-ui-ux.md U0-U7.
+- `Tokens.kt`: satu sumber warna, gradasi, radius, spacing, bayangan,
+  ukuran sentuh, dan durasi. `PakarColors` menjadi alias token.
+- `PakarMotion.kt`: easing dan spring satu set, transisi layar maju/mundur,
+  stagger masuk, umpan balik sentuh skala spring, reduced-motion dihormati.
+- Dependensi Lottie Compose 6.7.1 dan Coil Compose 3.7.0 masuk katalog
+  (versi diverifikasi Maven Central). Ukuran APK release diukur di CI,
+  batas di bawah 10 MB.
+
 ## 2026-12-12 — Plan peningkatan UI/UX dibuat
 
 - Riset repo UI/UX bintang >= 10k diverifikasi GitHub API, dicatat di

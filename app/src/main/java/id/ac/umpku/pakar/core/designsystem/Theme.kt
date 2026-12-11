@@ -12,25 +12,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import id.ac.umpku.pakar.R
 
-// Palet dipertahankan dari aplikasi lama agar pasien tidak asing.
-// Lihat docs/plan.md bagian 5.1.
-object PakarColors {
-    val Primary = Color(0xFFC2185B)
-    val PrimaryDark = Color(0xFF8C0032)
-    val PrimaryPastel = Color(0xFFFCE4EC)
-    val Background = Color(0xFFFFFBFD)
-    val Surface = Color(0xFFFFFFFF)
-    val TextPrimary = Color(0xFF2D1622)
-    val TextSecondary = Color(0xFF6D4C5D)
-    val Outline = Color(0xFFF3C6D8)
-    val Success = Color(0xFF2E7D32)
-    val SuccessPastel = Color(0xFFE6F4EA)
-    val Warning = Color(0xFFB26A00)
-    val Error = Color(0xFFB3261E)
-}
+// Warna hidup di Tokens.kt (Fase U0). PakarColors adalah alias token.
 
 private val PakarColorScheme = lightColorScheme(
-    primary = PakarColors.Primary,
+    primary = PakarTokens.Primary,
     onPrimary = Color.White,
     primaryContainer = PakarColors.PrimaryPastel,
     onPrimaryContainer = PakarColors.PrimaryDark,
