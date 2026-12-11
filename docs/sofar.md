@@ -3,6 +3,14 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U0 selesai terverifikasi
+
+- CI run 48883094509 hijau penuh, Release run 48883094463 sukses.
+- APK release 1.872.065 byte, jauh di bawah batas 10 MB. Lottie dan Coil
+  belum terpakai di layar sehingga R8 membuangnya; ukuran nyata diukur lagi
+  setelah Fase U1-U2 memakai keduanya.
+- Berikutnya: Fase U1 ikon Lucide dan gambar Coil.
+
 ## 2026-12-12 — Fase U0 token dan fondasi gerak dimulai
 
 - Interval pemantauan 5 menit diperbarui mengikuti plan-ui-ux.md U0-U7.
