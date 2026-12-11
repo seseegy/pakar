@@ -3,6 +3,18 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Keputusan produk dicatat ke plan
+
+- Aplikasi online only, tanpa mode offline dan tanpa antrean sinkronisasi.
+  Room dikeluarkan dari rencana.
+- Login hanya email + password. Google Sign-In dan username dicoret.
+- Kuis bisa dikerjakan kapan saja dan berulang kali; analisis penelitian memakai
+  skor pengerjaan pertama setiap pasien, rekap disesuaikan.
+- Data yang dikumpulkan hanya nama, email, waktu selesai modul, jawaban dan
+  skor kuis. Skema dan layar daftar disesuaikan, username dihapus.
+- `plan.md` dan `flaky.md` diperbarui; keraguan yang terjawab dipindah ke bagian
+  "Sudah diputuskan" di `flaky.md`.
+
 ## 2026-12-12 — Plan dibuat
 
 - Membaca seluruh source PAKAR lama secara bertahap dan menulis analisis kritis
