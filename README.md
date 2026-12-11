@@ -1,8 +1,67 @@
 # PAKAR — Platform Aplikasi Kanker
 
 Aplikasi edukasi kanker payudara untuk penelitian skripsi, Universitas Muhammadiyah
-PKU Surakarta. Android (Kotlin + Jetpack Compose) dengan server Supabase: pasien
-belajar materi dan mengerjakan kuis pengetahuan, pemilik melihat seluruh data pasien
-dari dashboard dan mengekspornya untuk analisis.
+PKU Surakarta. Dibangun dengan Android (Kotlin + Jetpack Compose) dan server
+Supabase.
 
-Dokumen utama: [PROJECT.md](PROJECT.md). Dokumen pendukung di folder [docs/](docs/).
+- **Pasien** belajar materi kanker payudara (4 modul) dan mengerjakan kuis
+  pengetahuan 14 pernyataan Benar/Salah.
+- **Pemilik/peneliti** melihat seluruh data pasien dari dashboard admin di dalam
+  aplikasi yang sama, dan mengekspornya ke CSV untuk analisis.
+
+PAKAR adalah media edukasi, bukan alat diagnosis.
+
+## Keadaan proyek
+
+**Tahap perencanaan.** Aplikasi Android belum dibangun. Yang sudah siap: rencana
+kerja, skema database di Supabase, dan aset gambar.
+
+| Bagian | Keadaan |
+|---|---|
+| Rencana kerja | Selesai: `plan.md`, `sofar.md`, `flaky.md` |
+| Skema database Supabase | Terpasang dan pembatas aksesnya sudah diuji |
+| Aset gambar | 14 berkas di `app/src/main/res/drawable/` |
+| Kode aplikasi Android | Belum dibuat |
+| APK | Belum ada |
+
+## Dari mana mulai membaca
+
+| Berkas | Isi |
+|---|---|
+| [`plan.md`](plan.md) | **Mulai dari sini.** Keputusan, struktur proyek, panduan backend, panduan UI/UX, dan urutan pengerjaan 40 langkah |
+| [`sofar.md`](sofar.md) | Catatan kemajuan: apa saja yang sudah dikerjakan |
+| [`flaky.md`](flaky.md) | Hal yang masih ragu atau menunggu keputusan pemilik |
+| [`PROJECT.md`](PROJECT.md) | Ringkasan proyek: tujuan, skema database, keamanan, hak cipta, risiko |
+
+Dokumen sumber ada di folder [`docs/`](docs/). Acuan isi aplikasi (materi, soal,
+kunci jawaban, teks layar) adalah [`docs/revisi_materi.txt`](docs/revisi_materi.txt).
+
+## Struktur repo
+
+```
+pakar/
+├── plan.md, sofar.md, flaky.md   rencana, kemajuan, hal yang ragu
+├── PROJECT.md                    ringkasan proyek
+├── docs/                         dokumen sumber dan analisis
+├── supabase/migrations/          skema database
+└── app/                          aplikasi Android (saat ini baru berisi gambar)
+```
+
+Rincian struktur proyek yang akan datang ada di [`plan.md`](plan.md) bagian 2.
+
+## Teknologi
+
+| Lapisan | Teknologi |
+|---|---|
+| Aplikasi | Kotlin, Jetpack Compose, Material 3, Navigation Compose |
+| Package | `id.snr.pakar` (minSdk 24, targetSdk 36) |
+| Server | Supabase: Postgres, Auth, Row Level Security |
+| Koneksi aplikasi | Online saja; REST langsung lewat Ktor |
+
+Nomor versi tercantum di [`plan.md`](plan.md) bagian 5.
+
+## Kontribusi
+
+- Pemilik sekaligus pemegang hak cipta: SNR
+- Isi materi, soal, dan kunci jawaban dikunci dari `docs/revisi_materi.txt`.
+  Perubahan isi setelah validasi ahli memerlukan validasi ulang.
