@@ -40,8 +40,8 @@ Tujuan akhir:
 
 Prinsip perbaikan dari versi lama:
 
-- Satu jalur akun resmi di server. Tidak ada akun lokal murni yang datanya hilang
-  dari pemilik. Offline tetap jalan lewat cache dan antrean sinkronisasi.
+- Satu jalur akun resmi di server, aplikasi online only. Tidak ada akun lokal
+  murni dan tidak ada mode offline; semua data langsung tercatat di Supabase.
 - Pemilik adalah admin sejak desain awal, bukan tempelan. RLS membedakan pasien
   dan admin.
 - Isi dikunci dari dokumen revisi. Penyimpangan lama (referensi 13 vs 8, tata cara
@@ -55,8 +55,16 @@ Prinsip perbaikan dari versi lama:
 Keputusan bawaan agar tidak macet (boleh diubah pemilik, catat di `flaky.md`):
 
 - Package `id.ac.umpku.pakar`, versi awal 1.0.0, minSdk 24, targetSdk 36.
-- Login utama email + password lewat Supabase Auth. Google Sign-In menyusul bila
-  diminta, bukan syarat rilis pertama.
+- Login hanya email + password lewat Supabase Auth. Tidak ada Google Sign-In,
+  tidak ada username.
+- Aplikasi online only: tanpa koneksi, aplikasi menampilkan keadaan tidak ada
+  koneksi dan meminta pasien mencoba lagi. Materi tetap statis di aplikasi,
+  tetapi sesi, progress, dan kuis selalu ke server.
+- Kuis bisa dikerjakan kapan saja dan berulang kali. Untuk analisis penelitian
+  dipakai skor pengerjaan pertama setiap pasien; pengerjaan berikutnya tercatat
+  sebagai riwayat belajar.
+- Data yang dikumpulkan hanya: nama, email, waktu selesai modul, jawaban dan
+  skor kuis. Tidak mengumpulkan data lain di luar itu.
 - Dashboard pemilik memakai bawaan Supabase dulu. Halaman admin khusus hanya bila
   dosen memintanya.
 - Panduan tata cara tampil sekali setelah daftar, dan ringkasannya ada di beranda
@@ -95,7 +103,6 @@ pakar/
           util/            tanggal, format, hasil operasi
         data/
           content/         PakarContent: modul, kuis, referensi, panduan
-          local/           Room: cache progress, kuis, antrean sinkronisasi
           remote/          klien Supabase: auth, profil, progress, kuis
           repository/      satu-satunya pintu data untuk UI
         feature/
@@ -125,10 +132,10 @@ navigasi dan repository. `core` tidak tahu soal fitur. Isi materi hanya hidup di
 
 - Kotlin + Jetpack Compose + Material3, Navigation Compose, MVVM dengan StateFlow.
 - Versi disamakan generasinya saat fondasi dibuat: AGP, Kotlin, Compose BOM,
-  Lifecycle, Room, Navigation dipilih sebagai satu set yang saling mendukung dan
+  Lifecycle dan Navigation dipilih sebagai satu set yang saling mendukung dan
   dicatat di `sofar.md`. Tidak mengulang ketimpangan versi lama.
-- Room untuk cache offline, DataStore untuk preferensi ringan. Sesi dipegang
-  Supabase Auth, bukan DataStore buatan sendiri.
+- Tanpa Room dan tanpa cache offline, karena aplikasi online only. DataStore
+  hanya untuk preferensi ringan bila perlu. Sesi dipegang Supabase Auth.
 - Supabase Kotlin client (auth + postgrest) atau REST langsung bila client
   bermasalah; keputusan dicatat saat fase fondasi dengan alasan.
 - Ikon: hanya ikon yang dipakai, bukan Material Icons Extended utuh.
@@ -151,7 +158,7 @@ navigasi dan repository. `core` tidak tahu soal fitur. Isi materi hanya hidup di
 
 ```sql
 profiles(
-  id uuid PK -> auth.users, full_name, username unik, role patient|admin,
+  id uuid PK -> auth.users, full_name, role patient|admin,
   onboarding_completed bool, consent_at timestamptz,
   created_at, updated_at)
 
@@ -171,7 +178,9 @@ quiz_attempts(
   bukan dipercaya dari klien. Ini menutup lubang pemalsuan skor versi lama.
 - Waktu pengerjaan memakai waktu server untuk `created_at`; waktu perangkat hanya
   keterangan tambahan bila diperlukan.
-- Username unik di seluruh sistem, diperiksa server, bukan hanya perangkat.
+- Email adalah identitas pasien, dipegang Supabase Auth. Tidak ada username.
+- Waktu selesai modul diturunkan dari progress bagian: modul selesai saat seluruh
+  bagiannya selesai, waktunya adalah waktu penyelesaian bagian terakhir.
 
 ### 4.3 RLS dan peran
 
@@ -188,23 +197,24 @@ quiz_attempts(
 - Daftar email + password, verifikasi email mengikuti pengaturan project.
 - Layar persetujuan penggunaan data penelitian sebelum akun dibuat; waktu
   persetujuan disimpan di `profiles.consent_at`.
-- Lupa password lewat email Supabase, bukan username + nama.
+- Lupa password lewat email Supabase.
 - Hapus akun: jalur permintaan ke pemilik untuk rilis pertama, fungsi mandiri
   menyusul bila dosen/etik memintanya. Dicatat di `flaky.md`.
 
-### 4.5 Offline dan sinkronisasi
+### 4.5 Online only
 
-- Materi statis di aplikasi, selalu bisa dibaca offline.
-- Progress dan kuis ditulis ke Room dulu dengan status antre, diunggah saat
-  koneksi ada, ditandai terkirim setelah server mengiyakan. Gagal unggah tidak
-  menghilangkan data dan tidak memblokir pasien.
-- Konflik diselesaikan sederhana: progress memakai `updated_at` terakhir,
-  kuis bersifat tambah-saja dengan ID unik dari klien agar unggah ulang tidak dobel.
+- Aplikasi mensyaratkan koneksi internet. Tanpa koneksi tampil layar keadaan
+  tidak ada koneksi dengan tombol coba lagi, bukan data kosong atau data basi.
+- Progress dan kuis ditulis langsung ke Supabase. Gagal kirim ditampilkan sebagai
+  error yang bisa dicoba lagi, tidak disimpan diam-diam di perangkat.
+- Kuis bersifat tambah-saja. Pengerjaan pertama setiap pasien adalah skor
+  analisis; pengerjaan berikutnya riwayat belajar.
 
 ### 4.6 Sisi pemilik
 
 - Dashboard Supabase: Table Editor untuk melihat pasien/progress/kuis, ekspor CSV.
-- `supabase/queries/rekap.sql`: jumlah pasien, distribusi kategori skor terakhir,
+- `supabase/queries/rekap.sql`: jumlah pasien, distribusi kategori skor
+  pengerjaan pertama,
   rata-rata skor, progress per modul, daftar pasien belum mengerjakan kuis.
 - Paket gratis tertidur setelah sekitar 7 hari tanpa aktivitas: selama penelitian
   jaga aktivitas berkala atau naik paket. Diingatkan di `sofar.md` saat serah terima.
@@ -247,7 +257,7 @@ konsistensinya. Rincian inventaris lama ada di `uiux.md` branch analisis.
 1. Splash: merek, logo kampus, tagline, ilustrasi lama, tombol Mulai.
 2. Masuk: email, password dengan tombol mata, lupa password, tautan daftar.
    Error ramah, tidak meneruskan pesan mentah server.
-3. Daftar: nama lengkap, username, email, password, konfirmasi, persetujuan data.
+3. Daftar: nama lengkap, email, password, konfirmasi, persetujuan data.
    Validasi per field saat mengetik dan saat submit, indikator kekuatan password
    sederhana.
 4. Panduan: 4 langkah tata cara, tombol Mulai Belajar. Ringkasan tata cara juga
@@ -262,9 +272,9 @@ konsistensinya. Rincian inventaris lama ada di `uiux.md` branch analisis.
    gejala, lembar info gen, pilihan bagian lain, tombol Selesai & Lanjut.
    Menandai selesai mensyaratkan isi sudah digulir sampai bawah.
 9. Kuis: indikator nomor, kartu pernyataan, Benar/Salah, sebelum/selanjutnya,
-   peringatan soal kosong yang bisa diketuk, konfirmasi selesai. Aturan kunci
-   jawaban dan ulangi mengikuti keputusan penelitian di `flaky.md`; bawaan plan:
-   hasil dan pembahasan tampil, pengerjaan tercatat semua dengan waktu server.
+   peringatan soal kosong yang bisa diketuk, konfirmasi selesai. Kuis bisa
+   dikerjakan kapan saja dan berulang kali; skor analisis adalah pengerjaan
+   pertama, hasil dan pembahasan tampil setelah submit.
 10. Hasil Kuis: kategori, persen, benar/salah, ringkasan peserta, unduh PDF,
     lihat jawaban, ulangi, kembali ke beranda.
 11. Progress: persen keseluruhan dan per modul, status kuis, jalan ke riwayat.
@@ -306,7 +316,7 @@ Setiap fase: branch sendiri, selesai -> perbarui `sofar.md`, ragu -> catat
 ### Fase 2 — Auth, consent, dan gerbang sesi
 
 - Splash, masuk, daftar + consent, lupa password, keluar.
-- Profil dibuat saat daftar, username unik server, panduan sekali setelah daftar.
+- Profil dibuat saat daftar, panduan sekali setelah daftar.
 - Selesai bila: alur daftar -> panduan -> beranda kosong berjalan, login ulang
   tidak memunculkan panduan, error tampil ramah.
 
@@ -315,17 +325,18 @@ Setiap fase: branch sendiri, selesai -> perbarui `sofar.md`, ragu -> catat
 - `PakarContent` dari dokumen revisi: 4 modul, 17 bagian, gejala, info gen,
   sitasi, referensi 8, panduan, teks sumber-catatan.
 - Beranda, hub, overview, detail, akordeon, lembar gen, dialog selesai modul.
-- Progress bagian tersimpan lokal + antre sinkronisasi ke Supabase.
-- Selesai bila: seluruh materi terbaca offline, progress naik ke server saat
-  online, tata cara dan teks sumber-catatan ada di beranda.
+- Progress bagian tersimpan langsung ke Supabase, waktu selesai modul tercatat.
+- Selesai bila: progress dan waktu selesai modul tampil benar di dashboard,
+  tata cara dan teks sumber-catatan ada di beranda.
 
 ### Fase 4 — Kuis
 
 - 14 pernyataan dan kunci dari revisi, navigasi soal, konfirmasi, hasil, kategori,
   lembar jawaban, riwayat pengerjaan.
-- Submit lewat antrean sinkronisasi, skor diverifikasi server.
-- Selesai bila: kuis offline tersimpan dan terkirim saat online, skor cocok
-  hitungan server, riwayat tampil benar.
+- Submit langsung ke Supabase, skor diverifikasi server. Kuis bisa diulang
+  kapan saja; pengerjaan pertama ditandai sebagai skor analisis.
+- Selesai bila: skor cocok hitungan server, riwayat tampil benar, rekap
+  mengambil pengerjaan pertama.
 
 ### Fase 5 — Progress, riwayat, profil, info
 
@@ -352,7 +363,7 @@ Setiap fase: branch sendiri, selesai -> perbarui `sofar.md`, ragu -> catat
 ### Fase 8 — Pengujian dan pengerasan
 
 - Tes unit isi/skor/repository/viewmodel, tes UI alur utama, golden layar kunci.
-- Uji offline, jaringan putus di tengah submit, login kedaluwarsa, data kosong,
+- Uji tanpa koneksi, jaringan putus di tengah submit, login kedaluwarsa, data kosong,
   huruf besar sistem, layar kecil dan lebar.
 - `allowBackup=false`, tidak ada data pribadi di log, pesan error bersih,
   minify + shrink release teruji tidak merusak.
@@ -371,5 +382,5 @@ Setiap fase: branch sendiri, selesai -> perbarui `sofar.md`, ragu -> catat
 ## 7. Di luar cakupan rilis pertama
 
 - Gambar ilustrasi baru, mode gelap, notifikasi, fitur AI/Gemini, biometrik,
-  halaman admin khusus, Google Sign-In, hapus akun mandiri. Semuanya hanya masuk
+  halaman admin khusus, hapus akun mandiri. Semuanya hanya masuk
   bila diminta eksplisit dan dicatat sebagai fase tambahan di plan ini.
