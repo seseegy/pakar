@@ -341,13 +341,14 @@ Hanya versi stabil. Angka dicatat di `gradle/libs.versions.toml`.
 | Compose BOM | 2025.10.01 | Seri yang dipilih dengan AGP/Kotlin di atas |
 | Material Icons Extended | 1.7.8 | |
 | Activity Compose | 1.13.0 | |
-| Lifecycle ViewModel Compose | 2.11.1 | |
-| Navigation Compose | 2.10.2 | |
+| Lifecycle ViewModel Compose | 2.10.0 | Semula 2.11.1; 2.11.x butuh compileSdk 37 dan AGP 9.1 (lihat `sofar.md`) |
+| Navigation Compose | 2.9.8 | Semula 2.10.2; 2.10.x butuh compileSdk 37 dan AGP 9.1 (lihat `sofar.md`) |
 | DataStore Preferences | 1.3.0 | Sesi |
 | Ktor Client (Android + CIO) | 3.6.2 | Berkas `ktor-client-core` di Maven Central |
 | kotlinx-serialization | 1.13.0 | |
 | JUnit | 4.13.2 | Unit test |
 | Roborazzi + Compose | 1.81.0 | Tangkapan layar di mesin pengembang |
+| Robolectric | 4.16 | Ditambahkan di langkah 1.6; dibutuhkan Roborazzi. Uji memakai API 34 (lihat `flaky.md`) |
 
 Versi Compose BOM yang lebih baru tersedia, tetapi belum pernah dicoba
 bersama AGP 8.13.2 di mesin ini. Lihat `flaky.md`.
@@ -361,20 +362,20 @@ centang, tulis `sofar.md`.
 
 ### Tahap 0 — Persiapan
 
-- [ ] 0.1 Simpan dokumen dan skema ke git.
-- [ ] 0.2 Tulis `.gitignore` dan `README.md`.
-- [ ] 0.3 Terima lisensi Android SDK **hanya setelah pemilik setuju**.
-- [ ] 0.4 Bangun aplikasi kosong pertama (`id.snr.pakar`), satu layar "Halo".
+- [x] 0.1 Simpan dokumen dan skema ke git.
+- [x] 0.2 Tulis `.gitignore` dan `README.md`.
+- [x] 0.3 Terima lisensi Android SDK **hanya setelah pemilik setuju**. (Disetujui pemilik, 2026-12-11.)
+- [x] 0.4 Bangun aplikasi kosong pertama (`id.snr.pakar`), satu layar "Halo".
       Syarat selesai: `assembleDebug` berhasil dan APK dihasilkan.
 
 ### Tahap 1 — Fondasi aplikasi
 
-- [ ] 1.1 `libs.versions.toml`, `build.gradle.kts` (root dan app), `settings.gradle.kts`.
-- [ ] 1.2 Tema: warna, tipografi, bentuk, `Theme.kt`.
-- [ ] 1.3 `MainActivity`, `PAKARApp`, kerangka `PAKARNavHost` dan `Route`.
-- [ ] 1.4 Komponen dasar: `PAKARTopBar`, `PAKARButton`, `SectionCard`, `IllustrationCard`.
-- [ ] 1.5 Ikon aplikasi dari `pakar_app_icon.jpg` ke `mipmap-*`.
-- [ ] 1.6 Pengujian tangkapan layar Roborazzi berjalan untuk satu layar contoh.
+- [x] 1.1 `libs.versions.toml`, `build.gradle.kts` (root dan app), `settings.gradle.kts`.
+- [x] 1.2 Tema: warna, tipografi, bentuk, `Theme.kt`.
+- [x] 1.3 `MainActivity`, `PAKARApp`, kerangka `PAKARNavHost` dan `Route`.
+- [x] 1.4 Komponen dasar: `PAKARTopBar`, `PAKARButton`, `SectionCard`, `IllustrationCard`.
+- [x] 1.5 Ikon aplikasi dari `pakar_app_icon.jpg` ke `mipmap-*`.
+- [x] 1.6 Pengujian tangkapan layar Roborazzi berjalan untuk satu layar contoh.
 
 ### Tahap 2 — Akun
 

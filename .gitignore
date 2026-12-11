@@ -1,0 +1,31 @@
+# Gradle
+.gradle/
+build/
+**/build/
+.kotlin/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Konfigurasi lokal dan rahasia (jangan pernah masuk repo publik)
+local.properties
+*.jks
+*.keystore
+keystore.properties
+google-services.json
+.env
+.env.*
+
+# Hasil uji tangkapan layar (Roborazzi) dan laporan
+**/screenshots/
+**/roborazzi/
+*.hprof
+
+# Sistem
+.DS_Store
+Thumbs.db

@@ -64,11 +64,11 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 
 | Langkah | Status | Catatan |
 |---|---|---|
-| 0.1 Simpan dokumen dan skema ke git | belum | |
-| 0.2 `.gitignore` dan `README.md` | belum | |
-| 0.3 Lisensi Android SDK | menunggu pemilik | Lihat `flaky.md` butir 1 |
-| 0.4 Build aplikasi kosong pertama | belum | Tergantung 0.3 |
-| 1.1 – 1.6 Fondasi aplikasi | belum | |
+| 0.1 Simpan dokumen dan skema ke git | selesai | Semua berkas sudah terlacak git; tidak ada komit baru |
+| 0.2 `.gitignore` dan `README.md` | selesai | 2026-12-11 |
+| 0.3 Lisensi Android SDK | selesai | Disetujui pemilik; lihat log 2026-12-11 |
+| 0.4 Build aplikasi kosong pertama | selesai | `assembleDebug` berhasil, APK 16,8 MB |
+| 1.1 – 1.6 Fondasi aplikasi | selesai | 2026-12-11; 2 versi diubah (lifecycle, navigation) |
 | 2.1 – 2.5 Akun | belum | |
 | 3.1 – 3.5 Materi | belum | |
 | 4.1 – 4.4 Kuis | belum | |
@@ -87,3 +87,180 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 - Pemilik menjawab tujuh pertanyaan perencanaan (lihat `plan.md` bagian 1):
   online saja; rancangan kuis cocok; data yang dikumpulkan cukup itu dulu;
   login cukup email dan kata sandi; pengujian lewat gambar lalu manual di HP.
+
+### 2026-12-11 (sesi kerja di branch `opencode`, container cloud)
+
+Keputusan pemilik yang diterapkan sesi ini (dicatat juga di `flaky.md`):
+lisensi SDK boleh diterima; kerja satu per satu tanpa paralel; hanya di branch
+`opencode`. Sesuai perintah, **tidak ada `git commit` maupun `git push`**.
+
+Lingkungan sesi ini berbeda dari catatan sebelumnya (lihat `flaky.md` butir 11):
+repo di `/home/user/pakar`, JDK 17 dan Android SDK dipasang dulu di awal sesi.
+
+#### 0.1 Simpan dokumen dan skema ke git — selesai
+
+- `git status` di awal sesi bersih: `plan.md`, `sofar.md`, `flaky.md`,
+  `PROJECT.md`, `README.md`, `docs/`, `supabase/migrations/...init_schema.sql`, dan
+  14 gambar di `app/src/main/res/drawable/` sudah terlacak git (komit terakhir
+  `6c3ad8d`). Tidak ada komit baru.
+
+#### 0.2 `.gitignore` dan `README.md` — selesai
+
+- `.gitignore` baru: `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `*.iml`,
+  `local.properties`, `*.jks`, `*.keystore`, `keystore.properties`,
+  `google-services.json`, `.env`, folder tangkapan layar (`**/screenshots/`,
+  `**/roborazzi/`). `gradle-wrapper.jar` sengaja tetap ikut git.
+- `README.md`: hanya menambah bagian "Cara membuka proyek".
+- Dicek: `git check-ignore local.properties` → diabaikan.
+
+#### 0.3 Lisensi Android SDK — selesai
+
+- JDK: `apt-get install openjdk-17-jdk-headless` (17.0.21), ditautkan
+  `ln -s /usr/lib/jvm/java-17-openjdk-amd64 /opt/jdk`.
+- cmdline-tools 24.0 diunduh dari
+  `https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip`,
+  SHA-1 `004febf4fc1c08a429c3a8bb9811ce5b48c69652` cocok dengan manifest resmi,
+  dibuka ke `/opt/android-sdk/cmdline-tools/latest`.
+- Perintah yang diminta:
+  `/opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses`
+  → keluar dengan `Warning: The --licenses option is no longer needed.`
+  (sdkmanager sudah diganti Android CLI `android` 1.1.17123800). Tidak ada teks
+  lisensi yang ditampilkan dan tidak ada berkas lisensi yang ditulis.
+- Teks lisensi `android-sdk-license` (16 Januari 2019, 14 pasal) dibaca utuh dari
+  manifest resmi `repository2-3.xml`. Semua paket stabil yang dipasang memakai
+  lisensi ini; lisensi `android-sdk-preview-license` tidak diperlukan karena tidak
+  ada paket pratinjau yang dipasang.
+- Pemasangan paket (alat resmi, metrik dimatikan):
+  `android --no-metrics --sdk=/opt/android-sdk sdk install platforms/android-36 build-tools/35.0.0 build-tools/36.0.0 platform-tools`
+  → keempat paket terunduh dari `dl.google.com` dan terpasang. Alat itu sendiri
+  menulis `/opt/android-sdk/licenses/android-sdk-license`
+  (isi `24333f8a63b6825ea9c5514f83c2829b004d1fee`). Tidak ada berkas lisensi yang
+  ditulis tangan.
+
+#### 0.4 Aplikasi kosong pertama — selesai
+
+- Berkas baru: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`,
+  `gradle/libs.versions.toml`, Gradle wrapper 8.14.3 (`gradlew`, `gradlew.bat`,
+  `gradle/wrapper/gradle-wrapper.jar`, `gradle-wrapper.properties` dengan
+  `distributionSha256Sum`), `app/build.gradle.kts`, `app/proguard-rules.pro`,
+  `app/src/main/AndroidManifest.xml` (`allowBackup="false"`, satu Activity),
+  `MainActivity.kt` (layar "Halo" + "PAKAR"), `PAKARApp.kt`,
+  `res/values/strings.xml`, `colors.xml`, `themes.xml`, dan `local.properties`
+  (`sdk.dir=/opt/android-sdk`, diabaikan git).
+- Wrapper dibuat dengan Gradle 8.14.3 yang sudah ada di `/opt/gradle-8.14.3`.
+- Versi dipakai persis dari `plan.md` bagian 5: AGP 8.13.2, Kotlin 2.2.21,
+  Compose BOM 2025.10.01 (ui 1.9.4, material3 1.4.0), Activity Compose 1.13.0.
+  **Tidak ada versi yang diubah.**
+- Percobaan 1 gagal bukan karena versi: Maven Central membalas
+  `429 Too Many Requests` saat mengunduh `kotlin-compiler-embeddable:2.2.21`.
+  Percobaan 2 (diulang dengan `--max-workers=2`) berhasil.
+- Hasil: `BUILD SUCCESSFUL`, `app/build/outputs/apk/debug/app-debug.apk`
+  (16.796.880 byte). `aapt2 dump badging`: `package: name='id.snr.pakar'
+  versionCode='1' versionName='1.0.0'`, `targetSdkVersion:'36'`, label `PAKAR`.
+- `./gradlew lintDebug` → `BUILD SUCCESSFUL`, laporan: **0 errors, 32 warnings**
+  (versi lebih baru tersedia, `allowBackup` usang di Android 12+, gambar belum
+  dipakai, gambar di folder `drawable` tanpa densitas).
+- Perintah membangun ulang:
+  ```
+  cd /home/user/pakar   # atau /home/rosdi/pakar di mesin pemilik
+  export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
+  ./gradlew assembleDebug --max-workers=2
+  ./gradlew lintDebug --max-workers=2
+  ```
+
+#### 1.1 Versi pustaka dan berkas build — selesai
+
+- Ditambahkan ke `gradle/libs.versions.toml` dan `app/build.gradle.kts`:
+  Material Icons Extended 1.7.8, Lifecycle ViewModel Compose, Navigation Compose,
+  Roborazzi 1.81.0 (+ plugin Gradle), JUnit 4.13.2, Robolectric 4.16, Compose
+  `ui-test-junit4` dan `ui-test-manifest` (dari BOM).
+- `testOptions.unitTests.isIncludeAndroidResources = true` untuk Robolectric.
+- **Perubahan versi (satu per satu):**
+  1. Percobaan dengan versi `plan.md` (lifecycle 2.11.1, navigation 2.10.2) gagal di
+     `:app:checkDebugAarMetadata`: `navigation-compose-android:2.10.2`,
+     `lifecycle-runtime-compose-android:2.11.1`, dan
+     `lifecycle-viewmodel-compose-android:2.11.1` "requires ... compile against
+     version 37 or later" dan "requires Android Gradle plugin 9.1.0 or higher".
+  2. `lifecycle` 2.11.1 → **2.10.0**. Masih gagal: navigation 2.10.2 menarik
+     lifecycle 2.11.0 secara transitif (pesan sama).
+  3. `navigationCompose` 2.10.2 → **2.9.8**. `BUILD SUCCESSFUL`.
+  Kedua versi pengganti dicek di `aar-metadata.properties`: minCompileSdk 35,
+  AGP minimum 8.6.0. `plan.md` bagian 5 sudah disesuaikan.
+
+#### 1.2 Tema — selesai
+
+- `ui/theme/Color.kt` (palet 4.1 lengkap), `Type.kt` (ukuran 4.2; `bodyLarge`
+  tinggi baris 25,6 sp = 1,6), `Shape.kt` (`PAKARShape`: kartu 20 dp, tombol 16 dp,
+  chip pill; `PAKARDimens`: jarak 20/24/12/16 dp, sentuh 48 dp, tombol 52 dp),
+  `Theme.kt` (`PAKARTheme`, skema terang saja, tanpa warna dinamis).
+- `outline` = abu hangat (tepi kolom isian butuh kontras), `outlineVariant` =
+  beige (tepi kartu).
+- Rasio kontras dihitung (WCAG). Lulus ≥ 4,5:1: teks utama/sekunder di latar dan
+  kartu, putih di anggur (6,19), anggur di latar (5,53). Di bawah 4,5: lihat
+  `flaky.md` butir 14. Diuji otomatis di `PaletKontrasTest`.
+
+#### 1.3 MainActivity, PAKARApp, navigasi — selesai
+
+- `MainActivity`: `enableEdgeToEdge()`, `PAKARTheme { PAKARNavHost() }`.
+- `ui/navigation/Route.kt`: 17 layar sesuai plan 4.6, dengan argumen `modulId`
+  dan `pasienId`. `PAKARNavHost.kt`: semua layar terdaftar; isinya masih
+  `LayarSementara`, kecuali Splash yang sementara menampilkan `KerangkaScreen`.
+- `ui/screens/KerangkaScreen.kt`: layar contoh Tahap 1 (Halo, nama aplikasi,
+  ilustrasi splash, kartu, dua tombol). Akan diganti Splash sungguhan di Tahap 2.
+- `themes.xml`: `statusBarColor` dihapus (usang di API 35, diganti edge-to-edge).
+
+#### 1.4 Komponen dasar — selesai
+
+- `ui/components/`: `PAKARTopBar` (judul anggur, tombol Kembali opsional, aksi),
+  `PAKARButton` dan `PAKARSecondaryButton` (lebar penuh, min 52 dp, sudut 16 dp),
+  `SectionCard` (putih krem, garis beige 1 dp, sudut 20 dp, padding 16 dp),
+  `IllustrationCard` (rasio mengikuti ukuran asli gambar, `ContentScale.Fit`).
+
+#### 1.5 Ikon aplikasi — selesai
+
+- Dibuat dengan Python/Pillow dari `drawable/pakar_app_icon.jpg` (512×512):
+  `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` (48–192 px),
+  `ic_launcher_round.png` (dipotong lingkaran), `ic_launcher_foreground.png`
+  (kanvas 108 dp, gambar 72 dp di tengah, latar #B91F55), dan
+  `mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml` (ikon adaptif,
+  latar `@color/ic_launcher_background` = #B91F55).
+- Dihapus: `drawable/ic_launcher_background.xml` dan
+  `drawable/ic_launcher_foreground.xml` (ikon bawaan Android Studio).
+- Manifest: `android:icon="@mipmap/ic_launcher"`,
+  `android:roundIcon="@mipmap/ic_launcher_round"`. `aapt2 dump badging`:
+  `icon='res/mipmap-anydpi-v26/ic_launcher.xml'`.
+
+#### 1.6 Roborazzi — selesai
+
+- `app/src/test/.../ui/screens/KerangkaScreenshotTest.kt` (Robolectric, mode
+  grafis NATIVE, 411×891 dp xxhdpi): `KerangkaScreen` dan `LayarSementara`.
+  Unit test tambahan: `PaletKontrasTest` (2), `RouteTest` (3).
+- `gradle.properties`: `roborazzi.test.record=true`, sehingga
+  `testDebugUnitTest` selalu menulis gambar ke `app/build/outputs/roborazzi/`.
+- `src/test/resources/robolectric.properties`: `sdk=34` (alasan di `flaky.md`).
+- Kendala jaringan: Maven Central membalas `429 Too Many Requests` untuk
+  `nativeruntime-dist-compat-1.0.18.jar` (159 MB) dan untuk unduhan `android-all`
+  oleh Robolectric. Diatasi dengan skrip init **khusus container ini, di luar repo**:
+  `/root/.gradle/init.d/maven-central-gcs-mirror.gradle`, yang memakai mirror
+  resmi Maven Central milik Google
+  (`maven-central.storage-download.googleapis.com`). SHA-1 berkas 159 MB itu
+  dicocokkan dengan checksum Maven Central (`a966cdb1...`). Tidak ada perubahan di
+  repo untuk ini.
+- Kesalahan saya sendiri yang sudah diperbaiki: KDoc berisi `roborazzi/*.png`
+  membuka komentar bersarang Kotlin (`Unclosed comment`).
+- Hasil akhir (dijalankan ulang dengan `--no-build-cache --rerun-tasks`):
+  `assembleDebug testDebugUnitTest` → `BUILD SUCCESSFUL`; 7 uji, 0 gagal;
+  `kerangka_screen.png` dan `layar_sementara.png` (1233×2673 px) dihasilkan dan
+  sudah dilihat: palet, sudut, tombol, dan ilustrasi utuh sesuai plan.
+- `./gradlew lintDebug` → `BUILD SUCCESSFUL`, **0 errors, 39 warnings**
+  (versi lebih baru tersedia 8, sumber daya belum dipakai 11, bitmap di folder
+  tanpa densitas 12, bentuk ikon 5, ikon monokrom 2, `allowBackup` 1).
+- APK debug: 24.412.241 byte.
+- Perintah membangun ulang:
+  ```
+  export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
+  ./gradlew assembleDebug lintDebug testDebugUnitTest --max-workers=2
+  # gambar: app/build/outputs/roborazzi/*.png
+  ```
+
+Berhenti di sini sesuai perintah: Tahap 2 belum dimulai.

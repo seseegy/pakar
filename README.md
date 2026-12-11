@@ -49,6 +49,23 @@ pakar/
 
 Rincian struktur proyek yang akan datang ada di [`plan.md`](plan.md) bagian 2.
 
+## Cara membuka proyek
+
+1. Pasang Java 17 dan Android SDK (platform `android-36`, build-tools, platform-tools).
+2. Buat berkas `local.properties` di akar repo (tidak masuk git), minimal berisi:
+   ```
+   sdk.dir=/lokasi/android-sdk
+   ```
+   Kunci Supabase (URL project dan kunci anon) juga disimpan di berkas ini mulai
+   Tahap 2. Jangan pernah menaruh kunci di berkas yang masuk git.
+3. Buka folder repo di Android Studio (**File → Open**), tunggu sinkronisasi Gradle.
+4. Dari terminal:
+   ```
+   ./gradlew assembleDebug        # APK debug di app/build/outputs/apk/debug/
+   ./gradlew lintDebug            # laporan di app/build/reports/
+   ./gradlew testDebugUnitTest    # unit test dan tangkapan layar Roborazzi
+   ```
+
 ## Teknologi
 
 | Lapisan | Teknologi |

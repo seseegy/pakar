@@ -14,16 +14,17 @@ Tingkat dampak:
 
 ## Perlu jawaban pemilik
 
-### 1. Lisensi Android SDK — Tahan (untuk langkah 0.3 dan 0.4)
+### 1. Lisensi Android SDK — SELESAI (dijawab pemilik, 2026-12-11)
 
-- **Masalah:** build APK butuh persetujuan lisensi Android SDK. Ini kesepakatan
-  hukum atas nama pemilik, jadi tidak diterima tanpa izin.
-- **Dampak:** tanpa ini tidak ada satu pun APK yang bisa dibangun.
-- **Yang perlu dijawab:** "boleh terima lisensi SDK" atau "jangan dulu".
-- **Catatan:** versi `sdkmanager` terbaru di mesin ini sudah tidak memakai
-  `--licenses`; penggantinya adalah perintah `android`, yang harus mengunduh
-  berkas dari `dl.google.com` (terblokir di jaringan ini). Perlu dicari jalan
-  lain setelah pemilik setuju.
+- **Jawaban pemilik:** lisensi Android SDK boleh diterima. Dipindahkan ke bagian
+  "Keputusan kerja (dikunci)".
+- **Yang terjadi:** `sdkmanager --licenses` (cmdline-tools 24.0) menolak opsi itu
+  dengan pesan `Warning: The --licenses option is no longer needed.` dan beralih ke
+  Android CLI baru (`android`, versi 1.1.17123800). Teks lisensi
+  `android-sdk-license` (versi 16 Januari 2019) dibaca utuh dari manifest resmi
+  `dl.google.com/android/repository/repository2-3.xml`, lalu paket SDK dipasang
+  dengan `android sdk install`. Alat resmi itu sendiri yang menulis
+  `/opt/android-sdk/licenses/android-sdk-license`. Rincian di `sofar.md`.
 
 ### 2. Nama dan kontak peneliti pada teks persetujuan — Lewati (langkah 2.3)
 
@@ -60,6 +61,14 @@ Tingkat dampak:
 
 ## Keputusan kerja (dikunci)
 
+- **Lisensi Android SDK boleh diterima.** Diterima lewat alat resmi Google.
+  Keputusan pemilik, 2026-12-11 (menggantikan syarat "hanya setelah pemilik
+  setuju" di `plan.md` langkah 0.3).
+- **Pekerjaan dikerjakan satu per satu**, tidak paralel, dan berjalan terus sampai
+  selesai. Keputusan pemilik, 2026-12-11.
+- **Seluruh pekerjaan hanya di branch `opencode`.** Branch lain tidak diganggu.
+  Keputusan pemilik, 2026-12-11.
+
 - **Jangan mengganggu branch lain.** Seluruh pekerjaan pengembang hanya di branch
   `opencode`. Branch lain di repo (misalnya `main` dan `plan/pembangunan-ulang`)
   tidak disentuh, tidak digabungkan, dan tidak diubah tanpa perintah pemilik.
@@ -67,18 +76,17 @@ Tingkat dampak:
 
 ## Perlu dicek teknis (tidak perlu pemilik)
 
-### 6. Kombinasi versi belum pernah berhasil dibangun — Tahan (langkah 0.4, 1.1)
+### 6. Kombinasi versi — SELESAI dicek, dengan 2 perubahan (langkah 0.4, 1.1)
 
-- **Masalah:** daftar versi di `plan.md` bagian 5 dipilih dari versi stabil yang
-  tersedia, tetapi **belum pernah** dibangun bersama di mesin ini. Build uji
-  dulu gagal karena lisensi.
-- **Rencana:** begitu lisensi ada, bangun aplikasi kosong lebih dulu. Kalau
-  gagal, sesuaikan satu per satu versinya dan catat hasilnya di `sofar.md`.
-- **Rincian yang belum pasti:**
-  - AGP 8.13.2 dengan Gradle 8.14.3 dan Java 17.
-  - Compose BOM 2025.10.01 bersama Lifecycle 2.11.1 dan Navigation 2.10.2.
-    Bisa saja perlu disamakan lebih tua atau lebih baru.
-  - Roborazzi 1.81.0 belum pernah dicoba di mesin ini.
+- AGP 8.13.2 + Gradle 8.14.3 + Java 17 + Kotlin 2.2.21 + Compose BOM 2025.10.01 +
+  Activity Compose 1.13.0 + Roborazzi 1.81.0: **berhasil dibangun**.
+- Lifecycle 2.11.1 dan Navigation 2.10.2 **tidak bisa** dipakai: keduanya
+  mensyaratkan compileSdk 37 dan AGP 9.1.0. Diganti Lifecycle 2.10.0 dan
+  Navigation 2.9.8 (rincian di `sofar.md`).
+- **Perlu keputusan nanti (Lewati):** tetap di AGP 8.13.2 / compileSdk 36, atau
+  pindah ke AGP 9.x + compileSdk 37 agar bisa memakai versi terbaru. Pindah AGP 9
+  berdampak luas (DSL Kotlin bawaan AGP 9, penyesuaian build); saran: tunda sampai
+  aplikasi berfungsi penuh.
 
 ### 7. Supabase SDK untuk Kotlin belum terverifikasi — Lewati (sudah dihindari)
 
@@ -92,6 +100,7 @@ Tingkat dampak:
   sistem tertentu, status bar, keyboard) tidak tampak. Hasilnya cukup untuk
   memeriksa tata letak, bukan ganti uji di HP.
 - **Catatan:** butuh unduhan pustaka tambahan saat pertama kali dipakai.
+- **Keadaan 2026-12-11:** berjalan. Lihat butir 15 dan 16.
 
 ### 9. Ekspor PDF dan CSV — Lewati (langkah 5.3, 6.4)
 
@@ -107,6 +116,83 @@ Tingkat dampak:
 - **Sementara:** pengembangan memakai build debug. Build release menunggu
   keystore.
 - **Yang perlu dijawab nanti:** siapa yang membuat dan menyimpan keystore.
+
+### 11. Mesin kerja sesi 2026-12-11 berbeda dari catatan — Info (langkah 0.3, 0.4)
+
+- **Masalah:** sesi ini berjalan di container cloud, bukan di mesin `rosdi`.
+  Repo ada di `/home/user/pakar` (bukan `/home/rosdi/pakar`). Di awal sesi belum
+  ada `/opt/android-sdk` maupun `/opt/jdk`; Java bawaan adalah 21. Skrip
+  `/home/rosdi/.gradle/init.d/google-maven-mirror.gradle` tidak ada, dan
+  `dl.google.com` **tidak** terblokir di sini.
+- **Yang dilakukan:** memasang `openjdk-17-jdk-headless` (17.0.21) dari apt dan
+  menautkannya ke `/opt/jdk`; mengunduh cmdline-tools 24.0 resmi (SHA-1 dicocokkan
+  dengan manifest Google) ke `/opt/android-sdk/cmdline-tools/latest`; memasang
+  `platforms/android-36`, `build-tools/35.0.0`, `build-tools/36.0.0`,
+  `platform-tools` 37.0.3. Tidak ada skrip mirror yang dibuat atau diubah.
+- **Dampak:** perintah di `sofar.md` tetap sama. Di mesin `rosdi`, lingkungan lama
+  tetap dipakai apa adanya.
+
+### 12. Pekerjaan belum dikomit di container yang bisa hilang — Tahan (pemilik)
+
+- **Masalah:** sesuai perintah, tidak ada `git commit` dan `git push`. Container
+  cloud ini sementara dan dihapus setelah tidak aktif, sehingga berkas yang belum
+  dikomit akan hilang bersamanya.
+- **Yang perlu dijawab:** apakah pekerjaan ini boleh dikomit dan di-push ke branch
+  `opencode` setelah ditinjau.
+
+### 13. Peringatan "SDK XML version 4" saat build — Info (langkah 0.4)
+
+- AGP 8.13.2 mencetak `This version only understands SDK XML versions up to 3 but
+  an SDK XML file of version 4 was encountered`, karena paket SDK dipasang oleh
+  Android CLI yang lebih baru. Build tetap berhasil. Bisa diabaikan.
+
+### 14. Tiga pasangan warna di bawah kontras 4,5:1 — Lewati (langkah 4.3, 7.x)
+
+- Putih di atas terakota `#A26961`: 4,44. Hijau daun `#2E7D4F` di atas hijau muda
+  `#E3F3E9`: 4,39. Kuning madu `#B7791F` di atas putih krem: 3,49.
+- **Sementara:** terakota tidak dipakai sebagai latar teks; untuk teks sukses,
+  peringatan, dan hasil kuis nanti perlu warna teks sedikit lebih gelap (misalnya
+  varian hijau/kuning yang lebih tua) atau teks cokelat tua dengan ikon berwarna.
+  Palet di `plan.md` 4.1 tidak diubah tanpa persetujuan.
+
+### 15. Robolectric dijalankan dengan API 34 — Info (langkah 1.6)
+
+- Robolectric 4.16 untuk API 35 ke atas butuh Java 21, sedangkan proyek memakai
+  Java 17 (`plan.md` bagian 5). Uji tangkapan layar memakai citra API 34
+  (`app/src/test/resources/robolectric.properties`). Tata letak Compose sama;
+  hal yang khas Android 15+ (misalnya edge-to-edge wajib) tidak tampak di gambar.
+- Robolectric sendiri tidak ada di daftar `plan.md`; ditambahkan karena Roborazzi
+  membutuhkannya.
+
+### 16. Mirror Maven Central khusus container — Info (langkah 1.6)
+
+- Maven Central membalas 429 untuk berkas besar dari jaringan container ini.
+  Dibuat `/root/.gradle/init.d/maven-central-gcs-mirror.gradle` (di luar repo,
+  tidak dikomit) yang memakai mirror resmi Google
+  `maven-central.storage-download.googleapis.com` untuk Gradle dan untuk unduhan
+  Robolectric. Di mesin lain skrip ini tidak ada dan tidak diperlukan kecuali
+  muncul 429 yang sama.
+
+### 17. Token Supabase dibagikan lewat percakapan — Info (pemilik)
+
+- Pada sesi 2026-12-11 pemilik menyertakan token akses penuh Supabase CLI di
+  pesan perintah. Token **tidak** dipakai (tidak ada penulisan ke database pada
+  Tahap 0–1) dan **tidak** ditulis ke berkas mana pun. Karena token akses penuh
+  sudah tertulis di luar penyimpanan rahasia, sebaiknya pemilik mencabut token itu
+  di dashboard Supabase dan membuat yang baru bila diperlukan.
+
+### 18. Layar contoh Tahap 1 sementara — Info (langkah 2.5)
+
+- `KerangkaScreen` (tujuan awal NavHost) dan `LayarSementara` hanya kerangka
+  pengembang, bukan isi aplikasi. Teksnya bukan bagian materi. Diganti Splash dan
+  layar sungguhan mulai Tahap 2.
+
+### 19. Ikon adaptif perlu dilihat di HP — Lewati (langkah 8.3)
+
+- Ikon adaptif memakai gambar 512×512 yang diperkecil ke 72 dp di tengah kanvas
+  108 dp. Pita masih di dalam zona aman 66 dp menurut perhitungan, tetapi bentuk
+  akhirnya tergantung peluncur HP. Mohon diperiksa pemilik di HP. Lint juga
+  menyarankan ikon monokrom (Android 13 "themed icons"); belum dibuat.
 
 ## Info (tidak perlu jawaban)
 
