@@ -3,6 +3,21 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U1 ikon Lucide dan gambar Coil selesai
+
+- Bukti: Release run 48884738687 sukses, APK release bertanda tangan
+  1.998.031 byte (Coil kini benar-benar terpakai, tetap jauh di bawah
+  batas 10 MB). Record Goldens run 48885482618 dan 48886249570 sukses,
+  28 layar ter-render ulang dan ter-commit ke branch (head 018f892);
+  render beranda, login, kuis, profil diperiksa visual: ikon Lucide
+  tampil bersih, ilustrasi Coil tampil sama seperti sebelumnya.
+- Tes FlowUiTest yang mengassert teks "✓ Benar" diperbarui: kartu jawaban
+  kuis kini punya semantics selected dan tes mengassert keadaan terpilih.
+  Label Sebelumnya/Selanjutnya dibuat satu baris setelah ikon membuatnya
+  membungkus di render kuis.
+- Berikutnya: Fase U2 komponen dasar hidup (tombol, kartu, input, header,
+  dialog, sheet, banner, loading/kosong/error) dipakai di auth dan panduan.
+
 ## 2026-12-12 — Fase U1 ikon Lucide dan gambar Coil dimulai
 
 - Audit awal: aplikasi ternyata belum punya ikon sama sekali (tab memakai
