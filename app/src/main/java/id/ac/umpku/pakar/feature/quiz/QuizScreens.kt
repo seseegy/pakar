@@ -41,6 +41,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -255,7 +256,8 @@ fun QuizScreen(
                             )
                             .clickable(role = Role.Button) {
                                 answers[index] = value
-                            },
+                            }
+                            .semantics { this.selected = selected },
                     ) {
                         Box(
                             modifier = Modifier.fillMaxSize(),

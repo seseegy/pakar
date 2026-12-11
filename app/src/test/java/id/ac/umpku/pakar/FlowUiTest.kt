@@ -1,6 +1,7 @@
 package id.ac.umpku.pakar
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -95,7 +96,7 @@ class FlowUiTest {
             }
         }
         compose.onNodeWithText("Benar").performScrollTo().performClick()
-        compose.onNodeWithText("✓ Benar").assertIsDisplayed()
+        compose.onNodeWithText("Benar").assertIsSelected()
         compose.onNodeWithText("Koneksi terputus. Periksa koneksimu lalu coba lagi.")
             .performScrollTo().assertIsDisplayed()
     }
