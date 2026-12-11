@@ -3,6 +3,30 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 9 persiapan rilis dan hak cipta (menunggu manusia)
+
+- Signing release disiapkan tanpa keystore di repo: `app/build.gradle.kts`
+  membaca keystore dari env secret CI, workflow `.github/workflows/release.yml`
+  (dispatch manual atau penanda `[release]`) membangun APK+AAB bertanda
+  tangan dan berhenti dengan pesan jelas bila secret pemilik belum diisi.
+  CI run 48878164306 hijau penuh pada commit 0b3ddae membuktikan konfigurasi
+  ini tidak merusak build biasa (termasuk `verifyRoborazziDebug` pertama),
+  artifact release belum bertanda tangan 1.867.099 byte.
+- Panduan pemilik `docs/rilis-dan-hak-cipta.md`: membuat keystore sendiri,
+  empat secret GitHub, build release, uji HP, distribusi APK resmi, bahan
+  DJKI, dan langkah setelah rilis.
+- PDF contoh ciptaan dibuat: cover, deskripsi, fitur, 12 screenshot layar
+  kunci dari golden resmi, manual singkat, potongan awal-akhir program
+  utama dan skema Supabase (12 halaman). Nama pencipta dan institusi masih
+  placeholder untuk diisi pemilik. Berkas di dokumen goal
+  `contoh-ciptaan-pakar.pdf`, tidak di-commit ke repo publik.
+- Sisa Fase 9 murni menunggu manusia: keystore + secret pemilik, uji APK
+  release di HP dan centang daftar uji manual Fase 8, pengajuan DJKI oleh
+  pemilik, keputusan dosen (flaky), dan keputusan menggabungkan branch ke
+  main. Tidak ada lagi pekerjaan pembangunan yang bisa dikerjakan tanpa
+  hal-hal itu; jadwal pemantauan 5 menit siap dimatikan atas keputusan
+  pengguna.
+
 ## 2026-12-12 — Fase 8 pengujian dan pengerasan
 
 - Sesi kedaluwarsa di tengah pemakaian ditangani: panggilan server yang
