@@ -10,7 +10,7 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
   ukuran sentuh, dan durasi. `PakarColors` menjadi alias token.
 - `PakarMotion.kt`: easing dan spring satu set, transisi layar maju/mundur,
   stagger masuk, umpan balik sentuh skala spring, reduced-motion dihormati.
-- Dependensi Lottie Compose 6.7.1 dan Coil Compose 3.7.0 masuk katalog
+- Dependensi Lottie Compose 6.7.1 dan Coil Compose 3.6.3 (3.7.0 menuntut compileSdk 37.1) masuk katalog
   (versi diverifikasi Maven Central). Ukuran APK release diukur di CI,
   batas di bawah 10 MB.
 

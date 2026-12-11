@@ -13,7 +13,7 @@ junit = "4.13.2"
 coroutines = "1.9.0"
 json = "20240303"
 lottie = "6.7.1"
-coil = "3.7.0"
+coil = "3.6.3"
 
 [libraries]
 compose-bom = { module = "androidx.compose:compose-bom", version.ref = "composeBom" }
