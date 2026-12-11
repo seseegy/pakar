@@ -3,6 +3,25 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 1 Supabase diterapkan dan teruji
+
+- Project Supabase `pakar-muse` (region ap-northeast-1/Tokyo, Postgres 17,
+  status ACTIVE_HEALTHY) diberikan pengguna dengan akses CLI penuh.
+- Migration `supabase/migrations/20261212024800_init_pakar.sql` diterapkan ke
+  project: tabel profiles, learning_progress, quiz_attempts, view
+  quiz_first_attempts, RLS aktif di semua tabel, 8 policy pasien/admin.
+- Teruji langsung di database: profil otomatis tercipta saat akun dibuat
+  lengkap dengan consent; pasien hanya melihat profilnya sendiri; skor palsu
+  dari klien dikoreksi server (klaim 0/Kurang menjadi 11/14 = 78,57 Baik
+  untuk jawaban semua Benar). Data uji dibersihkan setelahnya.
+- Query rekap di `supabase/queries/rekap.sql`: daftar pasien dengan waktu
+  selesai modul dan skor pengerjaan pertama, distribusi kategori, pasien
+  belum mengerjakan kuis.
+- Publishable key Supabase masuk `SupabaseConfig.kt` (aman, dibatasi RLS).
+  Service role/secret key tidak masuk aplikasi atau repo.
+- Golden splash terekam lewat CI run 48861831139 dan ter-commit ke branch.
+- Berikutnya: Fase 2 auth email+password, consent, gerbang sesi.
+
 ## 2026-12-12 — Fase 0 fondasi selesai, CI hijau
 
 - Fondasi Android di branch `plan/pembangunan-ulang`: package
