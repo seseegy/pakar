@@ -3,6 +3,12 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Render golden lewat CI
+
+- Golden Compose dirender memakai Roborazzi di GitHub Actions, bukan di sandbox
+  yang tidak bisa Gradle. Mode record merekam golden sebagai artifact, mode
+  verify membandingkan di CI. Sudah dicatat di `plan.md` bagian stack dan Fase 8.
+
 ## 2026-12-12 — Ilustrasi diuji konversi WebP
 
 - Source lama tidak memuat gambar berbentuk link: tidak ada URL gambar, tidak ada
