@@ -136,7 +136,7 @@ fun PakarNavRail(
         shadowElevation = PakarTokens.ElevationRaised,
     ) {
         Row {
-            BoxWithConstraints(
+            Box(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxHeight()

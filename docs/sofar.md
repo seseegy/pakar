@@ -7,10 +7,11 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
 - Bukti: Record Goldens run 48891120697 dan Release run 48891120758
   sukses pada commit 5e444a8; APK release bertanda tangan 2.022.778 byte,
-  jauh di bawah batas 10 MB. CI run 48891120691 gagal hanya pada tes
-  golden layar yang memang berubah (beranda dan kartu modul di hub);
-  golden baru sudah direkam dan ter-commit ke branch (total 32 layar),
-  push catatan ini memicu CI verifikasi ulang.
+  jauh di bawah batas 10 MB. CI run 48891120691 dan verifikasi
+  48892003151 gagal pada golden layar yang memang berubah dan satu
+  error lint UnusedBoxWithConstraintsScope di rail; golden baru sudah
+  direkam dan ter-commit ke branch (total 32 layar), rail diganti Box
+  biasa, push perbaikan ini memicu CI verifikasi ulang.
 - Render beranda, beranda kecil kosong, navigasi bawah, dan rail
   diperiksa visual: hero gradasi, cincin 17% dan batang kemajuan, kartu
   modul tuntas hijau, pill Materi pastel dengan label menebal tampil rapi
