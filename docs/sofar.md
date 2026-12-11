@@ -3,6 +3,35 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 3 materi, beranda, progress Supabase
+
+- `PakarContent` dari dokumen revisi: 4 modul, 17 bagian (3/5/5/4),
+  akordeon tanda-gejala, lembar info gen BRCA1/BRCA2/TP53, sitasi per
+  bagian, 8 referensi, teks Sumber & catatan versi revisi di beranda.
+  Ilustrasi lama WebP dipakai apa adanya; beberapa gambar dipakai ulang
+  lintas bagian karena stok lama terbatas (flaky butir 9).
+- Beranda penuh: sapaan nama, hero, Mulai/Lanjut Belajar ke bagian belum
+  selesai pertama, kartu kemajuan bagian+modul yang jujur, daftar modul
+  dan kartu kuis (kuis dibuka Fase 4), ringkasan tata cara 4 langkah,
+  Sumber & catatan, footer logo institusi. Tab Beranda/Materi/Progress/
+  Profil, layar lebar memakai navigation rail.
+- Hub materi, overview modul, detail bagian: gulir sampai bawah untuk
+  menandai selesai, pilihan bagian lain, banner sudah dibaca, dialog
+  "Materi sudah selesai dibaca" saat modul tuntas.
+- Progress langsung ke Supabase (`ProgressRepository`, upsert idempoten,
+  waktu selesai dari trigger server). Klien REST bersama diekstrak ke
+  `SupabaseHttp`. Migration `20261212033000_option_ids.sql` mengunci
+  17 pasangan (module_id, option_id) sama persis dengan aplikasi;
+  rekap per modul kini menghitung ketuntasan dan waktu selesai modul.
+- CI run 48867842583 hijau penuh pada commit d1b2de0 (Supabase migration+
+  RLS+seed+rekap, build debug, tes unit termasuk ContentTest, lint),
+  artifact `pakar-debug-apk` 13.041.694 byte.
+- Catatan: migration option_id belum diterapkan ke project Supabase live
+  pada run ini (akses dashboard/CLI tidak tersedia di run); progress
+  tetap berjalan di skema Fase 1, constraint menyusul saat akses pemilik
+  tersedia. Golden beranda/hub/overview/detail direkam menyusul commit ini.
+- Berikutnya: Fase 4 kuis 14 pernyataan, hasil, lembar jawaban, riwayat.
+
 ## 2026-12-12 — Fase 2 auth, consent, gerbang sesi
 
 - Klien Supabase diputuskan REST langsung (Auth + PostgREST, HttpURLConnection
