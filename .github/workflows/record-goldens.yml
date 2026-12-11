@@ -5,12 +5,17 @@ name: Record Goldens
 
 on:
   workflow_dispatch:
+  # workflow_dispatch API hanya mengenal workflow di branch default, jadi
+  # perekaman juga bisa dipicu push ke branch ini dengan penanda pesan commit.
+  push:
+    branches: ["plan/pembangunan-ulang"]
 
 permissions:
   contents: write
 
 jobs:
   record:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[record-goldens]')
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
