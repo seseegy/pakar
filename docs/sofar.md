@@ -3,6 +3,18 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Plan peningkatan UI/UX dibuat
+
+- Riset repo UI/UX bintang >= 10k diverifikasi GitHub API, dicatat di
+  `docs/ui-ux-repos.md`: Lottie, Coil, Lucide, Material 3, compose-samples,
+  referensi shadcn/Tailwind/Motion/GSAP.
+- `docs/plan-ui-ux.md` dibuat dengan format sama seperti `plan.md`:
+  token dan fondasi gerak, ikon dan gambar, komponen dasar, navigasi dan
+  beranda, materi, kuis, progress/profil, splash/PDF/penyelarasan akhir.
+- Batas ukuran APK release di bawah 10 MB. Semua komponen di inventaris
+  wajib disentuh, konsisten satu token, urut teratur, normal dan smooth.
+- Berikutnya: Fase U0 token dan fondasi gerak.
+
 ## 2026-12-12 — Keystore release dibuat atas perintah pengguna
 
 - Keystore `pakar-release.jks` dibuat di luar repo: alias `pakar`, RSA 2048,
