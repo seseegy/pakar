@@ -260,26 +260,24 @@ fun ProgressScreen(
                         barHeight = 8.dp,
                     )
                     Spacer(Modifier.height(PakarTokens.Space2))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
+                    Text(
+                        stringResource(
+                            R.string.home_module_sections,
+                            moduleDone, module.sections.size,
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PakarTokens.TextSecondary,
+                    )
+                    if (finishedAt != null) {
+                        Spacer(Modifier.height(PakarTokens.Space2))
+                        PillLabel(
                             stringResource(
-                                R.string.home_module_sections,
-                                moduleDone, module.sections.size,
+                                R.string.progress_module_done_at,
+                                formatAttemptDate(finishedAt),
                             ),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = PakarTokens.TextSecondary,
-                            modifier = Modifier.weight(1f),
+                            containerColor = PakarTokens.SuccessPastel,
+                            contentColor = PakarTokens.Success,
                         )
-                        if (finishedAt != null) {
-                            PillLabel(
-                                stringResource(
-                                    R.string.progress_module_done_at,
-                                    formatAttemptDate(finishedAt),
-                                ),
-                                containerColor = PakarTokens.SuccessPastel,
-                                contentColor = PakarTokens.Success,
-                            )
-                        }
                     }
                 }
             }
@@ -387,12 +385,12 @@ fun HistoryScreen(
                 onClick = { onOpenModule(module.id) },
             ) {
                 Column {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            module.title,
-                            style = MaterialTheme.typography.titleMedium,
-                            modifier = Modifier.weight(1f),
-                        )
+                    Text(
+                        module.title,
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(Modifier.height(PakarTokens.Space2))
+                    Row {
                         PillLabel(
                             if (finishedAt != null) {
                                 stringResource(
