@@ -3,6 +3,23 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U6 progress, profil, info selesai
+
+- Bukti: Record Goldens run 48899835664 dan Release run 48899835812
+  sukses pada commit a629ba8; APK release bertanda tangan 2.088.052
+  byte, jauh di bawah batas 10 MB. Golden baru ter-commit ke branch
+  oleh workflow record (total 35 layar), push catatan ini memicu CI
+  verifikasi ulang.
+- Render progress, progress kosong, riwayat, profil, bantuan, tentang,
+  dan sumber diperiksa visual: cincin 23% dan batang kemajuan, pill
+  waktu selesai, avatar inisial gradasi, menu ber-lencana ikon, kartu
+  bantuan, pill versi, dan kartu referensi bernomor tampil rapi tanpa
+  tumpang tindih. Pill waktu selesai sempat menjepit judul modul di
+  riwayat, diperbaiki ditumpuk di bawah judul sebelum golden final.
+- Berikutnya: Fase U7 splash beranimasi, PDF selaras token, audit
+  konsistensi akhir, render ulang seluruh layar, dan daftar uji
+  manual HP.
+
 ## 2026-12-12 — Fase U6 progress, profil, info dimulai
 
 - Bukti awal: CI run 48898507432 hijau penuh pada fb09d2f (verifikasi
