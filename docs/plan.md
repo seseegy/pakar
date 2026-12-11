@@ -18,8 +18,8 @@ Dokumen pendamping yang hidup selama pengerjaan:
 
 Aturan kerja:
 
-1. Tidak push langsung ke `main`. Setiap fase dikerjakan di branch sendiri,
-   digabung ke main hanya atas keputusan pemilik repo.
+1. Tidak push langsung ke `main`. Seluruh pengerjaan sampai selesai di branch
+   `plan/pembangunan-ulang`, digabung ke main hanya atas keputusan pemilik repo.
 2. Selesai satu langkah: perbarui `sofar.md`. Ragu di tengah jalan: catat di
    `flaky.md`, ambil keputusan bawaan, lanjut.
 3. Setiap fase punya kriteria selesai yang bisa diuji. Fase berikutnya tidak mulai
@@ -294,7 +294,7 @@ konsistensinya. Rincian inventaris lama ada di `uiux.md` branch analisis.
 
 ## 6. Rencana pengerjaan berurutan
 
-Setiap fase: branch sendiri, selesai -> perbarui `sofar.md`, ragu -> catat
+Semua fase dikerjakan di branch `plan/pembangunan-ulang`. Selesai satu fase -> perbarui `sofar.md`, ragu -> catat
 `flaky.md` lalu lanjut dengan keputusan bawaan.
 
 ### Fase 0 — Fondasi proyek
