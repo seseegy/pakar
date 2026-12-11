@@ -306,7 +306,7 @@ fun QuizScreen(
             ) {
                 PakarIcon(PakarIcons.Back, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.quiz_previous))
+                Text(stringResource(R.string.quiz_previous), maxLines = 1, softWrap = false)
             }
             if (index < questions.lastIndex) {
                 Button(
@@ -315,7 +315,7 @@ fun QuizScreen(
                     modifier = Modifier.weight(1f).height(52.dp),
                     shape = RoundedCornerShape(99.dp),
                 ) {
-                    Text(stringResource(R.string.quiz_next))
+                    Text(stringResource(R.string.quiz_next), maxLines = 1, softWrap = false)
                     Spacer(Modifier.width(8.dp))
                     PakarIcon(PakarIcons.Forward, contentDescription = null)
                 }
