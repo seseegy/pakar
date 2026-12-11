@@ -3,6 +3,12 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Branch pengerjaan ditetapkan
+
+- Seluruh pembangunan sampai selesai dikerjakan di branch
+  `plan/pembangunan-ulang`. Tidak ada branch per fase, tidak push ke main.
+  Penggabungan ke main menunggu keputusan pemilik repo.
+
 ## 2026-12-12 — Keputusan produk dicatat ke plan
 
 - Aplikasi online only, tanpa mode offline dan tanpa antrean sinkronisasi.
