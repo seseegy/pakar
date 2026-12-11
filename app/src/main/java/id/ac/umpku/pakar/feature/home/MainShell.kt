@@ -362,7 +362,13 @@ fun MainShell(
                         } else {
                             val back: () -> Unit = { route = current.backTo }
                             BackHandler { back() }
-                            QuizAnswerSheetScreen(attempt = attempt, onBack = back)
+                            QuizAnswerSheetScreen(
+                                attempt = attempt,
+                                onBack = back,
+                                participantName = currentProfile.fullName,
+                                isFirstAttempt = attempts.firstOrNull()?.id ==
+                                    attempt.id,
+                            )
                         }
                     }
                     Route.QuizHistory -> {

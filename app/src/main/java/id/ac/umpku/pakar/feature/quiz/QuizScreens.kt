@@ -33,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,7 +48,17 @@ import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.core.designsystem.PakarColors
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.QuizAttempt
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import java.text.SimpleDateFormat
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import java.util.TimeZone
 
@@ -403,6 +414,82 @@ fun QuizScreen(
     }
 }
 
+
+/**
+ * Unduh/bagikan PDF hasil kuis (Fase 6). Simpan ke Downloads; Android 9 ke
+ * bawah meminta izin penyimpanan dulu, Android 10+ MediaStore tanpa izin.
+ */
+@Composable
+fun QuizPdfActions(attempt: QuizAttempt, participantName: String, isFirstAttempt: Boolean) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var feedback by remember(attempt.id) { mutableStateOf<String?>(null) }
+    var busy by remember(attempt.id) { mutableStateOf(false) }
+    val savedText = stringResource(R.string.quiz_pdf_saved, QuizPdf.fileName(attempt))
+    val failedText = stringResource(R.string.quiz_pdf_failed)
+    val permissionText = stringResource(R.string.quiz_pdf_permission)
+
+    fun download() {
+        if (busy) return
+        busy = true
+        feedback = null
+        scope.launch {
+            feedback = runCatching {
+                withContext(Dispatchers.IO) {
+                    QuizPdf.saveToDownloads(context, attempt, participantName, isFirstAttempt)
+                }
+                savedText
+            }.getOrElse { failedText }
+            busy = false
+        }
+    }
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) download() else feedback = permissionText
+    }
+
+    OutlinedButton(
+        onClick = {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.WRITE_EXTERNAL_STORAGE,
+                ) != PackageManager.PERMISSION_GRANTED
+            ) {
+                permissionLauncher.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            } else {
+                download()
+            }
+        },
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = RoundedCornerShape(99.dp),
+    ) { Text(stringResource(R.string.quiz_pdf_download)) }
+    Spacer(Modifier.height(12.dp))
+    OutlinedButton(
+        onClick = {
+            feedback = runCatching {
+                QuizPdf.share(context, attempt, participantName, isFirstAttempt)
+                null
+            }.getOrElse { failedText }
+        },
+        enabled = !busy,
+        modifier = Modifier.fillMaxWidth().height(52.dp),
+        shape = RoundedCornerShape(99.dp),
+    ) { Text(stringResource(R.string.quiz_pdf_share)) }
+    feedback?.let {
+        Spacer(Modifier.height(10.dp))
+        Text(
+            it,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
+
 /** Hasil satu pengerjaan: kategori, persen, benar/salah, ringkasan peserta. */
 @Composable
 fun QuizResultScreen(
@@ -498,6 +585,8 @@ fun QuizResultScreen(
             shape = RoundedCornerShape(99.dp),
         ) { Text(stringResource(R.string.quiz_show_answers)) }
         Spacer(Modifier.height(12.dp))
+        QuizPdfActions(attempt, participantName, isFirstAttempt)
+        Spacer(Modifier.height(12.dp))
         OutlinedButton(
             onClick = onRetry,
             modifier = Modifier.fillMaxWidth().height(52.dp),
@@ -513,7 +602,12 @@ fun QuizResultScreen(
 
 /** Lembar jawaban: pernyataan, jawabanmu, kunci, nilai, dan pembahasan. */
 @Composable
-fun QuizAnswerSheetScreen(attempt: QuizAttempt, onBack: () -> Unit) {
+fun QuizAnswerSheetScreen(
+    attempt: QuizAttempt,
+    onBack: () -> Unit,
+    participantName: String = "",
+    isFirstAttempt: Boolean = false,
+) {
     ScreenColumn {
         QuizHeader(stringResource(R.string.quiz_answers_title), onBack)
         Spacer(Modifier.height(8.dp))
@@ -584,6 +678,8 @@ fun QuizAnswerSheetScreen(attempt: QuizAttempt, onBack: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
         }
+        QuizPdfActions(attempt, participantName, isFirstAttempt)
+        Spacer(Modifier.height(12.dp))
         OutlinedButton(
             onClick = onBack,
             modifier = Modifier.fillMaxWidth().height(52.dp),

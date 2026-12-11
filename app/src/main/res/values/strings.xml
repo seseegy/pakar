@@ -128,6 +128,11 @@
     <string name="quiz_repeat_note">Ini pengerjaan ulangan untuk belajar. Skor analisis penelitian tetap memakai pengerjaan pertamamu.</string>
     <string name="quiz_show_answers">Lihat Jawaban &amp; Pembahasan</string>
     <string name="quiz_retry">Ulangi Kuis</string>
+    <string name="quiz_pdf_download">Unduh PDF Hasil Kuis</string>
+    <string name="quiz_pdf_share">Bagikan PDF</string>
+    <string name="quiz_pdf_saved">PDF tersimpan di folder Downloads: %1$s</string>
+    <string name="quiz_pdf_failed">PDF belum bisa dibuat. Coba lagi ya.</string>
+    <string name="quiz_pdf_permission">Izin penyimpanan diperlukan untuk menyimpan PDF ke Downloads.</string>
     <string name="quiz_back_home">Kembali ke Beranda</string>
     <string name="quiz_answers_title">Lembar Jawaban</string>
     <string name="quiz_answers_summary">Skor %1$s • Kategori %2$s • %3$d dari %4$d benar</string>
