@@ -80,6 +80,8 @@ Tingkat dampak:
 
 - AGP 8.13.2 + Gradle 8.14.3 + Java 17 + Kotlin 2.2.21 + Compose BOM 2025.10.01 +
   Activity Compose 1.13.0 + Roborazzi 1.81.0: **berhasil dibangun**.
+- kotlinx-serialization 1.13.0 (Tahap 2) juga tidak bisa: dibangun dengan Kotlin 2.4.
+  Diganti 1.11.0.
 - Lifecycle 2.11.1 dan Navigation 2.10.2 **tidak bisa** dipakai: keduanya
   mensyaratkan compileSdk 37 dan AGP 9.1.0. Diganti Lifecycle 2.10.0 dan
   Navigation 2.9.8 (rincian di `sofar.md`).
@@ -180,6 +182,9 @@ Tingkat dampak:
   Tahap 0–1) dan **tidak** ditulis ke berkas mana pun. Karena token akses penuh
   sudah tertulis di luar penyimpanan rahasia, sebaiknya pemilik mencabut token itu
   di dashboard Supabase dan membuat yang baru bila diperlukan.
+- Pembaruan Tahap 2: atas izin pemilik ("gunakan untuk mengakses supabase"), token
+  dipakai **hanya untuk membaca**: daftar kunci API (kunci anon disalin ke
+  `local.properties`, diabaikan git) dan pengaturan Auth. Tidak ada penulisan.
 
 ### 18. Layar contoh Tahap 1 sementara — Info (langkah 2.5)
 
@@ -213,6 +218,43 @@ Tingkat dampak:
   Semua itu perlu dirasakan pemilik di HP (dimasukkan ke langkah 7.5).
 - Bayangan berwarna anggur hanya tampil di Android 9 ke atas; di Android 7–8 bayangan
   tetap ada tetapi berwarna abu (keterbatasan sistem).
+
+### 22. "Lupa kata sandi" belum bisa dipakai sungguhan — Tahan (pemilik, sebelum rekrut)
+
+- **Temuan (dibaca dari pengaturan Auth project):** `site_url` masih
+  `http://localhost:3000`, daftar URL pengalihan kosong, dan tidak ada SMTP sendiri
+  (`smtp_host` kosong, batas 2 email/jam). Akibatnya: tautan di email pemulihan
+  membuka localhost di HP (gagal), dan layanan email bawaan Supabase hanya mengirim
+  ke alamat anggota tim project, bukan ke pasien.
+- **Layar sudah dibuat** sesuai plan (email → "Cek emailmu"), tetapi alurnya baru
+  berguna setelah salah satu pilihan ini:
+  1. Pasang SMTP (misalnya email kampus) dan buat halaman atur-ulang sandi (tautan
+     balik ke aplikasi + layar "kata sandi baru"). Butuh langkah tambahan.
+  2. Sembunyikan "Lupa kata sandi?" dan minta pasien menghubungi peneliti; peneliti
+     mengatur ulang lewat dashboard Supabase. Paling sederhana.
+- **Yang perlu dijawab:** pilihan 1 atau 2. Saya tidak mengubah pengaturan Supabase.
+
+### 23. Uji alur akun di HP (syarat selesai 2.5) — Tahan (pemilik)
+
+- Diuji otomatis hanya dengan server tiruan. Mohon pemilik mencoba di HP:
+  daftar akun baru (centang persetujuan) → muncul layar "Tata cara penggunaan"
+  sementara dengan nama sendiri → Keluar → Masuk lagi → buka tabel `profiles` di
+  dashboard: ada baris dengan `consent_given_at` terisi dan `role = patient`.
+  Lalu ubah `role` akun peneliti menjadi `admin`, masuk lagi → "Dashboard admin".
+- Yang perlu disiapkan: `local.properties` di mesin build berisi `supabase.url` dan
+  `supabase.anonKey` (sudah diisi di container ini, tidak masuk git).
+
+### 24. Waktu persetujuan memakai jam HP — Info (langkah 2.4)
+
+- `consent_given_at` diisi waktu HP (UTC) saat tombol Daftar ditekan; kolom itu
+  tidak punya nilai bawaan di server. Bila jam HP salah, waktunya ikut salah.
+  `created_at` di server tetap akurat sebagai pembanding.
+
+### 25. Layar sementara setelah masuk — Info (Tahap 3, 5, 6)
+
+- Panduan, Beranda, dan Dashboard admin masih layar sementara berisi nama, peran,
+  dan tombol Keluar, agar alur 2.5 bisa diuji. Tombol Keluar sungguhan ada di Profil
+  (5.4). Akan diganti saat tahapnya dikerjakan.
 
 ## Info (tidak perlu jawaban)
 

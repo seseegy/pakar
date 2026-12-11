@@ -1,0 +1,27 @@
+package id.snr.pakar
+
+import android.content.Context
+import id.snr.pakar.data.remote.AuthApi
+import id.snr.pakar.data.remote.RestApi
+import id.snr.pakar.data.remote.SupabaseConfig
+import id.snr.pakar.data.remote.buatHttpClient
+import id.snr.pakar.data.repository.AuthRepository
+import id.snr.pakar.data.session.SessionManager
+import io.ktor.client.engine.android.Android
+
+/** Penyusun objek bersama aplikasi (tanpa pustaka injeksi dependensi). */
+class AppContainer(context: Context) {
+    private val config = SupabaseConfig.dariBuildConfig()
+    private val http by lazy { buatHttpClient(config, Android.create()) }
+
+    val sessionManager = SessionManager(context)
+
+    val authRepository: AuthRepository by lazy {
+        AuthRepository(
+            authApi = AuthApi(http),
+            restApi = RestApi(http),
+            penyimpanan = sessionManager,
+            terkonfigurasi = config.siap,
+        )
+    }
+}

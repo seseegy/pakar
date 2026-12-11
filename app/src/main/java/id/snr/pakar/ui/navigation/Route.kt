@@ -1,5 +1,8 @@
 package id.snr.pakar.ui.navigation
 
+import id.snr.pakar.data.model.Peran
+import id.snr.pakar.data.model.Profile as ProfilPengguna
+
 /**
  * Daftar layar PAKAR (plan.md bagian 4.5 dan 4.6). [pola] dipakai saat mendaftarkan
  * layar di NavHost; fungsi `buka(...)` dipakai saat berpindah ke layar berargumen.
@@ -35,6 +38,16 @@ sealed class Route(val pola: String, val judul: String) {
     companion object {
         const val ARG_MODUL = "modulId"
         const val ARG_PASIEN = "pasienId"
+
+        /**
+         * Layar tujuan setelah masuk (plan.md 4.5): admin → dashboard; pasien yang belum
+         * melihat panduan → panduan; pasien lain → beranda.
+         */
+        fun tujuanSetelahMasuk(profil: ProfilPengguna): Route = when {
+            profil.peran == Peran.ADMIN -> AdminDashboard
+            !profil.onboardingCompleted -> Guide
+            else -> Home
+        }
 
         /** Semua layar, untuk pendaftaran di NavHost dan pengujian. */
         val semua: List<Route> by lazy {

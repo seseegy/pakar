@@ -456,8 +456,8 @@ Hanya versi stabil. Angka dicatat di `gradle/libs.versions.toml`.
 | Lifecycle ViewModel Compose | 2.10.0 | Semula 2.11.1; 2.11.x butuh compileSdk 37 dan AGP 9.1 (lihat `sofar.md`) |
 | Navigation Compose | 2.9.8 | Semula 2.10.2; 2.10.x butuh compileSdk 37 dan AGP 9.1 (lihat `sofar.md`) |
 | DataStore Preferences | 1.3.0 | Sesi |
-| Ktor Client (Android + CIO) | 3.6.2 | Berkas `ktor-client-core` di Maven Central |
-| kotlinx-serialization | 1.13.0 | |
+| Ktor Client (Android) | 3.6.2 | Mesin `ktor-client-android`; CIO tidak dipakai. `ktor-client-mock` untuk uji |
+| kotlinx-serialization | 1.11.0 | Semula 1.13.0; 1.12+ dibangun dengan Kotlin 2.4 dan tidak terbaca kompiler 2.2 (lihat `sofar.md`) |
 | JUnit | 4.13.2 | Unit test |
 | Roborazzi + Compose | 1.81.0 | Tangkapan layar di mesin pengembang |
 | Fraunces, Plus Jakarta Sans | Google Fonts, TTF statis | Disertakan di `res/font/`, lisensi SIL OFL 1.1 |
@@ -514,12 +514,13 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 
 ### Tahap 2 — Akun
 
-- [ ] 2.1 `SupabaseClient`, `AuthApi`, kelas permintaan/jawaban.
-- [ ] 2.2 `SessionManager` (DataStore): token, status masuk, peran.
-- [ ] 2.3 Layar Login, Register (dengan persetujuan wajib), ForgotPassword.
-- [ ] 2.4 `AuthRepository`: daftar, masuk, keluar, lupa password, buat baris profil.
+- [x] 2.1 `SupabaseClient`, `AuthApi`, kelas permintaan/jawaban.
+- [x] 2.2 `SessionManager` (DataStore): token, status masuk, peran.
+- [x] 2.3 Layar Login, Register (dengan persetujuan wajib), ForgotPassword.
+- [x] 2.4 `AuthRepository`: daftar, masuk, keluar, lupa password, buat baris profil.
 - [ ] 2.5 Arahkan berdasarkan status masuk dan peran (Splash → Login/Beranda/Dashboard).
       Syarat selesai: daftar lalu masuk di HP, baris profil muncul di tabel `profiles`.
+      (Kode selesai dan diuji dengan server tiruan; menunggu uji pemilik di HP.)
 
 ### Tahap 3 — Materi
 

@@ -70,7 +70,8 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 | 0.4 Build aplikasi kosong pertama | selesai | `assembleDebug` berhasil, APK 16,8 MB |
 | 1.1 – 1.6 Fondasi aplikasi | selesai | 2026-12-11; 2 versi diubah (lifecycle, navigation) |
 | 1B.1 – 1B.6 Fondasi desain premium | selesai | 2026-12-11; revisi pemilik |
-| 2.1 – 2.5 Akun | belum | |
+| 2.1 – 2.4 Akun | selesai | 2026-12-11; serialization 1.13.0 → 1.11.0 |
+| 2.5 Pengarahan setelah masuk | kode selesai | Menunggu uji pemilik di HP (syarat selesai) |
 | 3.1 – 3.5 Materi | belum | |
 | 4.1 – 4.4 Kuis | belum | |
 | 5.1 – 5.4 Profil dan progress | belum | |
@@ -351,4 +352,89 @@ dikomit dan di-push ke `opencode` (`a43f394`) atas izin pemilik.
   export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
   ./gradlew assembleDebug lintDebug testDebugUnitTest --max-workers=2
   # gambar: app/build/outputs/roborazzi/
+  ```
+
+### 2026-12-11 — Tahap 2: Akun (dengan desain premium)
+
+Permintaan pemilik sebelum mulai: teks "Halo" di layar contoh dihapus (sudah; layar
+contoh itu kemudian diganti Splash sungguhan). Logo UMPKU
+(`drawable/logo_umpku_official.png`) dipasang di Splash (atas) dan di bawah layar Masuk.
+
+Akses Supabase sesi ini **hanya membaca** (tidak ada penulisan ke database maupun
+pengaturan): daftar kunci API (untuk mengisi kunci anon ke `local.properties`, yang
+diabaikan git), `GET /auth/v1/settings`, dan `GET /v1/projects/.../config/auth`.
+Token akses pemilik tidak ditulis ke berkas mana pun.
+
+#### 2.1 Klien Supabase — selesai
+
+- Pustaka: Ktor 3.6.2 (`core`, `android`, `content-negotiation`,
+  `serialization-kotlinx-json`; `mock` untuk uji), kotlinx-serialization, DataStore
+  Preferences 1.3.0, plugin `kotlin.plugin.serialization` 2.2.21.
+- **Perubahan versi:** percobaan 1 dengan kotlinx-serialization 1.13.0 gagal di
+  `compileDebugKotlin`: "Class 'kotlin.Unit' was compiled with an incompatible version
+  of Kotlin. The actual metadata version is 2.4.0, but the compiler version 2.2.0 can
+  read versions up to 2.3.0" (1.13.0 menarik kotlin-stdlib 2.4.10). Diganti
+  **1.11.0** (dibangun dengan Kotlin 2.3.20, versi yang juga dipakai Ktor 3.6.2).
+  Percobaan 2 berhasil. kotlin-stdlib terangkat ke 2.3.21 oleh Ktor; masih terbaca.
+- `ktor-client-auth` tidak dipakai: penyegaran token ditangani di repository.
+- `app/build.gradle.kts`: `BuildConfig.SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari
+  `local.properties` (`supabase.url`, `supabase.anonKey`). Tanpa nilai itu aplikasi
+  tetap terbangun dan menampilkan "Aplikasi belum terhubung ke server".
+- `data/remote/`: `SupabaseConfig`, `SupabaseClient` (JSON, batas waktu 15/30 dtk,
+  header `apikey`), `AuthApi` (signup, token password/refresh, logout, recover),
+  `RestApi` (ambil/buat profil), `Dto.kt`. Izin `INTERNET` ditambahkan ke manifest.
+
+#### 2.2 SessionManager — selesai
+
+- `data/session/SessionManager.kt`: DataStore `sesi_pakar` berisi access/refresh
+  token, waktu kedaluwarsa, id, email, nama, peran, status panduan. Antarmuka
+  `PenyimpananSesi` dengan versi memori untuk uji. Kata sandi tidak disimpan.
+
+#### 2.3 Layar Login, Register, ForgotPassword — selesai
+
+- Komponen premium baru: `PAKARTextField` (label di atas, ikon dalam ubin, tepi
+  anggur 2 dp saat fokus, galat bergeser masuk, tampil/sembunyi sandi, isi otomatis),
+  `PAKARTextButton`, `KotakCentang` (gradasi + centang berpegas + getar),
+  `BannerGalat` (dibacakan pembaca layar).
+- `ui/screens/auth/`: `SplashScreen` (logo UMPKU, ilustrasi, nama aplikasi, titik
+  memuat, galat + Coba lagi), `LoginScreen`, `RegisterScreen` (teks persetujuan
+  disalin persis dari PROJECT.md 7 ke `domain/TeksPersetujuan.kt`, tombol Daftar
+  nonaktif sampai dicentang), `ForgotPasswordScreen` (form → "Cek emailmu"). Setiap
+  layar: ViewModel di berkas yang sama, konten tanpa status untuk pratinjau/uji.
+- `domain/ValidasiAkun.kt`: nama 1–80, email, kata sandi minimal 6 (sama dengan server).
+
+#### 2.4 AuthRepository — selesai
+
+- Daftar → `/signup` (dengan `full_name` dan `consent_given_at` di user_metadata
+  sebagai cadangan) → simpan sesi → buat baris `profiles` (`id`, `full_name`,
+  `consent_given_at`; `role` tidak pernah dikirim). 409 = baris sudah ada → dibaca.
+- Masuk → baca profil; bila belum ada, dibuat dari user_metadata (hanya bila ada
+  waktu persetujuan; kalau tidak, ditolak "data akun belum lengkap").
+- Token disegarkan bila sisa < 60 dtk atau saat 401; refresh ditolak → sesi dihapus.
+- Keluar selalu menghapus sesi di HP walau tanpa koneksi.
+- Galat dipetakan ke pesan Indonesia (`GalatAkun`): sandi salah, email terdaftar,
+  terlalu banyak percobaan, tanpa koneksi, sesi berakhir, server.
+- `AuthRepositoryTest` (11 uji, MockEngine, tanpa server sungguhan).
+
+#### 2.5 Pengarahan — kode selesai, menunggu uji HP
+
+- `PAKARNavHost`: Splash memeriksa sesi → Login / Panduan (pasien belum
+  `onboarding_completed`) / Beranda / Dashboard admin; setelah masuk, daftar, atau
+  keluar, tumpukan layar dibersihkan (`bukaBersih`). Layar Panduan, Beranda, dan
+  Dashboard masih `LayarAkunSementara` (nama, email, peran, tombol Keluar sementara).
+- `SplashViewModelTest` (4) dan `TujuanSetelahMasukTest` (3).
+- **Belum dicentang** di `plan.md`: syarat selesai (daftar lalu masuk di HP, baris
+  muncul di `profiles`) hanya bisa dibuktikan pemilik; saya tidak menulis ke database.
+
+#### Hasil
+
+- `assembleDebug` → `BUILD SUCCESSFUL`. `lintDebug` → 0 errors, 39 warnings
+  (versi lebih baru tersedia, sumber daya belum dipakai, ikon, `allowBackup`).
+- `testDebugUnitTest` → 40 uji, 0 gagal. Roborazzi: 12 gambar `akun_*.png` dan
+  `komponen_akun.png`, semua diperiksa (normal, layar kecil, font 1,3, galat, memuat).
+- Perintah:
+  ```
+  # local.properties: sdk.dir, supabase.url, supabase.anonKey
+  export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
+  ./gradlew assembleDebug lintDebug testDebugUnitTest --max-workers=2
   ```

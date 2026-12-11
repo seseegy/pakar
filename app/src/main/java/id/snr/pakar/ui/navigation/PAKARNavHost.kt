@@ -15,15 +15,19 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import id.snr.pakar.ui.screens.KerangkaScreen
+import id.snr.pakar.ui.screens.LayarAkunSementara
 import id.snr.pakar.ui.screens.LayarSementara
+import id.snr.pakar.ui.screens.auth.ForgotPasswordScreen
+import id.snr.pakar.ui.screens.auth.LoginScreen
+import id.snr.pakar.ui.screens.auth.RegisterScreen
+import id.snr.pakar.ui.screens.auth.SplashScreen
 import id.snr.pakar.ui.theme.LocalKurangiGerak
 import id.snr.pakar.ui.theme.PAKARMotion
 
 /**
- * Kerangka navigasi PAKAR. Semua layar sudah terdaftar; isinya masih layar sementara
- * dan diganti satu per satu mulai Tahap 2. Pengarahan berdasarkan status masuk dan
- * peran (Splash → Login/Beranda/Dashboard) ditambahkan di langkah 2.5.
+ * Navigasi PAKAR. Splash memeriksa sesi lalu mengarahkan (plan.md 4.5): belum masuk →
+ * Login; admin → Dashboard admin; pasien → Panduan (sekali) atau Beranda. Layar yang
+ * belum dibangun masih memakai layar sementara.
  */
 @Composable
 fun PAKARNavHost(
@@ -31,6 +35,7 @@ fun PAKARNavHost(
     navController: NavHostController = rememberNavController(),
 ) {
     val kurangiGerak = LocalKurangiGerak.current
+    val keLogin = { navController.bukaBersih(Route.Login.pola) }
     NavHost(
         navController = navController,
         startDestination = Route.Splash.pola,
@@ -40,17 +45,48 @@ fun PAKARNavHost(
         popEnterTransition = { if (kurangiGerak) EnterTransition.None else TransisiLayar.masukKembali },
         popExitTransition = { if (kurangiGerak) ExitTransition.None else TransisiLayar.keluarKembali },
     ) {
-        composable(Route.Splash.pola) {
-            KerangkaScreen(onBukaLayar = { route -> navController.navigate(route) })
+        composable(
+            Route.Splash.pola,
+            exitTransition = { if (kurangiGerak) ExitTransition.None else fadeOut(tween(PAKARMotion.SEDANG)) },
+        ) {
+            SplashScreen(onSelesai = { navController.bukaBersih(it.pola) })
+        }
+        composable(Route.Login.pola) {
+            LoginScreen(
+                onBerhasil = { navController.bukaBersih(it.pola) },
+                onDaftar = { navController.navigate(Route.Register.pola) { launchSingleTop = true } },
+                onLupaSandi = { navController.navigate(Route.ForgotPassword.pola) { launchSingleTop = true } },
+            )
+        }
+        composable(Route.Register.pola) {
+            val kembali = { if (!navController.popBackStack()) keLogin() }
+            RegisterScreen(
+                onBerhasil = { navController.bukaBersih(it.pola) },
+                onKembali = kembali,
+                onMasuk = kembali,
+            )
+        }
+        composable(Route.ForgotPassword.pola) {
+            ForgotPasswordScreen(onKembali = { if (!navController.popBackStack()) keLogin() })
         }
 
-        Route.semua
-            .filterNot { it == Route.Splash || it == Route.MaterialDetail || it == Route.AdminPatientDetail }
-            .forEach { route ->
-                composable(route.pola) {
-                    LayarSementara(judul = route.judul, onBack = { navController.popBackStack() })
-                }
+        // Sementara: menampilkan akun yang masuk dan tombol Keluar (Tahap 3 dan 6 menggantinya).
+        listOf(Route.Guide, Route.Home, Route.AdminDashboard).forEach { route ->
+            composable(route.pola) {
+                LayarAkunSementara(judul = route.judul, onKeluar = keLogin)
             }
+        }
+
+        val sudahAda = setOf(
+            Route.Splash, Route.Login, Route.Register, Route.ForgotPassword,
+            Route.Guide, Route.Home, Route.AdminDashboard,
+            Route.MaterialDetail, Route.AdminPatientDetail,
+        )
+        Route.semua.filterNot { it in sudahAda }.forEach { route ->
+            composable(route.pola) {
+                LayarSementara(judul = route.judul, onBack = { navController.popBackStack() })
+            }
+        }
 
         composable(
             route = Route.MaterialDetail.pola,
@@ -72,6 +108,14 @@ fun PAKARNavHost(
                 onBack = { navController.popBackStack() },
             )
         }
+    }
+}
+
+/** Pindah ke [rute] dan membersihkan seluruh tumpukan layar (setelah masuk atau keluar). */
+fun NavHostController.bukaBersih(rute: String) {
+    navigate(rute) {
+        popUpTo(graph.id) { inclusive = true }
+        launchSingleTop = true
     }
 }
 

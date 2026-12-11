@@ -1,0 +1,128 @@
+package id.snr.pakar.ui.screens.auth
+
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import id.snr.pakar.R
+import id.snr.pakar.ui.components.munculBerurutan
+import id.snr.pakar.ui.theme.AbuHangat
+import id.snr.pakar.ui.theme.Anggur
+import id.snr.pakar.ui.theme.BayanganTombol
+import id.snr.pakar.ui.theme.LocalKurangiGerak
+
+/** Ikon aplikasi dalam ubin bersudut lembut dengan bayangan anggur. */
+@Composable
+fun UbinIkonAplikasi(modifier: Modifier = Modifier, ukuran: Dp = 60.dp) {
+    val bentuk = RoundedCornerShape(ukuran * 0.3f)
+    Image(
+        painter = painterResource(R.drawable.pakar_app_icon),
+        contentDescription = "Ikon PAKAR",
+        modifier = modifier
+            .size(ukuran)
+            .shadow(14.dp, bentuk, ambientColor = BayanganTombol, spotColor = BayanganTombol)
+            .clip(bentuk),
+        contentScale = ContentScale.Crop,
+    )
+}
+
+/** Logo Universitas Muhammadiyah PKU Surakarta, utuh sesuai rasio aslinya (1280×388). */
+@Composable
+fun LogoUmpku(modifier: Modifier = Modifier, lebar: Dp = 240.dp) {
+    Image(
+        painter = painterResource(R.drawable.logo_umpku_official),
+        contentDescription = null,
+        modifier = modifier
+            .width(lebar)
+            .aspectRatio(1280f / 388f)
+            .semantics { contentDescription = "Logo Universitas Muhammadiyah PKU Surakarta" },
+        contentScale = ContentScale.Fit,
+    )
+}
+
+/** Judul serif dan keterangan di atas formulir, muncul berurutan. */
+@Composable
+fun KepalaFormulir(
+    judul: String,
+    keterangan: String,
+    modifier: Modifier = Modifier,
+    urutanAwal: Int = 0,
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            text = judul,
+            modifier = Modifier
+                .munculBerurutan(urutanAwal)
+                .semantics { heading() },
+            style = MaterialTheme.typography.headlineLarge,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Text(
+            text = keterangan,
+            modifier = Modifier.munculBerurutan(urutanAwal + 1),
+            style = MaterialTheme.typography.bodyLarge,
+            color = AbuHangat,
+        )
+    }
+}
+
+/** Tiga titik anggur yang berdenyut bergantian; diam bila "Hapus animasi" menyala. */
+@Composable
+fun TitikMemuat(modifier: Modifier = Modifier) {
+    val kurangiGerak = LocalKurangiGerak.current
+    val transisi = rememberInfiniteTransition(label = "titikMemuat")
+    Row(
+        modifier = modifier.semantics { contentDescription = "Memuat" },
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        repeat(3) { i ->
+            val fase by transisi.animateFloat(
+                initialValue = 0.35f,
+                targetValue = 1f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(durationMillis = 520, delayMillis = i * 140),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "titik$i",
+            )
+            val nilai = if (kurangiGerak) 0.7f else fase
+            Box(
+                Modifier
+                    .size(10.dp)
+                    .graphicsLayer {
+                        alpha = nilai
+                        scaleX = 0.8f + nilai * 0.2f
+                        scaleY = 0.8f + nilai * 0.2f
+                    }
+                    .background(Anggur, CircleShape),
+            )
+        }
+    }
+}

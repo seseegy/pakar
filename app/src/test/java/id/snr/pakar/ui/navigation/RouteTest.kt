@@ -23,3 +23,23 @@ class RouteTest {
         assertEquals("admin/patients/abc", Route.AdminPatientDetail.buka("abc"))
     }
 }
+
+class TujuanSetelahMasukTest {
+    private fun profil(peran: id.snr.pakar.data.model.Peran, panduan: Boolean) =
+        id.snr.pakar.data.model.Profile("u1", "Siti", peran, panduan, "2027-01-15T08:00:00Z")
+
+    @Test
+    fun adminKeDashboard() {
+        assertEquals(Route.AdminDashboard, Route.tujuanSetelahMasuk(profil(id.snr.pakar.data.model.Peran.ADMIN, false)))
+    }
+
+    @Test
+    fun pasienBaruKePanduan() {
+        assertEquals(Route.Guide, Route.tujuanSetelahMasuk(profil(id.snr.pakar.data.model.Peran.PASIEN, false)))
+    }
+
+    @Test
+    fun pasienLamaKeBeranda() {
+        assertEquals(Route.Home, Route.tujuanSetelahMasuk(profil(id.snr.pakar.data.model.Peran.PASIEN, true)))
+    }
+}
