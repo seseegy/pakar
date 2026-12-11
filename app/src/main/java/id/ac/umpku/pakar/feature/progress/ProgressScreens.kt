@@ -1,7 +1,9 @@
 package id.ac.umpku.pakar.feature.progress
 
+import androidx.compose.animation.core.animateIntAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -12,28 +14,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
-import id.ac.umpku.pakar.core.designsystem.PakarColors
+import id.ac.umpku.pakar.core.designsystem.PakarCard
+import id.ac.umpku.pakar.core.designsystem.PakarEmptyState
 import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIconBadge
 import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarMotion
+import id.ac.umpku.pakar.core.designsystem.PakarPrimaryButton
+import id.ac.umpku.pakar.core.designsystem.PakarProgressBar
+import id.ac.umpku.pakar.core.designsystem.PakarProgressRing
+import id.ac.umpku.pakar.core.designsystem.PakarSecondaryButton
 import id.ac.umpku.pakar.core.designsystem.PakarTokens
+import id.ac.umpku.pakar.core.designsystem.PakarTopBar
+import id.ac.umpku.pakar.core.designsystem.pakarStaggerEnter
+import id.ac.umpku.pakar.core.designsystem.rememberReducedMotion
 import id.ac.umpku.pakar.data.content.MaterialModule
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.QuizAttempt
@@ -64,9 +71,12 @@ fun moduleCompletedAt(
 private fun ScreenColumn(content: @Composable () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(PakarTokens.Background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
+            .padding(
+                horizontal = PakarTokens.ScreenPadding,
+                vertical = PakarTokens.Space6,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
@@ -76,22 +86,66 @@ private fun ScreenColumn(content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun InfoCard(content: @Composable () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surface,
-        ),
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth(),
+private fun PillLabel(
+    text: String,
+    containerColor: Color = PakarTokens.PrimaryPastel,
+    contentColor: Color = PakarTokens.PrimaryDark,
+) {
+    Box(
+        modifier = Modifier
+            .clip(PakarTokens.ShapePill)
+            .background(containerColor)
+            .padding(
+                horizontal = PakarTokens.Space3,
+                vertical = PakarTokens.Space1,
+            ),
     ) {
-        Column(modifier = Modifier.padding(16.dp)) { content() }
+        Text(
+            text,
+            style = MaterialTheme.typography.bodySmall,
+            color = contentColor,
+            fontWeight = FontWeight.SemiBold,
+        )
     }
 }
 
+private fun categoryColor(category: String): Color = when (category) {
+    "Baik" -> PakarTokens.Success
+    "Cukup" -> PakarTokens.Warning
+    else -> PakarTokens.Error
+}
+
+private fun categoryPastel(category: String): Color = when (category) {
+    "Baik" -> PakarTokens.SuccessPastel
+    "Cukup" -> PakarTokens.WarningPastel
+    else -> PakarTokens.ErrorPastel
+}
+
+/** Persen berjalan naik dengan spring, menghormati reduced-motion. */
+@Composable
+private fun AnimatedPercent(percent: Int) {
+    val reduced = rememberReducedMotion()
+    val shown by animateIntAsState(
+        targetValue = percent,
+        animationSpec = if (reduced) {
+            tween(PakarTokens.DurationFast)
+        } else {
+            PakarMotion.springGentle()
+        },
+        label = "progressModulePercent",
+    )
+    Text(
+        "$shown%",
+        style = MaterialTheme.typography.titleMedium,
+        color = PakarTokens.Primary,
+    )
+}
+
 /**
- * Progress (Fase 5): persen keseluruhan dari bagian, per modul dengan
- * waktu selesai, status kuis, jalan ke riwayat. Angka selalu dari data
- * server yang dimuat MainShell, bukan tebakan lokal.
+ * Progress hidup (Fase U6 plan-ui-ux.md): cincin dan batang spring,
+ * persen berjalan, kartu modul dan kuis masuk berurutan dari komponen
+ * designsystem saja. Angka selalu dari data server yang dimuat
+ * MainShell, bukan tebakan lokal; isi dan alur sama seperti Fase 5.
  */
 @Composable
 fun ProgressScreen(
@@ -109,160 +163,199 @@ fun ProgressScreen(
     val modulesDone = PakarContent.modules.count { module ->
         module.sections.all { it.optionId in completed }
     }
+    val fraction = if (total == 0) 0f else done.toFloat() / total
     ScreenColumn {
-        Text(
-            stringResource(R.string.tab_progress),
-            style = MaterialTheme.typography.headlineMedium,
-            color = MaterialTheme.colorScheme.primary,
+        PakarTopBar(
+            title = stringResource(R.string.tab_progress),
+            subtitle = stringResource(R.string.progress_subtitle),
+            modifier = Modifier.pakarStaggerEnter(0),
         )
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.progress_subtitle),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(Modifier.height(20.dp))
-        InfoCard {
-            Text(
-                "${percentOf(done, total)}%",
-                style = MaterialTheme.typography.displaySmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(10.dp))
-            LinearProgressIndicator(
-                progress = { if (total == 0) 0f else done.toFloat() / total },
-                modifier = Modifier.fillMaxWidth().height(10.dp)
-                    .clip(RoundedCornerShape(99.dp)),
-            )
-            Spacer(Modifier.height(10.dp))
-            Text(
-                stringResource(R.string.home_progress_sections, done, total),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                stringResource(
-                    R.string.home_progress_modules,
-                    modulesDone, PakarContent.modules.size,
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            if (done == 0) {
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    stringResource(R.string.progress_empty_hint),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+        Spacer(Modifier.height(PakarTokens.Space5))
+        PakarCard(
+            modifier = Modifier.pakarStaggerEnter(1),
+            containerColor = PakarTokens.PrimaryPastelSoft,
+        ) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PakarProgressRing(fraction = fraction, ringSize = 104.dp)
+                    Spacer(Modifier.width(PakarTokens.Space4))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(
+                                R.string.home_progress_sections, done, total,
+                            ),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = PakarTokens.TextPrimary,
+                        )
+                        Spacer(Modifier.height(PakarTokens.Space1))
+                        Text(
+                            stringResource(
+                                R.string.home_progress_modules,
+                                modulesDone, PakarContent.modules.size,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = PakarTokens.TextSecondary,
+                        )
+                        if (done == 0) {
+                            Spacer(Modifier.height(PakarTokens.Space2))
+                            Text(
+                                stringResource(R.string.progress_empty_hint),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = PakarTokens.TextSecondary,
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(PakarTokens.Space4))
+                PakarProgressBar(fraction = fraction)
             }
         }
-        Spacer(Modifier.height(16.dp))
-        PakarContent.modules.forEach { module ->
+        Spacer(Modifier.height(PakarTokens.Space4))
+        PakarContent.modules.forEachIndexed { index, module ->
             val moduleDone = module.sections.count { it.optionId in completed }
             val finishedAt = moduleCompletedAt(module, rows)
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth()
-                    .clickable(role = Role.Button) { onOpenModule(module.id) },
+            PakarCard(
+                modifier = Modifier.pakarStaggerEnter(2 + index),
+                onClick = { onOpenModule(module.id) },
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
+                Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
+                        PakarIconBadge(
+                            if (finishedAt != null) {
+                                PakarIcons.CircleCheck
+                            } else {
+                                PakarIcons.Materials
+                            },
+                            tint = if (finishedAt != null) {
+                                PakarTokens.Success
+                            } else {
+                                PakarTokens.Primary
+                            },
+                            containerColor = if (finishedAt != null) {
+                                PakarTokens.SuccessPastel
+                            } else {
+                                PakarTokens.PrimaryPastel
+                            },
+                        )
+                        Spacer(Modifier.width(PakarTokens.Space3))
                         Text(
                             module.title,
                             style = MaterialTheme.typography.titleMedium,
                             modifier = Modifier.weight(1f),
                         )
-                        Text(
-                            "${percentOf(moduleDone, module.sections.size)}%",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                        AnimatedPercent(
+                            percentOf(moduleDone, module.sections.size),
+                        )
+                        Spacer(Modifier.width(PakarTokens.Space2))
+                        PakarIcon(
+                            PakarIcons.ChevronRight,
+                            contentDescription = null,
+                            tint = PakarTokens.Primary,
+                            size = PakarTokens.IconSizeSmall,
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
-                    LinearProgressIndicator(
-                        progress = {
-                            moduleDone.toFloat() / module.sections.size
-                        },
-                        modifier = Modifier.fillMaxWidth().height(8.dp)
-                            .clip(RoundedCornerShape(99.dp)),
+                    Spacer(Modifier.height(PakarTokens.Space3))
+                    PakarProgressBar(
+                        fraction = moduleDone.toFloat() / module.sections.size,
+                        barHeight = 8.dp,
                     )
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        stringResource(
-                            R.string.home_module_sections,
-                            moduleDone, module.sections.size,
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    if (finishedAt != null) {
+                    Spacer(Modifier.height(PakarTokens.Space2))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             stringResource(
-                                R.string.progress_module_done_at,
-                                formatAttemptDate(finishedAt),
+                                R.string.home_module_sections,
+                                moduleDone, module.sections.size,
                             ),
                             style = MaterialTheme.typography.bodySmall,
-                            color = PakarColors.Success,
+                            color = PakarTokens.TextSecondary,
+                            modifier = Modifier.weight(1f),
                         )
+                        if (finishedAt != null) {
+                            PillLabel(
+                                stringResource(
+                                    R.string.progress_module_done_at,
+                                    formatAttemptDate(finishedAt),
+                                ),
+                                containerColor = PakarTokens.SuccessPastel,
+                                contentColor = PakarTokens.Success,
+                            )
+                        }
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(PakarTokens.Space3))
         }
-        InfoCard {
-            Text(
-                stringResource(R.string.quiz_progress_title),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.height(8.dp))
-            Text(
-                if (quizAttempts.isEmpty()) {
-                    stringResource(R.string.quiz_progress_not_done)
-                } else {
-                    stringResource(
-                        R.string.quiz_progress_done,
-                        formatScorePercent(quizAttempts.first().scorePercent),
-                        quizAttempts.first().category,
-                        quizAttempts.size,
+        PakarCard(
+            modifier = Modifier.pakarStaggerEnter(2 + PakarContent.modules.size),
+        ) {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PakarIconBadge(PakarIcons.Quiz)
+                    Spacer(Modifier.width(PakarTokens.Space3))
+                    Text(
+                        stringResource(R.string.quiz_progress_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.weight(1f),
                     )
-                },
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Spacer(Modifier.height(12.dp))
-            Button(
-                onClick = onOpenQuiz,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(99.dp),
-            ) {
+                    if (quizAttempts.isNotEmpty()) {
+                        PillLabel(
+                            quizAttempts.first().category,
+                            containerColor = categoryPastel(
+                                quizAttempts.first().category,
+                            ),
+                            contentColor = categoryColor(
+                                quizAttempts.first().category,
+                            ),
+                        )
+                    }
+                }
+                Spacer(Modifier.height(PakarTokens.Space3))
                 Text(
-                    stringResource(
+                    if (quizAttempts.isEmpty()) {
+                        stringResource(R.string.quiz_progress_not_done)
+                    } else {
+                        stringResource(
+                            R.string.quiz_progress_done,
+                            formatScorePercent(quizAttempts.first().scorePercent),
+                            quizAttempts.first().category,
+                            quizAttempts.size,
+                        )
+                    },
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = PakarTokens.TextSecondary,
+                )
+                Spacer(Modifier.height(PakarTokens.Space4))
+                PakarPrimaryButton(
+                    text = stringResource(
                         if (quizAttempts.isEmpty()) R.string.quiz_start
                         else R.string.quiz_retry,
                     ),
+                    onClick = onOpenQuiz,
+                    icon = if (quizAttempts.isEmpty()) {
+                        PakarIcons.Forward
+                    } else {
+                        PakarIcons.Retry
+                    },
+                    iconAtEnd = quizAttempts.isEmpty(),
                 )
             }
         }
-        Spacer(Modifier.height(16.dp))
-        OutlinedButton(
+        Spacer(Modifier.height(PakarTokens.Space4))
+        PakarSecondaryButton(
+            text = stringResource(R.string.history_open),
             onClick = onOpenHistory,
-            modifier = Modifier.fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(99.dp),
-        ) {
-            PakarIcon(PakarIcons.Clock, contentDescription = null)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.history_open))
-        }
+            icon = PakarIcons.Clock,
+            modifier = Modifier.pakarStaggerEnter(
+                3 + PakarContent.modules.size,
+            ),
+        )
     }
 }
 
 /**
- * Riwayat (Fase 5): status materi per modul dan bagian, daftar pengerjaan
- * kuis yang membuka lembar jawaban. Unduh PDF menyusul Fase 6.
+ * Riwayat hidup (Fase U6): status materi per modul dan bagian, daftar
+ * pengerjaan kuis yang membuka lembar jawaban. Kartu masuk berurutan,
+ * pill skor analisis dan kategori, keadaan kosong designsystem.
  */
 @Composable
 fun HistoryScreen(
@@ -274,56 +367,54 @@ fun HistoryScreen(
 ) {
     val byOption = rows.associateBy { it.optionId }
     ScreenColumn {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(onClick = onBack) {
-                PakarIcon(
-                    PakarIcons.Back,
-                    contentDescription = null,
-                    size = PakarTokens.IconSizeSmall,
-                )
-                Spacer(Modifier.width(6.dp))
-                Text(stringResource(R.string.back))
-            }
-            Spacer(Modifier.width(8.dp))
-            Text(
-                stringResource(R.string.history_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        Spacer(Modifier.height(16.dp))
+        PakarTopBar(
+            title = stringResource(R.string.history_title),
+            backLabel = stringResource(R.string.back),
+            onBack = onBack,
+            modifier = Modifier.pakarStaggerEnter(0),
+        )
+        Spacer(Modifier.height(PakarTokens.Space4))
         Text(
             stringResource(R.string.history_materials_title),
             style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.pakarStaggerEnter(1),
         )
-        Spacer(Modifier.height(10.dp))
-        PakarContent.modules.forEach { module ->
+        Spacer(Modifier.height(PakarTokens.Space3))
+        PakarContent.modules.forEachIndexed { index, module ->
             val finishedAt = moduleCompletedAt(module, rows)
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth()
-                    .clickable(role = Role.Button) { onOpenModule(module.id) },
+            PakarCard(
+                modifier = Modifier.pakarStaggerEnter(2 + index),
+                onClick = { onOpenModule(module.id) },
             ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Text(module.title, style = MaterialTheme.typography.titleMedium)
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        if (finishedAt != null) {
-                            stringResource(
-                                R.string.progress_module_done_at,
-                                formatAttemptDate(finishedAt),
-                            )
-                        } else {
-                            stringResource(R.string.module_not_done)
-                        },
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (finishedAt != null) PakarColors.Success
-                        else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(8.dp))
+                Column {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            module.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            modifier = Modifier.weight(1f),
+                        )
+                        PillLabel(
+                            if (finishedAt != null) {
+                                stringResource(
+                                    R.string.progress_module_done_at,
+                                    formatAttemptDate(finishedAt),
+                                )
+                            } else {
+                                stringResource(R.string.module_not_done)
+                            },
+                            containerColor = if (finishedAt != null) {
+                                PakarTokens.SuccessPastel
+                            } else {
+                                PakarTokens.PrimaryPastel
+                            },
+                            contentColor = if (finishedAt != null) {
+                                PakarTokens.Success
+                            } else {
+                                PakarTokens.PrimaryDark
+                            },
+                        )
+                    }
+                    Spacer(Modifier.height(PakarTokens.Space3))
                     module.sections.forEach { section ->
                         val row = byOption[section.optionId]
                         val doneAt = row?.takeIf { it.completed }?.completedAt
@@ -336,13 +427,13 @@ fun HistoryScreen(
                                 },
                                 contentDescription = null,
                                 tint = if (row?.completed == true) {
-                                    PakarColors.Success
+                                    PakarTokens.Success
                                 } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                    PakarTokens.TextMuted
                                 },
                                 size = PakarTokens.IconSizeSmall,
                             )
-                            Spacer(Modifier.width(8.dp))
+                            Spacer(Modifier.width(PakarTokens.Space2))
                             Text(
                                 stringResource(
                                     if (row?.completed == true) {
@@ -357,55 +448,70 @@ fun HistoryScreen(
                                     ""
                                 },
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = if (row?.completed == true) {
+                                    PakarTokens.TextPrimary
+                                } else {
+                                    PakarTokens.TextSecondary
+                                },
                             )
                         }
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(PakarTokens.Space1))
                     }
                 }
             }
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(PakarTokens.Space3))
         }
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(PakarTokens.Space2))
         Text(
             stringResource(R.string.quiz_history_title),
             style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.pakarStaggerEnter(
+                2 + PakarContent.modules.size,
+            ),
         )
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(PakarTokens.Space3))
         if (quizAttempts.isEmpty()) {
-            InfoCard {
-                Text(
-                    stringResource(R.string.quiz_history_empty_title),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    stringResource(R.string.quiz_history_empty_body),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+            PakarCard(
+                modifier = Modifier.pakarStaggerEnter(
+                    3 + PakarContent.modules.size,
+                ),
+            ) {
+                PakarEmptyState(
+                    icon = PakarIcons.Quiz,
+                    title = stringResource(R.string.quiz_history_empty_title),
+                    body = stringResource(R.string.quiz_history_empty_body),
                 )
             }
         } else {
             quizAttempts.forEachIndexed { index, attempt ->
-                Card(
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.surface,
+                PakarCard(
+                    modifier = Modifier.pakarStaggerEnter(
+                        3 + PakarContent.modules.size + index,
                     ),
-                    shape = RoundedCornerShape(20.dp),
-                    modifier = Modifier.fillMaxWidth()
-                        .clickable(role = Role.Button) { onOpenAttempt(attempt) },
+                    onClick = { onOpenAttempt(attempt) },
                 ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
-                        Text(
-                            stringResource(R.string.quiz_history_item, index + 1) +
-                                if (index == 0) {
-                                    " • " + stringResource(R.string.quiz_history_first)
-                                } else {
-                                    ""
-                                },
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Spacer(Modifier.height(4.dp))
+                    Column {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                stringResource(
+                                    R.string.quiz_history_item, index + 1,
+                                ),
+                                style = MaterialTheme.typography.titleMedium,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (index == 0) {
+                                PillLabel(
+                                    stringResource(R.string.quiz_history_first),
+                                )
+                                Spacer(Modifier.width(PakarTokens.Space2))
+                            }
+                            PillLabel(
+                                attempt.category,
+                                containerColor = categoryPastel(attempt.category),
+                                contentColor = categoryColor(attempt.category),
+                            )
+                        }
+                        Spacer(Modifier.height(PakarTokens.Space2))
                         Text(
                             stringResource(
                                 R.string.quiz_answers_summary,
@@ -415,19 +521,29 @@ fun HistoryScreen(
                                 attempt.correctCount + attempt.wrongCount,
                             ),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = PakarTokens.TextSecondary,
                         )
                         val date = formatAttemptDate(attempt.completedAt)
                         if (date.isNotEmpty()) {
-                            Text(
-                                date,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
+                            Spacer(Modifier.height(PakarTokens.Space1))
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                PakarIcon(
+                                    PakarIcons.Clock,
+                                    contentDescription = null,
+                                    tint = PakarTokens.TextMuted,
+                                    size = PakarTokens.IconSizeSmall,
+                                )
+                                Spacer(Modifier.width(PakarTokens.Space2))
+                                Text(
+                                    date,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = PakarTokens.TextSecondary,
+                                )
+                            }
                         }
                     }
                 }
-                Spacer(Modifier.height(12.dp))
+                Spacer(Modifier.height(PakarTokens.Space3))
             }
         }
     }

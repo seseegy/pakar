@@ -3,6 +3,31 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U6 progress, profil, info dimulai
+
+- Bukti awal: CI run 48898507432 hijau penuh pada fb09d2f (verifikasi
+  U5, kedua job sukses), APK release bertanda tangan terakhir
+  2.093.966 byte.
+- `ProgressScreens.kt` ditulis ulang dari komponen designsystem saja,
+  tanpa Card/Button/LinearProgressIndicator standar: kartu keseluruhan
+  pastel dengan cincin dan batang spring serta persen berjalan, kartu
+  modul stagger dengan lencana ikon, persen berjalan, batang kemajuan,
+  dan pill waktu selesai; kartu kuis dengan pill kategori; riwayat
+  kartu modul/bagian stagger, pill selesai/belum, pill skor analisis
+  dan kategori, keadaan kosong kuis `PakarEmptyState`.
+- `ProfileScreens.kt` ditulis ulang dari komponen designsystem saja,
+  tanpa Card/Button/OutlinedTextField/CircularProgressIndicator
+  standar: identitas avatar gradasi inisial, email dan persetujuan
+  berikon, ganti nama `PakarTextField` dengan banner error/sukses dan
+  tombol utama ber-loading titik, menu kartu stagger ber-lencana ikon,
+  keluar tombol sekunder. Bantuan kartu tanya-jawab stagger, tentang
+  kartu pastel berlencana pita dan pill versi, sumber pencarian pill
+  `PakarSearchField`, kartu referensi bernomor stagger, keadaan kosong
+  pencarian, dan kartu Sumber & catatan.
+- Isi, teks, validasi, data, dan alur tidak berubah. Bukti CI, golden
+  progress/riwayat/profil/bantuan/tentang/sumber, dan ukuran APK
+  release dicatat setelah run hijau.
+
 ## 2026-12-12 — Fase U5 kuis dan hasil selesai
 
 - Bukti: Record Goldens run 48896990857 dan 48897860458 serta Release
