@@ -53,6 +53,7 @@ fun PakarDialog(
     modifier: Modifier = Modifier,
     dismissText: String? = null,
     @DrawableRes icon: Int? = null,
+    content: (@Composable () -> Unit)? = null,
 ) {
     val reduced = rememberReducedMotion()
     var visible by remember { mutableStateOf(false) }
@@ -94,6 +95,10 @@ fun PakarDialog(
                         style = MaterialTheme.typography.bodyMedium,
                         color = PakarTokens.TextSecondary,
                     )
+                    if (content != null) {
+                        Spacer(Modifier.height(PakarTokens.Space4))
+                        content()
+                    }
                     Spacer(Modifier.height(PakarTokens.Space6))
                     Row(modifier = Modifier.fillMaxWidth()) {
                         if (dismissText != null) {

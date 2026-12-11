@@ -95,7 +95,7 @@ fun PakarChoiceCard(
                 scaleX = scale
                 scaleY = scale
             }
-            .semantics {
+            .semantics(mergeDescendants = true) {
                 role = Role.Button
                 this.selected = selected
             }

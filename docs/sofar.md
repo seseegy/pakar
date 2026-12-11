@@ -3,6 +3,34 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U5 kuis dan hasil dimulai
+
+- Bukti awal: CI run 48895871672 kedua job sukses pada ab239e2
+  (verifikasi U4), APK release unsigned 2.015.133 byte, bertanda tangan
+  2.024.191 byte dari run 48894776199.
+- `QuizScreens.kt` ditulis ulang dari komponen designsystem saja, tanpa
+  Card/Button/AlertDialog/LinearProgressIndicator standar: indikator
+  nomor membesar spring dan berwarna saat ini/terjawab, batang kemajuan
+  gradasi, kartu pernyataan bergeser searah navigasi (AnimatedContent,
+  reduced-motion pudar), kartu Benar/Salah `PakarChoiceCard` membesar
+  dan berwarna saat dipilih dengan semantics selected, banner error,
+  tombol sebelum/selanjutnya/selesai ber-loading titik, dialog
+  peringatan kosong (chip nomor bisa diketuk), konfirmasi kirim, dan
+  konfirmasi keluar memakai `PakarDialog`.
+- Hasil: Lottie perayaan `res/raw/lottie_celebration.json` dibuat
+  sendiri (titik pink mekar lalu menetap, tanpa lisensi pihak ketiga)
+  lewat `PakarLottie.kt` berhingga sekali jalan dan menghormati
+  reduced-motion, pill kategori berwarna, cincin persen spring, persen
+  persis, kartu catatan pengerjaan pertama/ulangan. Lembar jawaban
+  kartu pastel tepat/belum tepat stagger dengan pill jawabanmu/kunci.
+  Riwayat kartu stagger, pill skor analisis dan kategori, keadaan
+  kosong `PakarEmptyState`. Unduh/bagikan PDF tombol sekunder token,
+  umpan balik banner info. Isi soal, kunci, alur, dan skor tidak berubah.
+- Komponen dasar disesuaikan seperlunya: `PakarChoiceCard` merge
+  semantics, tombol utama ikon bisa di akhir, `PakarDialog` slot isi.
+- Golden baru quiz-answered dan quiz-history-empty. Bukti CI, golden,
+  dan ukuran APK release dicatat setelah run hijau.
+
 ## 2026-12-12 — Fase U4 materi selesai
 
 - Bukti: Record Goldens run 48894776222 dan Release run 48894776199

@@ -60,6 +60,7 @@ fun PakarPrimaryButton(
     loading: Boolean = false,
     enabled: Boolean = true,
     @DrawableRes icon: Int? = null,
+    iconAtEnd: Boolean = false,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val active = enabled && !loading
@@ -90,7 +91,7 @@ fun PakarPrimaryButton(
         if (loading) {
             PakarLoadingDots(color = Color.White)
             Spacer(Modifier.width(PakarTokens.Space3))
-        } else if (icon != null) {
+        } else if (icon != null && !iconAtEnd) {
             PakarIcon(icon, contentDescription = null, tint = Color.White)
             Spacer(Modifier.width(PakarTokens.Space2))
         }
@@ -100,6 +101,10 @@ fun PakarPrimaryButton(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
+        if (!loading && icon != null && iconAtEnd) {
+            Spacer(Modifier.width(PakarTokens.Space2))
+            PakarIcon(icon, contentDescription = null, tint = Color.White)
+        }
     }
 }
 

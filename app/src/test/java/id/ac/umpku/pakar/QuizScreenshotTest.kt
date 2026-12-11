@@ -1,7 +1,10 @@
 package id.ac.umpku.pakar
 
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import id.ac.umpku.pakar.core.designsystem.PakarTheme
@@ -50,6 +53,23 @@ class QuizScreenshotTest {
     }
 
     @Test
+    fun quizAnswered() {
+        compose.setContent {
+            PakarTheme {
+                QuizScreen(
+                    submitting = false,
+                    errorMessage = null,
+                    onExit = {},
+                    onSubmit = {},
+                )
+            }
+        }
+        compose.onNodeWithText("Benar").performScrollTo().performClick()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("screenshots/quiz-answered.png")
+    }
+
+    @Test
     fun quizResult() {
         compose.setContent {
             PakarTheme {
@@ -90,5 +110,21 @@ class QuizScreenshotTest {
         }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("screenshots/quiz-history.png")
+    }
+
+    @Test
+    fun quizHistoryEmpty() {
+        compose.setContent {
+            PakarTheme {
+                QuizHistoryScreen(
+                    attempts = emptyList(),
+                    onBack = {},
+                    onStart = {},
+                    onOpen = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("screenshots/quiz-history-empty.png")
     }
 }
