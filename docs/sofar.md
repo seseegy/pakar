@@ -3,6 +3,21 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U4 materi selesai
+
+- Bukti: Record Goldens run 48894776222 dan Release run 48894776199
+  sukses pada commit 89dad6a; APK release bertanda tangan 2.024.191 byte,
+  jauh di bawah batas 10 MB. CI run 48894776160 gagal pada golden layar
+  materi yang memang berubah; golden baru sudah direkam dan ter-commit
+  ke branch (total 33 layar), push catatan ini memicu CI verifikasi ulang.
+- Render hub, overview, detail SADARI, dan detail akordeon terbuka
+  diperiksa visual: kartu modul berilustrasi, pill label, banner pastel,
+  akordeon pastel chevron berputar, bilah aksi bawah tampil rapi tanpa
+  tumpang tindih.
+- Berikutnya: Fase U5 kuis dan hasil (kartu Benar/Salah hidup, transisi
+  soal, indikator nomor, konfirmasi, hasil dengan Lottie, lembar
+  jawaban, riwayat).
+
 ## 2026-12-12 — Fase U4 materi dimulai
 
 - Bukti awal: CI run 48893150329 hijau pada aa2c3e9 (verifikasi U3),
