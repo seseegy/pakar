@@ -3,6 +3,30 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 2 auth, consent, gerbang sesi
+
+- Klien Supabase diputuskan REST langsung (Auth + PostgREST, HttpURLConnection
+  + org.json), bukan supabase-kt: tanpa dependensi berat, akses dibatasi RLS.
+  Menjawab flaky butir 7.
+- Layar masuk, daftar + consent, lupa password, periksa email, panduan
+  4 langkah sekali setelah daftar, beranda sementara, keluar dengan
+  konfirmasi. Validasi per field, indikator kekuatan password, tombol
+  lihat/sembunyi password, pesan error ramah Bahasa Indonesia (pesan mentah
+  server tidak diteruskan).
+- Gerbang sesi: splash -> periksa sesi tersimpan (refresh token) -> panduan
+  bila `onboarding_completed` false, selain itu beranda. Login ulang tidak
+  memunculkan panduan. Tanpa koneksi tampil layar coba lagi, token tidak
+  dibuang saat jaringan putus.
+- Pengaturan Auth project terverifikasi live: email aktif, Google mati,
+  `mailer_autoconfirm=false` sehingga daftar wajib verifikasi email dulu;
+  aplikasi menampilkan layar periksa email. Keputusan mematikan konfirmasi
+  email ada di pemilik, dicatat di flaky.
+- CI run 48865115254 hijau penuh pada commit 45616e6 (Supabase + build/tes
+  unit/lint), artifact `pakar-debug-apk` 12.907.757 byte. Golden login,
+  daftar, panduan terekam run 48865115249.
+- Berikutnya: Fase 3 materi (PakarContent dari revisi, beranda, hub, detail,
+  progress ke Supabase).
+
 ## 2026-12-12 — Fase 1 Supabase diterapkan dan teruji
 
 - Project Supabase `pakar-muse` (region ap-northeast-1/Tokyo, Postgres 17,

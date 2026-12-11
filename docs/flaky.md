@@ -32,8 +32,8 @@ keputusannya di `sofar.md`.
 
 ## Keraguan teknis yang dilewati dengan keputusan bawaan
 
-7. Klien Supabase Kotlin resmi atau REST langsung? Diputuskan di Fase 0/1 dari
-   hasil uji build, dicatat alasannya di `sofar.md`.
+7. ~~Klien Supabase Kotlin resmi atau REST langsung?~~ Diputuskan Fase 2: REST
+   langsung, alasan di `sofar.md`.
 8. Set versi AGP/Kotlin/Compose yang seimbang untuk CI saat ini. Dipilih saat
    fondasi, dikunci di katalog versi, tidak diganti di tengah jalan tanpa alasan.
 9. Ilustrasi lama yang dipakai ulang lintas topik. Dipakai apa adanya sesuai
@@ -44,3 +44,9 @@ keputusannya di `sofar.md`.
     menyusul bila etik/dosen meminta.
 12. Paket gratis Supabase tertidur setelah sekitar 7 hari tanpa aktivitas.
     Diingatkan saat serah terima Fase 7, bukan penghalang pembangunan.
+
+13. Konfirmasi email Supabase aktif (`mailer_autoconfirm=false`, terverifikasi
+    2026-12-12): pasien wajib membuka tautan email sebelum bisa masuk.
+    Aplikasi sudah menangani alurnya. Bila dosen/pemilik ingin daftar langsung
+    masuk tanpa verifikasi, matikan Confirm email di dashboard Auth.
+    Bawaan: biarkan aktif (lebih aman).
