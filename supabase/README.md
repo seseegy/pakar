@@ -47,3 +47,45 @@ RLS. **Service role key tidak pernah** masuk aplikasi, repo, atau chat.
 Project gratis tertidur setelah sekitar 7 hari tanpa aktivitas. Selama masa
 penelitian, buka dashboard secara berkala atau naik paket, supaya aplikasi
 pasien tidak gagal terhubung.
+
+## Langkah pemilik, urut
+
+1. Masuk dashboard Supabase dengan email pemilik, buka project `pakar-muse`.
+2. Authentication → Users: daftar pasien yang sudah verifikasi email.
+   Konfirmasi email saat ini aktif; pasien wajib membuka tautan email dulu.
+   Bila dosen meminta daftar langsung masuk, matikan
+   Authentication → Providers → Email → Confirm email (dicatat di
+   `docs/flaky.md` butir 13).
+3. Table Editor → `profiles`: nama, role, waktu persetujuan tiap pasien.
+   `learning_progress`: bagian materi yang selesai beserta waktunya.
+   `quiz_attempts`: seluruh pengerjaan kuis; skor analisis adalah
+   pengerjaan pertama tiap pasien.
+4. Tetapkan admin: daftar lewat aplikasi dengan email pemilik, verifikasi
+   email, lalu jalankan query penetapan admin di atas sekali.
+5. Rekap skripsi: SQL Editor → tempel satu query dari `queries/rekap.sql`
+   (jalankan per nomor, bukan semuanya sekaligus) → Run → tombol unduh
+   hasil sebagai CSV. Query 3 daftar pasien + skor pertama, query 4 waktu
+   selesai modul, query 7 jawaban per item, query 8 ringkasan per item.
+6. Selama penelitian: buka dashboard minimal seminggu sekali agar project
+   gratis tidak tertidur, dan unduh CSV rekap secara berkala sebagai
+   cadangan di luar Supabase.
+
+## Memeriksa pasien contoh muncul lengkap
+
+Daftar akun uji lewat aplikasi (email milik penguji), selesaikan satu
+modul, kerjakan kuis sekali. Akun itu harus muncul di query 3 dengan
+skor pertama terisi, di query 4 dengan waktu selesai modul, dan di
+query 7 dengan 14 jawaban. Bila belum muncul, periksa verifikasi email
+akun uji dan koneksi internet HP sebelum menyentuh database.
+
+## Menghapus data satu pasien atas permintaannya
+
+Jalur resmi saat ini lewat pemilik (belum ada hapus akun mandiri di
+aplikasi). Di SQL Editor, ganti email lalu jalankan sekali; baris
+profil, progress, dan kuis ikut terhapus berantai:
+
+```sql
+delete from auth.users where email = 'EMAIL-PASIEN';
+```
+
+Catat tanggal penghapusan di luar database untuk keperluan etik.

@@ -95,3 +95,65 @@ from public.quiz_attempts q
 join public.profiles p on p.id = q.user_id
 join auth.users u on u.id = q.user_id
 order by q.completed_at;
+
+-- 7. Jawaban per item pengerjaan PERTAMA (untuk tabel analisis per item).
+-- Kunci Salah hanya item 2, 9, 12; tepat_N = jawaban sama dengan kunci.
+select
+    p.full_name as nama,
+    u.email,
+    f.score_percent as skor_pertama,
+    f.category as kategori_pertama,
+    case when (f.answers->>0)::boolean then 'Benar' else 'Salah' end as jawaban_1,
+    ((f.answers->>0)::boolean = true) as tepat_1,
+    case when (f.answers->>1)::boolean then 'Benar' else 'Salah' end as jawaban_2,
+    ((f.answers->>1)::boolean = false) as tepat_2,
+    case when (f.answers->>2)::boolean then 'Benar' else 'Salah' end as jawaban_3,
+    ((f.answers->>2)::boolean = true) as tepat_3,
+    case when (f.answers->>3)::boolean then 'Benar' else 'Salah' end as jawaban_4,
+    ((f.answers->>3)::boolean = true) as tepat_4,
+    case when (f.answers->>4)::boolean then 'Benar' else 'Salah' end as jawaban_5,
+    ((f.answers->>4)::boolean = true) as tepat_5,
+    case when (f.answers->>5)::boolean then 'Benar' else 'Salah' end as jawaban_6,
+    ((f.answers->>5)::boolean = true) as tepat_6,
+    case when (f.answers->>6)::boolean then 'Benar' else 'Salah' end as jawaban_7,
+    ((f.answers->>6)::boolean = true) as tepat_7,
+    case when (f.answers->>7)::boolean then 'Benar' else 'Salah' end as jawaban_8,
+    ((f.answers->>7)::boolean = true) as tepat_8,
+    case when (f.answers->>8)::boolean then 'Benar' else 'Salah' end as jawaban_9,
+    ((f.answers->>8)::boolean = false) as tepat_9,
+    case when (f.answers->>9)::boolean then 'Benar' else 'Salah' end as jawaban_10,
+    ((f.answers->>9)::boolean = true) as tepat_10,
+    case when (f.answers->>10)::boolean then 'Benar' else 'Salah' end as jawaban_11,
+    ((f.answers->>10)::boolean = true) as tepat_11,
+    case when (f.answers->>11)::boolean then 'Benar' else 'Salah' end as jawaban_12,
+    ((f.answers->>11)::boolean = false) as tepat_12,
+    case when (f.answers->>12)::boolean then 'Benar' else 'Salah' end as jawaban_13,
+    ((f.answers->>12)::boolean = true) as tepat_13,
+    case when (f.answers->>13)::boolean then 'Benar' else 'Salah' end as jawaban_14,
+    ((f.answers->>13)::boolean = true) as tepat_14
+from public.quiz_first_attempts f
+join public.profiles p on p.id = f.user_id
+join auth.users u on u.id = f.user_id
+where p.role = 'patient'
+order by p.created_at;
+
+-- 8. Ringkasan per item dari pengerjaan pertama: berapa pasien menjawab
+-- tepat pada tiap pernyataan (bahan pembahasan item tersulit/termudah).
+select
+    item.nomor as pernyataan,
+    item.kunci,
+    count(*) as jumlah_pasien,
+    count(*) filter (where item.jawaban = item.kunci) as menjawab_tepat,
+    round(100.0 * count(*) filter (where item.jawaban = item.kunci)
+          / nullif(count(*), 0), 2) as persen_tepat
+from public.quiz_first_attempts f
+join public.profiles p on p.id = f.user_id and p.role = 'patient'
+cross join lateral (
+    select a.ord as nomor,
+           (a.value)::boolean as jawaban,
+           (array[true,false,true,true,true,true,true,true,
+                  false,true,true,false,true,true])[a.ord] as kunci
+    from jsonb_array_elements_text(f.answers) with ordinality as a(value, ord)
+) item
+group by item.nomor, item.kunci
+order by item.nomor;

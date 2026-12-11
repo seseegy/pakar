@@ -3,6 +3,41 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase 6 PDF hasil kuis, Fase 7 rekap pemilik
+
+- PDF hasil kuis A4 (`QuizPdf`, PdfDocument bawaan Android): peserta,
+  tanggal, skor/kategori resmi server, penanda pengerjaan pertama vs
+  ulangan, lembar 14 jawaban + kunci + pembahasan, disclaimer bukan
+  diagnosis, footer nomor halaman. Nama panjang dibungkus utuh, kata
+  tunggal sangat panjang dipecah; blok per pernyataan tidak terbelah
+  halaman.
+- Tombol Unduh PDF dan Bagikan PDF di layar hasil dan lembar jawaban.
+  Simpan ke Downloads publik: Android 10+ MediaStore tanpa izin,
+  Android 9 ke bawah izin penyimpanan diminta dulu. Nama berkas
+  deterministik per pengerjaan (tanggal + potongan id, tanpa nama
+  peserta); unduh ulang menimpa berkas lama, tidak menumpuk salinan.
+  Bagikan lewat FileProvider dari cache aplikasi.
+- Bukti: CI run 48875028034 hijau penuh pada commit ca146fe (Supabase,
+  build debug, tes unit termasuk QuizPdfTest, lint), artifact
+  `pakar-debug-apk` 13.214.362 byte. Render visual dua halaman untuk
+  nama 108 huruf direkam run 48875028115 (`pdf-hasil-1.png`,
+  `pdf-hasil-2.png`, ter-commit 57ae065) dan diperiksa: rapi, nama
+  utuh, 14 pernyataan lengkap. Run 48874312753 sempat gagal resolusi
+  plugin Kotlin 2.4.21 dari Maven; ulangan run 48874510719 pada commit
+  yang sama hijau, jadi kegagalan sesaat di sisi repositori.
+- Fase 7: rekap ditambah query 7 jawaban per item pengerjaan pertama
+  (14 kolom jawaban + tepat) dan query 8 ringkasan per item (persen
+  menjawab tepat) untuk tabel skripsi. Panduan pemilik di
+  `supabase/README.md` dilengkapi langkah dashboard urut, ekspor CSV
+  per query, penetapan admin, menjaga project gratis tidak tertidur,
+  memeriksa pasien contoh, dan penghapusan data pasien atas permintaan.
+  Verifikasi dashboard live dengan akun uji baru belum dilakukan di run
+  ini (tidak ada akses dashboard/akun uji); langkah pemeriksaannya
+  tertulis di panduan untuk pemilik/penguji.
+- Berikutnya: Fase 8 pengujian dan pengerasan (release minify teruji,
+  keadaan jaringan/login kedaluwarsa/data kosong, layar kecil-lebar,
+  huruf besar), lalu Fase 9 bahan rilis dan hak cipta.
+
 ## 2026-12-12 — Fase 5 progress, riwayat, profil, info
 
 - Progress jujur dari data server: persen keseluruhan bagian (17) dan modul
