@@ -1,10 +1,10 @@
 package id.ac.umpku.pakar.feature.home
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,36 +16,41 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
-import id.ac.umpku.pakar.core.designsystem.PakarColors
+import id.ac.umpku.pakar.core.designsystem.PakarCard
 import id.ac.umpku.pakar.core.designsystem.PakarIcon
+import id.ac.umpku.pakar.core.designsystem.PakarIconBadge
 import id.ac.umpku.pakar.core.designsystem.PakarIcons
 import id.ac.umpku.pakar.core.designsystem.PakarImage
+import id.ac.umpku.pakar.core.designsystem.PakarPrimaryButton
+import id.ac.umpku.pakar.core.designsystem.PakarProgressBar
+import id.ac.umpku.pakar.core.designsystem.PakarProgressRing
+import id.ac.umpku.pakar.core.designsystem.PakarSecondaryButton
 import id.ac.umpku.pakar.core.designsystem.PakarTokens
+import id.ac.umpku.pakar.core.designsystem.pakarStaggerEnter
 import id.ac.umpku.pakar.data.content.MaterialModule
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.QuizAttempt
 import id.ac.umpku.pakar.data.remote.UserProfile
 import id.ac.umpku.pakar.feature.quiz.formatScorePercent
 
-/** Beranda Fase 3: sapaan, hero, kemajuan jujur, modul+kuis, tata cara, sumber. */
+/**
+ * Beranda hidup (Fase U3 plan-ui-ux.md): sapaan, hero gradasi, kemajuan
+ * beranimasi, kartu modul dan kuis masuk berurutan, tata cara, sumber.
+ * Isi dan alur sama seperti Fase 3, hanya lapisan tampilan yang berubah.
+ */
 @Composable
 fun HomeScreen(
     profile: UserProfile,
@@ -63,132 +68,146 @@ fun HomeScreen(
         module.sections.all { it.optionId in completed }
     }
     val allDone = doneCount == total
+    val fraction = if (total == 0) 0f else doneCount.toFloat() / total
 
     Column(
         modifier = Modifier.fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
+            .background(PakarTokens.Background)
             .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 24.dp),
+            .padding(
+                horizontal = PakarTokens.ScreenPadding,
+                vertical = PakarTokens.Space6,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
-            Text(
-                stringResource(R.string.home_greeting, profile.fullName),
-                style = MaterialTheme.typography.headlineMedium,
-                color = MaterialTheme.colorScheme.primary,
-            )
-            Spacer(Modifier.height(4.dp))
-            Text(
-                stringResource(R.string.home_welcome),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Spacer(Modifier.height(16.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.fillMaxWidth(),
+            Row(
+                modifier = Modifier.fillMaxWidth().pakarStaggerEnter(0),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                PakarIconBadge(PakarIcons.Ribbon, badgeSize = 48.dp)
+                Spacer(Modifier.width(PakarTokens.Space3))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.home_greeting, profile.fullName),
+                        style = MaterialTheme.typography.headlineMedium,
+                        color = PakarTokens.PrimaryDark,
+                    )
+                    Text(
+                        stringResource(R.string.home_welcome),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = PakarTokens.TextSecondary,
+                    )
+                }
+            }
+            Spacer(Modifier.height(PakarTokens.Space4))
+
+            // Hero gradasi: ilustrasi, ajakan, tombol putih menonjol.
+            Box(
+                modifier = Modifier.fillMaxWidth()
+                    .pakarStaggerEnter(1)
+                    .clip(PakarTokens.ShapeLarge)
+                    .background(PakarTokens.HeroGradient),
+            ) {
+                Column(modifier = Modifier.padding(PakarTokens.Space5)) {
                     PakarImage(
                         resId = R.drawable.img_guide_support,
                         contentDescription = null,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)),
+                        modifier = Modifier.fillMaxWidth()
+                            .clip(PakarTokens.ShapeMedium),
                         contentScale = ContentScale.FillWidth,
                     )
-                    Spacer(Modifier.height(16.dp))
+                    Spacer(Modifier.height(PakarTokens.Space4))
                     Text(
                         stringResource(R.string.home_hero),
                         style = MaterialTheme.typography.bodyLarge,
+                        color = Color.White,
                     )
-                    Spacer(Modifier.height(16.dp))
-                    Button(
+                    Spacer(Modifier.height(PakarTokens.Space4))
+                    PakarSecondaryButton(
+                        text = stringResource(
+                            if (doneCount == 0) R.string.home_start_learning
+                            else R.string.home_continue_learning,
+                        ),
                         onClick = onStartLearning,
-                        modifier = Modifier.fillMaxWidth().height(52.dp),
-                        shape = RoundedCornerShape(99.dp),
-                    ) {
+                        icon = PakarIcons.Forward,
+                    )
+                    if (allDone) {
+                        Spacer(Modifier.height(PakarTokens.Space3))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            PakarIcon(
+                                PakarIcons.CircleCheck,
+                                contentDescription = null,
+                                tint = Color.White,
+                                size = PakarTokens.IconSizeSmall,
+                            )
+                            Spacer(Modifier.width(PakarTokens.Space2))
+                            Text(
+                                stringResource(R.string.home_all_done),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = Color.White,
+                            )
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(PakarTokens.Space5))
+
+            // Kemajuan jujur: cincin persen berjalan + batang spring.
+            PakarCard(modifier = Modifier.pakarStaggerEnter(2)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PakarProgressRing(fraction = fraction)
+                    Spacer(Modifier.width(PakarTokens.Space4))
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            stringResource(R.string.home_progress_title),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Spacer(Modifier.height(PakarTokens.Space2))
+                        PakarProgressBar(fraction = fraction)
+                        Spacer(Modifier.height(PakarTokens.Space2))
                         Text(
                             stringResource(
-                                if (doneCount == 0) R.string.home_start_learning
-                                else R.string.home_continue_learning,
+                                R.string.home_progress_sections, doneCount, total,
+                            ) + " • " + stringResource(
+                                R.string.home_progress_modules, doneModules,
+                                PakarContent.modules.size,
                             ),
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        PakarIcon(PakarIcons.Forward, contentDescription = null)
-                    }
-                    if (allDone) {
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            stringResource(R.string.home_all_done),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = PakarColors.Success,
+                            color = PakarTokens.TextSecondary,
                         )
                     }
                 }
             }
-            Spacer(Modifier.height(20.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Text(
-                        stringResource(R.string.home_progress_title),
-                        style = MaterialTheme.typography.titleMedium,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    LinearProgressIndicator(
-                        progress = { if (total == 0) 0f else doneCount.toFloat() / total },
-                        modifier = Modifier.fillMaxWidth().height(10.dp)
-                            .clip(RoundedCornerShape(99.dp)),
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    Text(
-                        stringResource(
-                            R.string.home_progress_sections, doneCount, total,
-                        ) + " • " + stringResource(
-                            R.string.home_progress_modules, doneModules,
-                            PakarContent.modules.size,
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(PakarTokens.Space6))
+
             Text(
                 stringResource(R.string.home_modules_title),
                 style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.pakarStaggerEnter(3),
             )
-            Spacer(Modifier.height(12.dp))
-            PakarContent.modules.forEach { module ->
-                ModuleCard(module, completed) { onOpenModule(module.id) }
-                Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(PakarTokens.Space3))
+            PakarContent.modules.forEachIndexed { index, module ->
+                ModuleCard(
+                    module = module,
+                    completed = completed,
+                    modifier = Modifier.pakarStaggerEnter(4 + index),
+                ) { onOpenModule(module.id) }
+                Spacer(Modifier.height(PakarTokens.Space3))
             }
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth()
-                    .clickable(role = Role.Button) { onOpenQuiz() },
+            PakarCard(
+                modifier = Modifier.pakarStaggerEnter(8),
+                onClick = onOpenQuiz,
             ) {
-                Row(
-                    modifier = Modifier.padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconBadge(PakarIcons.Quiz)
-                    Spacer(Modifier.width(14.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    PakarIconBadge(PakarIcons.Quiz)
+                    Spacer(Modifier.width(PakarTokens.Space3))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             stringResource(R.string.home_quiz_title),
                             style = MaterialTheme.typography.titleMedium,
                         )
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(PakarTokens.Space1))
                         Text(
                             if (quizAttempts.isEmpty()) {
                                 stringResource(R.string.quiz_status_not_done)
@@ -203,89 +222,96 @@ fun HomeScreen(
                                 )
                             },
                             style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = PakarTokens.TextSecondary,
                         )
                     }
+                    Spacer(Modifier.width(PakarTokens.Space2))
+                    PakarIcon(
+                        PakarIcons.ChevronRight,
+                        contentDescription = null,
+                        tint = PakarTokens.Primary,
+                    )
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(PakarTokens.Space6))
+
             Text(
                 stringResource(R.string.home_guide_title),
                 style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.pakarStaggerEnter(9),
             )
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(PakarTokens.Space1))
             Text(
                 stringResource(R.string.guide_subtitle),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = PakarTokens.TextSecondary,
+                modifier = Modifier.pakarStaggerEnter(9),
             )
-            Spacer(Modifier.height(12.dp))
-            val steps = listOf(
-                R.string.guide_step1_title to R.string.guide_step1_body,
-                R.string.guide_step2_title to R.string.guide_step2_body,
-                R.string.guide_step3_title to R.string.guide_step3_body,
-                R.string.guide_step4_title to R.string.guide_step4_body,
-            )
-            steps.forEachIndexed { index, (titleRes, bodyRes) ->
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                    verticalAlignment = Alignment.Top,
-                ) {
-                    NumberBadge("${index + 1}")
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text(
-                            stringResource(titleRes),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Text(
-                            stringResource(bodyRes),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+            Spacer(Modifier.height(PakarTokens.Space3))
+            PakarCard(modifier = Modifier.pakarStaggerEnter(10)) {
+                val steps = listOf(
+                    R.string.guide_step1_title to R.string.guide_step1_body,
+                    R.string.guide_step2_title to R.string.guide_step2_body,
+                    R.string.guide_step3_title to R.string.guide_step3_body,
+                    R.string.guide_step4_title to R.string.guide_step4_body,
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(PakarTokens.Space4)) {
+                    steps.forEachIndexed { index, (titleRes, bodyRes) ->
+                        Row(verticalAlignment = Alignment.Top) {
+                            NumberBadge("${index + 1}")
+                            Spacer(Modifier.width(PakarTokens.Space3))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    stringResource(titleRes),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    stringResource(bodyRes),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = PakarTokens.TextSecondary,
+                                )
+                            }
+                        }
                     }
                 }
             }
-            Spacer(Modifier.height(16.dp))
-            Button(
+            Spacer(Modifier.height(PakarTokens.Space4))
+            PakarPrimaryButton(
+                text = stringResource(R.string.home_start_learning),
                 onClick = onStartLearning,
-                modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(99.dp),
+                icon = PakarIcons.Forward,
+                modifier = Modifier.pakarStaggerEnter(10),
+            )
+            Spacer(Modifier.height(PakarTokens.Space6))
+
+            PakarCard(
+                modifier = Modifier.pakarStaggerEnter(10),
+                containerColor = PakarTokens.PrimaryPastelSoft,
+                contentPadding = PaddingValues(PakarTokens.Space5),
             ) {
-                Text(stringResource(R.string.home_start_learning))
-                Spacer(Modifier.width(10.dp))
-                PakarIcon(PakarIcons.Forward, contentDescription = null)
-            }
-            Spacer(Modifier.height(24.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
-                shape = RoundedCornerShape(20.dp),
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(modifier = Modifier.padding(20.dp)) {
+                Column {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PakarIcon(
                             PakarIcons.Document,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
+                            tint = PakarTokens.Primary,
                             size = PakarTokens.IconSizeSmall,
                         )
-                        Spacer(Modifier.width(8.dp))
+                        Spacer(Modifier.width(PakarTokens.Space2))
                         Text(
                             stringResource(R.string.home_sources_title),
                             style = MaterialTheme.typography.titleMedium,
                         )
                     }
-                    Spacer(Modifier.height(8.dp))
+                    Spacer(Modifier.height(PakarTokens.Space2))
                     Text(
                         PakarContent.SOURCES_AND_NOTES,
                         style = MaterialTheme.typography.bodyMedium,
+                        color = PakarTokens.TextSecondary,
                     )
                 }
             }
-            Spacer(Modifier.height(24.dp))
+            Spacer(Modifier.height(PakarTokens.Space6))
             PakarImage(
                 resId = R.drawable.logo_umpku_official,
                 contentDescription = stringResource(R.string.institution),
@@ -293,45 +319,35 @@ fun HomeScreen(
                     .align(Alignment.CenterHorizontally),
                 contentScale = ContentScale.FillWidth,
             )
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(PakarTokens.Space2))
             Text(
                 stringResource(R.string.institution),
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = PakarTokens.TextMuted,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
         }
     }
-
 }
 
+/** Lencana ikon pastel; nama lama dipertahankan untuk layar materi. */
 @Composable
 internal fun IconBadge(icon: Int) {
-    Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primary),
-        contentAlignment = Alignment.Center,
-    ) {
-        PakarIcon(
-            icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimary,
-            size = PakarTokens.IconSizeSmall,
-        )
-    }
+    PakarIconBadge(icon, badgeSize = 40.dp)
 }
 
+/** Lencana nomor gradasi pink, angka putih di tengah. */
 @Composable
 internal fun NumberBadge(text: String) {
     Box(
         modifier = Modifier.size(40.dp).clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primary),
+            .background(PakarTokens.HeroGradient),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text,
-            color = MaterialTheme.colorScheme.onPrimary,
+            color = Color.White,
             style = MaterialTheme.typography.titleMedium,
         )
     }
@@ -341,56 +357,68 @@ internal fun NumberBadge(text: String) {
 internal fun ModuleCard(
     module: MaterialModule,
     completed: Set<String>,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit,
 ) {
     val done = module.sections.count { it.optionId in completed }
     val total = module.sections.size
-    Card(
-        colors = CardDefaults.cardColors(
-            containerColor = if (done == total) PakarColors.SuccessPastel
-            else MaterialTheme.colorScheme.surface,
-        ),
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick),
+    val finished = done == total
+    PakarCard(
+        modifier = modifier,
+        containerColor = if (finished) {
+            PakarTokens.SuccessPastel
+        } else {
+            PakarTokens.Surface
+        },
+        onClick = onClick,
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            if (done == total) IconBadge(PakarIcons.Check)
-            else NumberBadge("${module.id}")
-            Spacer(Modifier.width(14.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (finished) {
+                PakarIconBadge(
+                    PakarIcons.Check,
+                    tint = PakarTokens.Success,
+                    containerColor = Color.White,
+                    badgeSize = 40.dp,
+                )
+            } else {
+                NumberBadge("${module.id}")
+            }
+            Spacer(Modifier.width(PakarTokens.Space3))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     stringResource(R.string.home_module_label, module.id),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = PakarTokens.Primary,
                 )
                 Text(module.title, style = MaterialTheme.typography.titleMedium)
-                Spacer(Modifier.height(4.dp))
+                Spacer(Modifier.height(PakarTokens.Space1))
                 Text(
                     module.subtitle,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = PakarTokens.TextSecondary,
                 )
-                Spacer(Modifier.height(8.dp))
-                LinearProgressIndicator(
-                    progress = { if (total == 0) 0f else done.toFloat() / total },
-                    modifier = Modifier.fillMaxWidth().height(8.dp)
-                        .clip(RoundedCornerShape(99.dp)),
+                Spacer(Modifier.height(PakarTokens.Space2))
+                PakarProgressBar(
+                    fraction = if (total == 0) 0f else done.toFloat() / total,
+                    barHeight = 8.dp,
+                    trackColor = if (finished) {
+                        Color.White
+                    } else {
+                        PakarTokens.PrimaryPastel
+                    },
                 )
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(PakarTokens.Space1))
                 Text(
                     stringResource(R.string.home_module_sections, done, total),
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = PakarTokens.TextSecondary,
                 )
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(PakarTokens.Space2))
             PakarIcon(
                 PakarIcons.ChevronRight,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = PakarTokens.Primary,
             )
         }
     }

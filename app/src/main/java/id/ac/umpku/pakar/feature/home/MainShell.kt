@@ -1,6 +1,13 @@
 package id.ac.umpku.pakar.feature.home
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -13,16 +20,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -39,9 +39,15 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
+import id.ac.umpku.pakar.core.designsystem.PakarBottomBar
 import id.ac.umpku.pakar.core.designsystem.PakarDialog
-import id.ac.umpku.pakar.core.designsystem.PakarIcon
 import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarMotion
+import id.ac.umpku.pakar.core.designsystem.PakarNavItem
+import id.ac.umpku.pakar.core.designsystem.PakarNavRail
+import id.ac.umpku.pakar.core.designsystem.PakarPrimaryButton
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
+import id.ac.umpku.pakar.core.designsystem.rememberReducedMotion
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.AuthException
 import id.ac.umpku.pakar.data.remote.AuthSession
@@ -266,12 +272,13 @@ fun MainShell(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(24.dp))
-                Button(
+                Spacer(Modifier.height(PakarTokens.Space6))
+                PakarPrimaryButton(
+                    text = stringResource(R.string.retry),
                     onClick = { reloadKey++ },
-                    modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().height(52.dp),
-                    shape = RoundedCornerShape(99.dp),
-                ) { Text(stringResource(R.string.retry)) }
+                    icon = PakarIcons.Refresh,
+                    modifier = Modifier.widthIn(max = 420.dp),
+                )
             }
             progressRows == null || quizAttempts == null ->
                 LoadingScreen(stringResource(R.string.progress_loading))
@@ -281,7 +288,44 @@ fun MainShell(
                     .map { it.optionId }.toSet()
                 val attempts = quizAttempts.orEmpty()
                 when (val current = route) {
-                    Route.Root -> when (tab) {
+                    Route.Root -> {
+                        val reducedMotion = rememberReducedMotion()
+                        AnimatedContent(
+                            targetState = tab,
+                            transitionSpec = {
+                                val forward = targetState.ordinal > initialState.ordinal
+                                val direction = if (forward) 1 else -1
+                                if (reducedMotion) {
+                                    fadeIn(tween(PakarTokens.DurationFast)) togetherWith
+                                        fadeOut(tween(PakarTokens.DurationFast))
+                                } else {
+                                    (fadeIn(
+                                        tween(
+                                            PakarTokens.DurationNormal,
+                                            easing = PakarMotion.EaseOut,
+                                        ),
+                                    ) + slideInHorizontally(
+                                        tween(
+                                            PakarTokens.DurationNormal,
+                                            easing = PakarMotion.EaseOut,
+                                        ),
+                                    ) { direction * it / 10 }) togetherWith
+                                        (fadeOut(
+                                            tween(
+                                                PakarTokens.DurationFast,
+                                                easing = PakarMotion.EaseIn,
+                                            ),
+                                        ) + slideOutHorizontally(
+                                            tween(
+                                                PakarTokens.DurationFast,
+                                                easing = PakarMotion.EaseIn,
+                                            ),
+                                        ) { -direction * it / 12 })
+                                }
+                            },
+                            label = "pakarTabTransition",
+                        ) { activeTab ->
+                        when (activeTab) {
                         Tab.HOME -> HomeScreen(
                             profile = currentProfile,
                             completed = done,
@@ -321,6 +365,8 @@ fun MainShell(
                             onOpenSources = { route = Route.Sources },
                             onLogout = { confirmLogout = true },
                         )
+                        }
+                        }
                     }
                     is Route.Overview -> {
                         val module = PakarContent.module(current.moduleId)
@@ -465,41 +511,38 @@ fun MainShell(
         }
     }
 
-    val tabs = listOf(
-        Triple(Tab.HOME, R.string.tab_home, PakarIcons.Home),
-        Triple(Tab.MATERIALS, R.string.tab_materials, PakarIcons.Materials),
-        Triple(Tab.PROGRESS, R.string.tab_progress, PakarIcons.Progress),
-        Triple(Tab.PROFILE, R.string.tab_profile, PakarIcons.Profile),
+    val tabOrder = listOf(Tab.HOME, Tab.MATERIALS, Tab.PROGRESS, Tab.PROFILE)
+    val navItems = listOf(
+        PakarNavItem(PakarIcons.Home, stringResource(R.string.tab_home)),
+        PakarNavItem(PakarIcons.Materials, stringResource(R.string.tab_materials)),
+        PakarNavItem(PakarIcons.Progress, stringResource(R.string.tab_progress)),
+        PakarNavItem(PakarIcons.Profile, stringResource(R.string.tab_profile)),
     )
+    val selectTab: (Int) -> Unit = { index ->
+        tab = tabOrder[index]
+        route = Route.Root
+    }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         if (maxWidth >= 840.dp) {
             Row(modifier = Modifier.fillMaxSize()) {
-                NavigationRail {
-                    tabs.forEach { (item, labelRes, iconRes) ->
-                        NavigationRailItem(
-                            selected = tab == item && route == Route.Root,
-                            onClick = { tab = item; route = Route.Root },
-                            icon = { PakarIcon(iconRes, contentDescription = null) },
-                            label = { Text(stringResource(labelRes)) },
-                        )
-                    }
-                }
+                PakarNavRail(
+                    items = navItems,
+                    selectedIndex = tab.ordinal,
+                    onSelect = selectTab,
+                    indicatorDimmed = route != Route.Root,
+                )
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) { content() }
             }
         } else {
             Scaffold(
                 bottomBar = {
-                    NavigationBar {
-                        tabs.forEach { (item, labelRes, iconRes) ->
-                            NavigationBarItem(
-                                selected = tab == item && route == Route.Root,
-                                onClick = { tab = item; route = Route.Root },
-                                icon = { PakarIcon(iconRes, contentDescription = null) },
-                                label = { Text(stringResource(labelRes)) },
-                            )
-                        }
-                    }
+                    PakarBottomBar(
+                        items = navItems,
+                        selectedIndex = tab.ordinal,
+                        onSelect = selectTab,
+                        indicatorDimmed = route != Route.Root,
+                    )
                 },
             ) { padding ->
                 Column(modifier = Modifier.fillMaxSize().padding(padding)) { content() }

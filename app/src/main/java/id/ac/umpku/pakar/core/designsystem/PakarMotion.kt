@@ -165,6 +165,31 @@ fun StaggeredEnter(
 }
 
 /**
+ * Animasi masuk berurutan tanpa mengubah layout: hanya alpha dan geser
+ * vertikal, jadi daftar gulir tidak melompat saat kartu muncul (Fase U3).
+ * [index] menentukan giliran; dibatasi supaya daftar panjang tidak lambat.
+ */
+fun Modifier.pakarStaggerEnter(index: Int): Modifier = composed {
+    val reduced = rememberReducedMotion()
+    var visible by remember { mutableStateOf(reduced) }
+    LaunchedEffect(Unit) {
+        if (!reduced) {
+            delay((index.coerceAtMost(10) * PakarTokens.DurationStaggerStep).toLong())
+            visible = true
+        }
+    }
+    val progress by animateFloatAsState(
+        targetValue = if (visible) 1f else 0f,
+        animationSpec = tween(PakarTokens.DurationNormal, easing = PakarMotion.EaseOut),
+        label = "pakarStaggerEnter",
+    )
+    this.graphicsLayer {
+        alpha = progress
+        translationY = (1f - progress) * 24f
+    }
+}
+
+/**
  * Umpan balik sentuh hidup: skala turun halus saat ditekan,
  * kembali dengan spring. Tanpa ripple bawaan.
  */

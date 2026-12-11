@@ -3,6 +3,24 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U3 navigasi dan beranda dimulai
+
+- Bukti awal: CI run 48889934567 hijau pada 57f72ad (verifikasi U2),
+  APK release unsigned 2.017.278 byte.
+- `PakarBottomBar.kt`: navigasi bawah pill pastel meluncur spring, ikon
+  aktif naik dan membesar, label aktif menebal; rail layar lebar pill
+  vertikal yang sama. Layar detail meredupkan pill tab asal. Mengganti
+  NavigationBar/NavigationRail standar. Transisi antar tab geser+pudar
+  searah urutan tab, reduced-motion pudar singkat.
+- `PakarProgress.kt`: batang gradasi dan cincin canvas terisi spring,
+  persen berjalan naik, semantics progress. Beranda hidup: sapaan dengan
+  lencana pita, hero gradasi tombol putih, kartu kemajuan cincin+batang,
+  kartu modul/kuis/tata cara/sumber dari komponen designsystem masuk
+  berurutan tanpa geser layout (`pakarStaggerEnter`). Isi dan alur tetap.
+- Golden baru navigation-bottom dan navigation-rail; beranda kecil,
+  biasa, lebar dirender ulang. Bukti CI, golden, dan ukuran APK release
+  dicatat setelah run hijau.
+
 ## 2026-12-12 — Fase U2 komponen dasar hidup selesai
 
 - Bukti: Record Goldens run 48888759659 dan Release run 48888759742
