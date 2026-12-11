@@ -1,0 +1,38 @@
+name: CI
+
+# Semua pembuktian build/tes/render PAKAR di repo ini saja.
+# Sandbox tidak bisa Gradle, jadi CI adalah jalur verifikasi resmi.
+
+on:
+  push:
+    branches: ["plan/pembangunan-ulang"]
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build debug, tes unit, lint
+        run: |
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug :app:testDebugUnitTest :app:lintDebug --console=plain
+
+      - name: Ukuran APK debug
+        run: ls -lh app/build/outputs/apk/debug/
+
+      - name: Upload APK debug
+        uses: actions/upload-artifact@v4
+        with:
+          name: pakar-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

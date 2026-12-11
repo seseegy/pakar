@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PAKAR</string>
+    <string name="app_full_name">PAKAR (Platform Aplikasi Kanker)</string>
+    <string name="app_tagline">Edukasi hari ini, untuk kesehatan esok.</string>
+    <string name="institution">Universitas Muhammadiyah PKU Surakarta</string>
+    <string name="splash_start">Mulai</string>
+    <string name="no_connection_title">Tidak ada koneksi internet</string>
+    <string name="no_connection_body">PAKAR membutuhkan koneksi internet. Periksa koneksimu lalu coba lagi.</string>
+    <string name="retry">Coba Lagi</string>
+</resources>
