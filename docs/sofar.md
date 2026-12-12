@@ -18,6 +18,13 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
   48914942991 gagal resolusi plugin Kotlin Compose 2.4.21 dari
   repositori (sesaat, bukan kode). Push perbaikan memicu CI, record
   golden layar Sumber, dan release bertanda tangan ulang.
+- Bukti perbaikan (697b621): Release 48915258716 sukses, APK release
+  bertanda tangan 2.079.490 byte (di bawah batas 10 MB), AAB
+  4.705.678 byte. Record Goldens 48915258872 sukses, golden layar
+  Sumber baru ter-commit (head 9d21a73) dan diperiksa visual: kartu
+  referensi APA 7 bernomor tampil rapi tanpa tumpang tindih. CI
+  48915258869 gagal hanya golden `sources` lama yang memang berubah;
+  push catatan ini memicu CI verifikasi ulang pada golden baru.
 
 ## 2026-12-12 — Riset mendalam sumber/referensi
 
