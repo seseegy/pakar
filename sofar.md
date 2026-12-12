@@ -1051,7 +1051,14 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   disk/bundle; rotasi mengambil ulang dari intent.
 - Uji: TautanAuthTest (sah/kedaluwarsa/bukan), MateriTest mengunci sitasi gen,
   RouteTest 22 route, golden kata sandi baru + kedaluwarsa, audit layar
-  ditambah kata sandi baru galat. Verifikasi CI dan pembacaan golden menyusul.
+  ditambah kata sandi baru galat.
+- **R4 bagian pertama terverifikasi 2026-12-12:** commit `fefafc3`; CI branch
+  `muse` run 48956074950 sukses (unit test, lint, build debug, audit layar),
+  golden terunggah. Golden dibaca dan dinilai: lembar info gen (baris Sitasi
+  National Cancer Institute 2024 dan MedlinePlus 2020 tampil, tombol Tutup
+  penuh di bawah), layar Masuk (tautan Lupa kata sandi? di dalam kartu),
+  kata sandi baru (dua isian kunci, catatan masuk ulang, tombol simpan).
+  Tidak ada teks terpotong; konsisten desain premium.
   Berikutnya R4 bagian kedua: login Google (Credential Manager + tukar ID
   token ke Supabase, persetujuan/panduan pasien Google baru, uji penautan
   email sama). Uji email reset sungguhan dan login Google di HP tetap
