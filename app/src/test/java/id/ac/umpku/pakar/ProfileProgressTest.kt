@@ -42,7 +42,7 @@ class ProfileProgressTest {
         assertEquals(8, PakarContent.searchReferences("  ").size)
         val sugiharto = PakarContent.searchReferences("sugiharto")
         assertEquals(1, sugiharto.size)
-        assertTrue(sugiharto.single().startsWith("Sugiharto, S. (2014)"))
+        assertTrue(sugiharto.single().startsWith("Sugiharto (2014)"))
         assertTrue(PakarContent.searchReferences("tidak-ada").isEmpty())
     }
 

@@ -3,6 +3,12 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Gulir halus antar bagian, build disembunyikan
+
+- Ketuk kartu Pilihan Lain kini menggulir halus ke atas
+  (animateScrollTo), tidak lagi melompat tiba-tiba.
+- Layar Tentang hanya menampilkan versi, tanpa nomor build.
+
 ## 2026-12-12 — Sumber dikembalikan ke 8 referensi awal
 
 - Atas perintah pemilik, halaman Sumber kembali ke 8 referensi awal
@@ -10,6 +16,14 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
   Xiong 2025, Sofa 2024, Winarti 2026, Muna 2025, Sugiharto 2014.
 - Daftar 13 hasil riset tetap terdokumentasi di
   docs/sumber-referensi-riset.md menunggu keputusan pemilik/dosen.
+- CI 48921593788 pada 8bec019 (sebelum pengembalian sumber) hijau
+  penuh. Record Goldens 48922059460 pada a801a8e gagal 1 dari 64 tes:
+  `searchReferencesFiltersCaseInsensitively` masih mengharap format
+  "Sugiharto, S. (2014)" dari daftar 13; diperbaiki ke
+  "Sugiharto (2014)". Release 48922059499 gagal resolusi plugin
+  Kotlin Compose 2.4.21 dari Maven (sesaat, bukan kode). Push
+  perbaikan ini merekam ulang golden Sumber dan release bertanda
+  tangan; bukti dicatat setelah hijau.
 
 ## 2026-12-12 — Akun admin, 10 pasien mock, migration live
 
