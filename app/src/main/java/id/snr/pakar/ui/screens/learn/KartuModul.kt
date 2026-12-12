@@ -54,7 +54,7 @@ fun StatusModul(selesai: Boolean?, modifier: Modifier = Modifier) {
 
 /** Kartu modul besar untuk daftar materi: ilustrasi utuh, nomor, judul, status. */
 @Composable
-fun KartuModulBesar(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifier: Modifier = Modifier) {
+fun KartuModulBesar(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifier: Modifier = Modifier, tampilkanStatus: Boolean = true) {
     SectionCard(
         modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = "Materi ${modul.id}: ${modul.judul}"
@@ -70,7 +70,7 @@ fun KartuModulBesar(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifie
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("MATERI ${modul.id}", style = MaterialTheme.typography.labelMedium, color = AbuHangat)
                 Text(modul.judul, style = MaterialTheme.typography.titleLarge, color = Anggur)
-                StatusModul(selesai)
+                if (tampilkanStatus) StatusModul(selesai)
             }
             PanahBundar()
         }
@@ -79,7 +79,7 @@ fun KartuModulBesar(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifie
 
 /** Kartu modul ringkas untuk Beranda: gambar kecil utuh di kiri, judul dan status di kanan. */
 @Composable
-fun KartuModulRingkas(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifier: Modifier = Modifier) {
+fun KartuModulRingkas(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifier: Modifier = Modifier, tampilkanStatus: Boolean = true) {
     SectionCard(
         modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = "Materi ${modul.id}: ${modul.judul}"
@@ -102,7 +102,7 @@ fun KartuModulRingkas(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modif
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("MATERI ${modul.id}", style = MaterialTheme.typography.labelMedium, color = AbuHangat)
                 Text(modul.judul, style = MaterialTheme.typography.titleMedium, color = Anggur)
-                StatusModul(selesai)
+                if (tampilkanStatus) StatusModul(selesai)
             }
         }
     }

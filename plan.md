@@ -565,12 +565,14 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 
 ### Tahap 7 — Penyempurnaan
 
-- [ ] 7.1 Tangkapan layar seluruh layar, periksa teks terpotong dan tata letak.
-- [ ] 7.2 Perbaikan tampilan dari hasil pemeriksaan.
-- [ ] 7.3 Tangkapan layar pada dua ukuran layar dan ukuran font besar.
-- [ ] 7.4 Periksa semua keadaan di 4.7.
+- [x] 7.1 Tangkapan layar seluruh layar, periksa teks terpotong dan tata letak.
+- [x] 7.2 Perbaikan tampilan dari hasil pemeriksaan.
+- [x] 7.3 Tangkapan layar pada dua ukuran layar dan ukuran font besar.
+- [x] 7.4 Periksa semua keadaan di 4.7.
 - [ ] 7.5 Audit premium: setiap layar lulus daftar periksa 4.10; gerak terasa mulus
       di HP pemilik (tanpa patah-patah), dan "Hapus animasi" dihormati.
+      (Daftar periksa 4.10 dan "Hapus animasi" sudah diuji otomatis; kehalusan gerak di HP
+      menunggu pemilik.)
 
 ### Tahap 8 — Rilis dan serah terima
 

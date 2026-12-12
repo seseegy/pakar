@@ -58,6 +58,7 @@ import id.snr.pakar.ui.theme.Beige
 import id.snr.pakar.ui.theme.CokelatTua
 import id.snr.pakar.ui.theme.KremHangat
 import id.snr.pakar.ui.theme.MerahMudaLembut
+import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PAKARMotion
 import id.snr.pakar.ui.theme.PutihKrem
 
@@ -168,7 +169,7 @@ fun PAKARTextField(
                         isian()
                     }
                     if (sandi) {
-                        IconButton(onClick = { tampilkanSandi = !tampilkanSandi }) {
+                        IconButton(onClick = { tampilkanSandi = !tampilkanSandi }, modifier = Modifier.size(PAKARDimens.MinSentuh)) {
                             Icon(
                                 imageVector = if (tampilkanSandi) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
                                 contentDescription = if (tampilkanSandi) "Sembunyikan kata sandi" else "Tampilkan kata sandi",

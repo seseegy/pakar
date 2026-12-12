@@ -60,8 +60,12 @@ class MaterialDetailViewModel(
     /** Pop-up otomatis hanya sekali per kunjungan; setelah itu lewat tombol di akhir materi. */
     private var sudahDitawarkan = false
 
+    /** True bila progres gagal dimuat; status modul disembunyikan, pop-up tetap bisa dipakai. */
+    var progresGagal by mutableStateOf(false)
+        private set
+
     init {
-        if (repo.selesai.value == null) viewModelScope.launch { repo.muat() }
+        if (repo.selesai.value == null) viewModelScope.launch { progresGagal = repo.muat().isFailure }
     }
 
     fun sampaiAkhir() {
@@ -111,6 +115,7 @@ fun MaterialDetailScreen(
     MaterialDetailKonten(
         modul = modul,
         selesai = selesai?.contains(modul.id),
+        tampilkanStatus = !(vm.progresGagal && selesai == null),
         gulir = gulir,
         onKembali = onKembali,
         onTandai = vm::bukaPopUp,
@@ -146,6 +151,7 @@ fun MaterialDetailKonten(
     onLanjut: () -> Unit,
     labelLanjut: String,
     modifier: Modifier = Modifier,
+    tampilkanStatus: Boolean = true,
 ) {
     PAKARBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
@@ -177,7 +183,7 @@ fun MaterialDetailKonten(
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    StatusModul(selesai, Modifier.munculBerurutan(1))
+                    if (tampilkanStatus) StatusModul(selesai, Modifier.munculBerurutan(1))
                 }
                 modul.bagian.forEachIndexed { i, bagian ->
                     BagianMateri(bagian, Modifier.munculBerurutan(2 + i))

@@ -120,7 +120,8 @@ fun AdminPatientDetailKonten(
     PAKARBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
             PAKARTopBar(
-                title = (keadaan as? KeadaanDetail.Ada)?.detail?.pasien?.nama ?: "Detail pasien",
+                // Nama lengkap ditampilkan utuh di kartu data; judul tetap pendek agar tidak terpotong.
+                title = "Detail pasien",
                 onBack = onKembali,
                 terguling = gulir.tergulirLebihDari(),
             )

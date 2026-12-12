@@ -6,6 +6,7 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,9 +32,10 @@ fun PAKARTextButton(
     Box(
         modifier = modifier
             .heightIn(min = PAKARDimens.MinSentuh)
+            .widthIn(min = PAKARDimens.MinSentuh)
             .tekanPegas(interaksi, skala = 0.96f)
             .clickable(interactionSource = interaksi, indication = null, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 4.dp),
+            .padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(

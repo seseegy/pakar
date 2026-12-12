@@ -3,7 +3,11 @@ package id.snr.pakar.ui.components
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -44,6 +48,18 @@ fun PAKARBackground(
                     ),
                 )
             },
-        content = content,
-    )
+    ) {
+        // Di layar lebar (tablet), isi berada di tengah dengan lebar maksimum agar baris
+        // teks tetap nyaman dibaca; di HP tidak berpengaruh.
+        Box(
+            modifier = Modifier
+                .fillMaxHeight()
+                .widthIn(max = LebarMaksIsi)
+                .align(Alignment.TopCenter),
+            content = content,
+        )
+    }
 }
+
+/** Lebar maksimum isi layar di tablet. */
+val LebarMaksIsi = 640.dp

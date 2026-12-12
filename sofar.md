@@ -80,7 +80,8 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 | 5.3 Ekspor PDF | kode selesai | Menunggu uji HP (PdfDocument tidak bisa diuji di JVM) |
 | 6.1 – 6.3 Dashboard admin | selesai | 2026-12-12 |
 | 6.4 CsvExporter | kode selesai | Menunggu uji HP (berbagi berkas, akses admin vs pasien) |
-| 7.1 – 7.4 Penyempurnaan | belum | |
+| 7.1 – 7.4 Penyempurnaan | selesai | 2026-12-12; audit otomatis 5 konfigurasi |
+| 7.5 Audit premium | sebagian | Diuji otomatis; rasa gerak di HP menunggu pemilik |
 | 8.1 – 8.4 Rilis dan serah terima | belum | |
 
 ---
@@ -691,3 +692,77 @@ Android SDK, skrip mirror, dan `local.properties` masih ada.
 - Roborazzi: 10 gambar `admin_*.png` diperiksa (dashboard penuh/atas/disaring/memuat/
   galat/kosong/layar kecil font 1,3, detail penuh dengan jawaban, detail belum kuis,
   detail memuat).
+
+### 2026-12-12 — Tahap 7: Penyempurnaan
+
+#### 7.1 Tangkapan layar seluruh layar — selesai
+
+- `ui/audit/AuditLayarTest`: satu komposisi berganti ke 25 tampilan (17 layar + keadaan
+  galat, pop-up, lembar Keluar) dengan data terburuk (nama 4 kata, email panjang, pesan
+  galat). Setiap tampilan diperiksa otomatis dan uji GAGAL bila ada:
+  1. teks dipotong "…", lebih lebar, atau lebih tinggi dari wadahnya;
+  2. elemen keluar layar ke samping (kecuali di deret yang bisa digeser);
+  3. elemen yang bisa ditekan di bawah 48 × 48 dp.
+- Uji negatif `auditMendeteksiMasalahSungguhan`: teks yang sengaja dipotong dan tombol
+  30 dp benar terdeteksi, jadi hasil "0 masalah" bermakna.
+- Catatan jujur: percobaan pertama memakai `hasVisualOverflow` dan menghasilkan ratusan
+  laporan palsu (paragraf teks yang lebarnya mengikuti isi selalu ditata selebar batas).
+  Diganti pengukuran per baris. Percobaan pertama juga tertinggal satu layar karena
+  pergantian layar belum diterapkan; diperbaiki dengan `Snapshot.withMutableSnapshot`.
+
+#### 7.2 Perbaikan tampilan — selesai
+
+Dari audit dan pemeriksaan:
+- Tombol tampilkan/sembunyikan kata sandi dan tombol hapus pencarian 40 → 48 dp.
+- Tautan teks ("Batal", "Masuk", "Daftar") lebar minimum 48 dp.
+- Chip filter admin 40 → 48 dp.
+- Judul bilah atas Detail pasien: nama panjang terpotong "…" → judul "Detail pasien",
+  nama lengkap utuh di kartu data.
+- Beranda: bila progres gagal dimuat, kini tampil "Progres belum bisa dimuat", banner galat
+  dan "Coba lagi" (sebelumnya kilau memuat berputar terus). Detail Materi dan Daftar Materi:
+  status modul disembunyikan bila tidak diketahui (sebelumnya kilau terus / "Belum dibaca"
+  yang belum tentu benar).
+- Ikon status bar dan navigasi selalu gelap (`SystemBarStyle.light`), karena latar PAKAR
+  selalu krem; sebelumnya di HP mode gelap ikon bisa putih di atas krem.
+- Tablet: isi layar di tengah dengan lebar maksimum 640 dp (`PAKARBackground`,
+  navigasi bawah); HP tidak terpengaruh.
+
+#### 7.3 Dua ukuran layar dan font besar — selesai
+
+- Audit dijalankan pada: 411×891 dp, 360×640 dp, 360×640 dp font 1,3, tablet 800×1280 dp,
+  dan 360×7000 dp font 1,3 (agar semua isi daftar ikut terbentuk). Hasil: **0 masalah di
+  kelima konfigurasi**. 100 tangkapan layar di `app/build/outputs/roborazzi/audit/`
+  diperiksa lewat lembar kontak: teks panjang membungkus, nama 3 baris utuh, isian panjang
+  bergulir di dalam kolom, tablet rapi di tengah.
+
+#### 7.4 Semua keadaan di 4.7 — selesai
+
+| Layar | Memuat | Gagal / tanpa koneksi | Kosong | Berhasil |
+|---|---|---|---|---|
+| Splash | titik berdenyut | pesan + Coba lagi | – | lanjut ke layar tujuan |
+| Masuk / Daftar | tombol memuat | banner galat (pesan koneksi terpisah) | – | pindah layar |
+| Panduan | tombol memuat | banner galat | – | ke Beranda |
+| Beranda | kilau di chip | banner + Coba lagi (diperbaiki) | – | – |
+| Daftar / Detail Materi | kilau | banner + Coba lagi / status disembunyikan | – | pop-up "Tersimpan" |
+| Kuis / Hasil / Riwayat | tombol memuat / kilau | banner + Coba lagi | hasil/riwayat kosong | ke layar Hasil |
+| Progress | kilau | banner + Coba lagi | – | – |
+| Profil (ekspor PDF) | indikator di baris | banner galat | belum ada kuis | share sheet |
+| Dashboard / Detail admin | kilau | banner + Coba lagi | belum ada pasien / tidak cocok | share sheet CSV |
+
+- Pesan berhasil memakai perubahan di layar itu sendiri (pop-up tersimpan, pindah ke layar
+  hasil, share sheet), jadi Snackbar belum diperlukan.
+
+#### 7.5 Audit premium — sebagian (menunggu HP)
+
+- Daftar periksa 4.10: komponen PAKAR di semua layar, judul serif, isi muncul berurutan,
+  umpan balik tekan, keadaan 4.7, tangkapan layar 3 ukuran — terpenuhi.
+- "Hapus animasi": `KurangiGerakLayarTest` (5 uji) membandingkan gambar frame pertama dan
+  setelah 3 detik secara piksel: identik bila kurangi gerak menyala (Beranda, Detail
+  Materi, Hasil Kuis, Dashboard admin), berbeda bila animasi normal (pembanding). Catatan:
+  `captureToImage` Compose macet di Robolectric, jadi dipakai perekaman Roborazzi.
+- Kehalusan gerak (tanpa patah-patah), getar, dan bayangan hanya bisa dinilai di HP.
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 139 uji, 0 gagal.
+  Lint: 0 errors, 30 warnings (tidak ada dari kode). APK debug 28.265.298 byte.

@@ -402,6 +402,20 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   butuh kolom jawaban per item (misalnya untuk uji validitas), bisa ditambahkan kolom
   `jawaban_pertama_1` … `_14`.
 
+### 43. Rasa gerak di HP (langkah 7.5) — Tahan (pemilik)
+
+- Yang perlu dirasakan di HP: perpindahan layar geser-pudar, isi muncul berurutan, tombol
+  mengecil berpegas, getar halus (Masuk, Daftar, pilih jawaban kuis, Tandai selesai),
+  menu bawah dengan kapsul bergeser, angka berhitung naik. Bila terasa lambat atau
+  berlebihan di HP tertentu, sebutkan layarnya; durasi diatur di satu tempat (`Motion.kt`).
+- Coba juga Pengaturan → Aksesibilitas → "Hapus animasi": aplikasi harus langsung tampil
+  tanpa animasi masuk.
+
+### 44. Skala font di atas 1,3 — Info (langkah 7.3)
+
+- Audit memakai skala font 1,3 sesuai plan. Android 14 mengizinkan sampai 2,0. Tata letak
+  memakai pembungkusan teks sehingga seharusnya tetap utuh, tetapi belum diaudit di 2,0.
+
 ## Info (tidak perlu jawaban)
 
 - Password minimal di project Supabase masih 6 karakter (bawaan). Untuk akun

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.BasicTextField
@@ -44,6 +45,7 @@ import id.snr.pakar.ui.theme.Anggur
 import id.snr.pakar.ui.theme.Beige
 import id.snr.pakar.ui.theme.CokelatTua
 import id.snr.pakar.ui.theme.GradasiAnggur
+import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PAKARMotion
 import id.snr.pakar.ui.theme.PAKARShape
 import id.snr.pakar.ui.theme.Putih
@@ -81,7 +83,7 @@ fun KolomCari(nilai: String, onUbah: (String) -> Unit, petunjuk: String, modifie
                     isian()
                 }
                 AnimatedVisibility(nilai.isNotEmpty(), enter = fadeIn() + scaleIn(), exit = fadeOut() + scaleOut()) {
-                    IconButton(onClick = { onUbah("") }) {
+                    IconButton(onClick = { onUbah("") }, modifier = Modifier.size(PAKARDimens.MinSentuh)) {
                         Icon(Icons.Rounded.Close, contentDescription = "Hapus pencarian", tint = AbuHangat)
                     }
                 }
@@ -108,7 +110,7 @@ fun <T> DeretChipFilter(
             val warnaTeks by animateColorAsState(if (aktif) Putih else CokelatTua, tween(PAKARMotion.SINGKAT), label = "chip")
             Box(
                 Modifier
-                    .heightIn(min = 40.dp)
+                    .heightIn(min = PAKARDimens.MinSentuh)
                     .tekanPegas(interaksi, skala = 0.94f)
                     .clip(PAKARShape.Chip)
                     .then(if (aktif) Modifier.background(GradasiAnggur) else Modifier.background(PutihKrem).border(1.dp, Beige, PAKARShape.Chip))

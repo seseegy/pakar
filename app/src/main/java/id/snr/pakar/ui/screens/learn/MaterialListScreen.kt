@@ -105,7 +105,8 @@ fun MaterialListKonten(
                 Materi.semua.forEachIndexed { i, modul ->
                     KartuModulBesar(
                         modul = modul,
-                        selesai = selesai?.contains(modul.id) ?: if (galat != null) false else null,
+                        selesai = selesai?.contains(modul.id),
+                        tampilkanStatus = !(galat != null && selesai == null),
                         onBuka = { onBukaModul(modul.id) },
                         modifier = Modifier.munculBerurutan(i + 1),
                     )

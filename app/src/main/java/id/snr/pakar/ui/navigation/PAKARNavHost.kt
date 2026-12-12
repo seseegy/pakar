@@ -20,7 +20,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.compose.foundation.layout.widthIn
 import id.snr.pakar.ui.components.ItemNavigasi
+import id.snr.pakar.ui.components.LebarMaksIsi
 import id.snr.pakar.ui.components.LocalRuangBawah
 import id.snr.pakar.ui.components.PAKARBottomBar
 import id.snr.pakar.ui.components.TinggiNavigasiBawah
@@ -227,6 +229,7 @@ fun PAKARNavHost(
             exit = if (kurangiGerak) ExitTransition.None else slideOutVertically(tween(PAKARMotion.SEDANG, easing = PAKARMotion.TegasMempercepat)) { it } + fadeOut(),
         ) {
             PAKARBottomBar(
+                modifier = Modifier.widthIn(max = LebarMaksIsi),
                 item = ItemTab,
                 terpilih = tabAktif.coerceAtLeast(0),
                 onPilih = { bukaTab(TabPasien[it]) },

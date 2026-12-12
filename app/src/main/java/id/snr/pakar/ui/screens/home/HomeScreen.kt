@@ -25,7 +25,9 @@ import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.domain.Materi
 import id.snr.pakar.domain.SumberDanCatatan
 import id.snr.pakar.domain.TataCara
+import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.BilahProgres
+import id.snr.pakar.ui.components.PAKARSecondaryButton
 import id.snr.pakar.ui.components.HeroCard
 import id.snr.pakar.ui.components.LocalRuangBawah
 import id.snr.pakar.ui.components.PAKARBackground
@@ -59,6 +61,8 @@ fun HomeScreen(onBukaModul: (Int) -> Unit, onDaftarMateri: () -> Unit) {
     HomeKonten(
         nama = sesi?.fullName,
         selesai = selesai,
+        galat = progresVm.galat,
+        onCobaLagi = progresVm::muat,
         onMulaiBelajar = {
             val berikut = Materi.semua.firstOrNull { selesai?.contains(it.id) != true }
             if (berikut != null) onBukaModul(berikut.id) else onDaftarMateri()
@@ -77,7 +81,10 @@ fun HomeKonten(
     onMulaiBelajar: () -> Unit,
     onBukaModul: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    galat: String? = null,
+    onCobaLagi: () -> Unit = {},
 ) {
+    val progresGagal = galat != null && selesai == null
     PAKARBackground(modifier) {
         Column(
             modifier = Modifier
@@ -112,7 +119,11 @@ fun HomeKonten(
                     color = LocalContentColor.current.copy(alpha = 0.85f),
                 )
                 Text(
-                    text = if (selesai == null) "…" else "$jumlah dari ${Materi.semua.size} materi selesai",
+                    text = when {
+                        selesai != null -> "$jumlah dari ${Materi.semua.size} materi selesai"
+                        progresGagal -> "Progres belum bisa dimuat"
+                        else -> "…"
+                    },
                     style = MaterialTheme.typography.headlineSmall,
                 )
                 Spacer(Modifier.height(4.dp))
@@ -123,6 +134,10 @@ fun HomeKonten(
                 )
             }
 
+            if (progresGagal) {
+                BannerGalat(galat)
+                PAKARSecondaryButton(text = "Coba lagi", onClick = onCobaLagi)
+            }
             SectionCard(
                 title = TataCara.JUDUL,
                 overline = TataCara.SUBJUDUL,
@@ -152,6 +167,7 @@ fun HomeKonten(
                     modul = modul,
                     selesai = selesai?.contains(modul.id),
                     onBuka = { onBukaModul(modul.id) },
+                    tampilkanStatus = !progresGagal,
                     modifier = Modifier.munculBerurutan(6),
                 )
             }
