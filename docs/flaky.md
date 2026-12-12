@@ -66,3 +66,9 @@ keputusannya di `sofar.md`.
     Akses dashboard tidak tersedia di run ini, jadi langkah pemilik itu
     penunggu manusia; panduan tertulis di `supabase/README.md`. Sampai
     ditambahkan, tautan email jatuh ke Site URL bawaan.
+
+16. Golden `guide` flaky sekali (CI 48926730160 pada 693e210, hanya
+    dokumen yang berubah; rerun job yang sama hijau penuh): stagger
+    masuk dan gambar Coil async di GuideScreen bisa tertangkap di
+    bingkai berbeda. Tes guide kini memajukan jam 2,5 detik seperti
+    quizResult (butir 14) supaya golden deterministik.

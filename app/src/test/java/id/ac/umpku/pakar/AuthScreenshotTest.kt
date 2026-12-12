@@ -50,6 +50,10 @@ class AuthScreenshotTest {
                 GuideScreen(false, null) {}
             }
         }
+        // Stagger masuk + gambar Coil async sempat membuat golden
+        // flaky (CI 48926730160 gagal sekali, rerun hijau); majukan
+        // jam sampai keadaan akhir supaya deterministik.
+        compose.mainClock.advanceTimeBy(2_500)
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("screenshots/guide.png")
     }
