@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.annotation.RequiresApi
 import androidx.core.content.FileProvider
 import java.io.File
 
@@ -90,6 +91,7 @@ object BagikanAplikasi {
      * Menyimpan APK ke Unduhan/PAKAR lewat MediaStore (Android 10+).
      * Mengembalikan label lokasi untuk ditampilkan. Di luar thread utama.
      */
+    @RequiresApi(Build.VERSION_CODES.Q)
     fun simpanKeUnduhan(context: Context, berkas: File): String {
         check(Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             "Android lama memakai pemilih folder"
