@@ -1202,3 +1202,15 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   PdfExporterTest nama berkas deterministik dan render dua halaman PDF hasil,
   golden progres dengan tanggal dan riwayat dengan tombol PDF. Verifikasi CI
   dan pembacaan golden menyusul di run ini.
+- **R5 bagian kedua terverifikasi 2026-12-12:** commit `3a1afa6`; CI branch
+  `muse` run 48964431089 sukses (unit test termasuk audit layar, lint, build
+  debug). Golden dibaca dan dinilai: PDF hasil halaman 1 (kepala anggur, data
+  diri, skor pengerjaan pertama 79% Baik, tabel pernyataan 1–7 dengan
+  Jawabanmu/Kunci/Nilai Tepat) dan halaman 2 (pernyataan 8–14, Belum tepat
+  anggur tua, catatan rumus/sumber/disclaimer), Progress belajar (modul 1
+  Selesai 4 dari 4 + tanggal, modul 2 Sedang dibaca 2 dari 5 + terakhir
+  dibaca, modul 3–4 Belum dibaca), Riwayat kuis (pengerjaan pertama untuk
+  analisis, tombol Unduh PDF pengerjaan ini di tiap kartu). Tidak ada teks
+  terpotong; konsisten desain premium. R5 tuntas; berikutnya R6 verifikasi
+  admin dan data contoh. Uji HP PDF/Unduhan tetap penunggu pemilik
+  (flaky butir 60).
