@@ -219,7 +219,7 @@ fun LoginKonten(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 TombolGoogle(
-                    text = "Masuk dengan Google",
+                    teks = "Masuk dengan Google",
                     onClick = {
                         fokus.clearFocus()
                         onGoogle()

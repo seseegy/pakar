@@ -254,7 +254,7 @@ fun RegisterKonten(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     TombolGoogle(
-                        text = "Daftar dengan Google",
+                        teks = "Daftar dengan Google",
                         onClick = {
                             fokus.clearFocus()
                             onGoogle()
