@@ -1234,3 +1234,13 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   Verifikasi CI dan pembacaan golden menyusul di run ini. Angka dashboard
   live terhadap 10 pasien contoh tetap menunggu akses admin/HP pemilik;
   migration modul 1 live juga tetap penunggu (flaky butir 57, 61).
+- **R6 kode terverifikasi 2026-12-12:** commit `4a91b17` + fixture
+  `2bd0b6e`; CI branch `muse` run 48966369118 sukses (unit test termasuk
+  audit layar, lint, build debug). Golden dibaca dan dinilai: dashboard
+  (kartu pasien memuat Bagian x/18 dan cara masuk Google/Email), detail
+  pasien (versi persetujuan 1, cara masuk Google, bagian 11 dari 18,
+  progres per bagian modul 1 empat bagian selesai dengan waktu, chip
+  Selesai). Tidak ada teks terpotong; konsisten desain premium.
+  Berikutnya R7 APK rilis, uji HP, contoh ciptaan. Angka admin live,
+  migration modul 1 live, dan cleanup akun contoh tetap penunggu
+  pemilik (flaky butir 57, 61).
