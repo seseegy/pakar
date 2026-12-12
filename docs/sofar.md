@@ -3,6 +3,31 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase A4 operasional pemilik dimulai
+
+- Bukti A2/A3 sementara: Release 48918557712 sukses APK bertanda
+  tangan 2.089.543 byte (A2), Release 48918813724 sukses (A3).
+  Record Goldens 48918813713 gagal hanya tes enkripsi token:
+  android.util.Base64 adalah stub di unit test murni; format simpan
+  diganti hex murni JVM. Push ini merekam ulang golden bantuan dan
+  hasil kuis serta memicu CI verifikasi A2+A3+A4.
+- P6/P7: checklist operasional pemilik seminggu sekali di
+  `supabase/README.md` (dashboard tetap aktif, CSV cadangan query
+  3/4/6/7/9 bertanggal di luar Supabase, akun admin, cek pasien baru).
+- P8: versi tampil `Versi 1.0.0 (build 1)` di Tentang; tabel
+  `app_config` (migration 20261212093000) berisi min_version_code
+  yang dibaca aplikasi setelah masuk; build lama melihat dialog
+  perbarui aplikasi (tidak mengunci). Pemilik menaikkan nilai lewat
+  SQL Editor, panduan di README. Aplikasi diam saja bila tabel belum
+  ada live.
+- Migration A2 dan A4 menunggu penerapan live pemilik (akses
+  dashboard/CLI tidak tersedia di run); urutan dan SQL siap jalan di
+  README. Deep link email juga menunggu redirect allowlist (flaky 15).
+- Setelah CI/golden/release hijau penuh: A1-A4 tuntas terverifikasi,
+  ringkasan akhir dan interval siap dimatikan. Penunggu manusia:
+  uji HP, DJKI, keputusan dosen, merge main, migration live,
+  redirect allowlist Supabase.
+
 ## 2026-12-12 — Fase A3 keamanan dan privasi dimulai
 
 - Bukti A2 sementara: job supabase-test CI 48918557777 sukses penuh

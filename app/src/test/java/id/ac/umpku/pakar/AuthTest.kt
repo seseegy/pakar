@@ -1,7 +1,9 @@
 package id.ac.umpku.pakar
 
 import id.ac.umpku.pakar.core.util.Validation
+import id.ac.umpku.pakar.data.remote.AppConfig
 import id.ac.umpku.pakar.data.remote.AuthDeepLink
+import id.ac.umpku.pakar.data.remote.needsAppUpdate
 import id.ac.umpku.pakar.data.remote.friendlyAuthError
 import id.ac.umpku.pakar.data.remote.decryptToken
 import id.ac.umpku.pakar.data.remote.encryptToken
@@ -112,5 +114,13 @@ class AuthTest {
         val tampered = stored.dropLast(2) +
             if (stored.endsWith("AA")) "BB" else "AA"
         assertTrue(runCatching { decryptToken(key, tampered) }.isFailure)
+    }
+
+    @Test
+    fun appUpdateCheck() {
+        assertTrue(!needsAppUpdate(1, null))
+        assertTrue(!needsAppUpdate(1, AppConfig(1, "1.0.0", null)))
+        assertTrue(needsAppUpdate(1, AppConfig(2, "1.1.0", null)))
+        assertTrue(!needsAppUpdate(3, AppConfig(2, "1.1.0", null)))
     }
 }

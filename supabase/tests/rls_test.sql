@@ -303,6 +303,23 @@ begin
 end;
 $$;
 
+-- Fase A4 P8: app_config terbaca pasien, tidak bisa diubah dari aplikasi.
+set role authenticated;
+set test.uid = '11111111-1111-1111-1111-111111111111';
+do $$
+begin
+    if (select min_version_code from public.app_config where id = 1) <> 1 then
+        raise exception 'app_config versi minimum tidak terbaca';
+    end if;
+    begin
+        update public.app_config set min_version_code = 99 where id = 1;
+        raise exception 'pasien berhasil mengubah app_config';
+    exception when others then
+        if sqlerrm like 'pasien berhasil%' then raise; end if;
+    end;
+end;
+$$;
+
 -- --------------------------------------------------------------- sebagai anon
 reset role;
 set role anon;

@@ -3,7 +3,6 @@ package id.ac.umpku.pakar.data.remote
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import android.util.Base64
 import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
@@ -87,24 +86,33 @@ class SessionTokenStore(context: Context) {
     }
 }
 
-/** Enkripsi AES-GCM; format simpan `v1:ivBase64:cipherBase64`. Murni. */
+/** Enkripsi AES-GCM; format simpan `v1:ivHex:cipherHex`. Murni JVM
+ *  (tanpa android.util.Base64) supaya teruji unit tanpa Robolectric. */
 fun encryptToken(key: SecretKey, plain: String): String {
     val cipher = Cipher.getInstance("AES/GCM/NoPadding")
     cipher.init(Cipher.ENCRYPT_MODE, key)
     val iv = cipher.iv
     val encrypted = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
-    return "v1:" +
-        Base64.encodeToString(iv, Base64.NO_WRAP) + ":" +
-        Base64.encodeToString(encrypted, Base64.NO_WRAP)
+    return "v1:" + iv.toHex() + ":" + encrypted.toHex()
 }
 
 /** Buka hasil [encryptToken]; melempar bila format/tag tidak sah. Murni. */
 fun decryptToken(key: SecretKey, stored: String): String {
     val parts = stored.split(":")
     require(parts.size == 3 && parts[0] == "v1") { "format token tidak dikenal" }
-    val iv = Base64.decode(parts[1], Base64.NO_WRAP)
-    val encrypted = Base64.decode(parts[2], Base64.NO_WRAP)
+    val iv = parts[1].fromHex()
+    val encrypted = parts[2].fromHex()
     val cipher = Cipher.getInstance("AES/GCM/NoPadding")
     cipher.init(Cipher.DECRYPT_MODE, key, GCMParameterSpec(128, iv))
     return String(cipher.doFinal(encrypted), Charsets.UTF_8)
+}
+
+private fun ByteArray.toHex(): String =
+    joinToString("") { "%02x".format(it) }
+
+private fun String.fromHex(): ByteArray {
+    require(length % 2 == 0) { "hex tidak genap" }
+    return ByteArray(length / 2) { i ->
+        substring(i * 2, i * 2 + 2).toInt(16).toByte()
+    }
 }

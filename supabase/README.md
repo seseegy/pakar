@@ -103,3 +103,43 @@ link. Supabase hanya mengarahkan email ke aplikasi bila URL-nya diizinkan:
 
 Tanpa langkah ini tautan email membuka Site URL bawaan dan alur reset
 password di aplikasi tidak tercapai.
+
+## Operasional selama penelitian (Fase A4)
+
+Checklist pemilik, minimal seminggu sekali selama pengambilan data:
+
+- [ ] Buka dashboard project `pakar-muse` (menjaga project gratis tidak
+      tertidur setelah sekitar 7 hari tanpa aktivitas, P7). Bila pasien
+      melapor aplikasi tidak bisa terhubung, periksa ini dulu.
+- [ ] Unduh CSV cadangan: jalankan query 3, 4, 6, 7, 9 di
+      `queries/rekap.sql`, unduh tiap hasil sebagai CSV, simpan dengan
+      nama bertanggal di luar Supabase (P6). CSV adalah cadangan data
+      penelitian bila project bermasalah.
+- [ ] Periksa akun admin masih bisa masuk dan role-nya `admin` di
+      tabel `profiles`. Jangan bagikan akun dashboard ke pasien.
+- [ ] Periksa pasien baru muncul di query 3 dan tidak ada pengerjaan
+      kuis ganda yang mencurigakan di query 6.
+
+## Versi aplikasi dan versi minimum (P8)
+
+Versi tampil di aplikasi: Profil → Tentang PAKAR, format
+`Versi 1.0.0 (build 1)`. Bila APK lama harus berhenti dipakai (misalnya
+perbaikan penting), naikkan versi minimum di SQL Editor:
+
+```sql
+update public.app_config
+set min_version_code = 2,
+    latest_version_name = '1.1.0',
+    update_message = 'Minta APK PAKAR terbaru ke petugas ya.',
+    updated_at = now()
+where id = 1;
+```
+
+Pasien dengan build di bawah nilai itu melihat pemberitahuan perbarui
+aplikasi setelah masuk. Pemberitahuan tidak mengunci aplikasi; pasien
+tetap bisa belajar, jadi tetap sampaikan APK baru lewat petugas.
+Migration `20261212090000_audit_a2.sql` dan
+`20261212093000_audit_a4.sql` harus diterapkan live dulu (SQL Editor,
+urut) agar idempoten kuis, consent_version, riwayat nama, label fase,
+dan cek versi bekerja di server; aplikasi tetap jalan di skema lama
+sebelumnya.

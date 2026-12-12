@@ -187,6 +187,9 @@
     <string name="quiz_celebration_kurang">Terima kasih sudah mencoba. Ini awal yang baik; baca materinya pelan-pelan lalu kerjakan kuisnya lagi ya, kamu pasti bisa.</string>
     <string name="about_title">Tentang PAKAR</string>
     <string name="about_version">Versi %1$s</string>
+    <string name="app_update_title">Perbarui aplikasi PAKAR</string>
+    <string name="app_update_body">Versi PAKAR di HP ini sudah lama. Minta APK terbaru ke petugas pendamping atau pemilik aplikasi supaya datamu tetap tercatat dengan benar.</string>
+    <string name="app_update_ok">Mengerti</string>
     <string name="sources_title">Sumber</string>
     <string name="sources_search_hint">Cari referensi</string>
     <string name="sources_empty">Tidak ada referensi yang cocok dengan \u201c%1$s\u201d.</string>

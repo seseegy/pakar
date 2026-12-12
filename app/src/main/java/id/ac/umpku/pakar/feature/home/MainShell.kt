@@ -49,7 +49,10 @@ import id.ac.umpku.pakar.core.designsystem.PakarPrimaryButton
 import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.core.designsystem.rememberReducedMotion
 import id.ac.umpku.pakar.data.content.PakarContent
+import id.ac.umpku.pakar.data.remote.AppConfig
+import id.ac.umpku.pakar.data.remote.AppConfigRepository
 import id.ac.umpku.pakar.data.remote.AuthException
+import id.ac.umpku.pakar.data.remote.needsAppUpdate
 import id.ac.umpku.pakar.data.remote.AuthSession
 import id.ac.umpku.pakar.data.remote.ProfileRepository
 import id.ac.umpku.pakar.data.remote.ProgressRepository
@@ -191,6 +194,17 @@ fun MainShell(
     var quizClientAttemptId by rememberSaveable {
         mutableStateOf(UUID.randomUUID().toString())
     }
+    // P8: pemberitahuan versi minimum dari server, sekali per sesi.
+    var appConfig by remember { mutableStateOf<AppConfig?>(null) }
+    var updateDismissed by rememberSaveable { mutableStateOf(false) }
+    val appConfigRepository = remember { AppConfigRepository() }
+    val currentVersionCode = remember {
+        runCatching {
+            @Suppress("DEPRECATION")
+            context.packageManager.getPackageInfo(context.packageName, 0)
+                .versionCode
+        }.getOrDefault(1)
+    }
 
     /**
      * Jalankan panggilan server; bila token akses kedaluwarsa (401), tukar
@@ -213,6 +227,10 @@ fun MainShell(
             currentSession = fresh
             block(fresh)
         }
+
+    LaunchedEffect(session.userId) {
+        appConfig = appConfigRepository.fetch(currentSession)
+    }
 
     LaunchedEffect(session.userId, reloadKey) {
         loadError = null
@@ -563,10 +581,15 @@ fun MainShell(
                     Route.About -> {
                         BackHandler { route = Route.Root }
                         AboutScreen(
-                            versionName = LocalContext.current.packageManager
-                                .getPackageInfo(
-                                    LocalContext.current.packageName, 0,
-                                ).versionName.orEmpty(),
+                            versionName = run {
+                                val info = LocalContext.current.packageManager
+                                    .getPackageInfo(
+                                        LocalContext.current.packageName, 0,
+                                    )
+                                @Suppress("DEPRECATION")
+                                "${info.versionName.orEmpty()} " +
+                                    "(build ${info.versionCode})"
+                            },
                             onBack = { route = Route.Root },
                         )
                     }
@@ -627,6 +650,19 @@ fun MainShell(
             onConfirm = { finishedModuleTitle = null },
             onDismiss = { finishedModuleTitle = null },
             icon = PakarIcons.CircleCheck,
+        )
+    }
+    if (!updateDismissed &&
+        needsAppUpdate(currentVersionCode, appConfig)
+    ) {
+        PakarDialog(
+            title = stringResource(R.string.app_update_title),
+            body = appConfig?.updateMessage
+                ?: stringResource(R.string.app_update_body),
+            confirmText = stringResource(R.string.app_update_ok),
+            onConfirm = { updateDismissed = true },
+            onDismiss = { updateDismissed = true },
+            icon = PakarIcons.Refresh,
         )
     }
     if (confirmLogout) {
