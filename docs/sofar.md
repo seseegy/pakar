@@ -12,6 +12,12 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 - Tes ContentTest diperbarui 8 menjadi 13 referensi.
 - Catatan: Winata & Winarti 2026 terbit Mar-Apr 2026; bila dokumen
   revisi dibuat sebelum itu, sitasi ini perlu dibahas dengan dosen.
+- CI pertama perubahan ini: Record Goldens 48914942976 gagal satu tes
+  `searchReferencesFiltersCaseInsensitively` yang masih mengharap
+  8 referensi lama; tes diperbaiki ke 13 sumber final. Release
+  48914942991 gagal resolusi plugin Kotlin Compose 2.4.21 dari
+  repositori (sesaat, bukan kode). Push perbaikan memicu CI, record
+  golden layar Sumber, dan release bertanda tangan ulang.
 
 ## 2026-12-12 — Riset mendalam sumber/referensi
 

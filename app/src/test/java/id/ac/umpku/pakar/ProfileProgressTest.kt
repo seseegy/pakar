@@ -38,12 +38,11 @@ class ProfileProgressTest {
 
     @Test
     fun searchReferencesFiltersCaseInsensitively() {
-        assertEquals(8, PakarContent.searchReferences("").size)
-        assertEquals(8, PakarContent.searchReferences("  ").size)
-        assertEquals(
-            listOf("Sugiharto (2014) — sumber soal kuis, diadaptasi"),
-            PakarContent.searchReferences("sugiharto"),
-        )
+        assertEquals(13, PakarContent.searchReferences("").size)
+        assertEquals(13, PakarContent.searchReferences("  ").size)
+        val sugiharto = PakarContent.searchReferences("sugiharto")
+        assertEquals(1, sugiharto.size)
+        assertTrue(sugiharto.single().startsWith("Sugiharto, S. (2014)"))
         assertTrue(PakarContent.searchReferences("tidak-ada").isEmpty())
     }
 
