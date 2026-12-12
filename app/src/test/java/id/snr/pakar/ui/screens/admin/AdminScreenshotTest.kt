@@ -109,8 +109,8 @@ class AdminScreenshotTest {
         AdminPatientDetailKonten(
             KeadaanDetail.Ada(
                 DetailPasien(
-                    pasien = data.pasien[0],
-                    modul = mapOf(1 to 1_800_000_500_000, 2 to 1_800_001_000_000, 3 to null, 4 to 1_800_002_000_000),
+                    pasien = data.pasien[0].copy(modulSelesai = 2, bagianSelesai = 11),
+                    modul = mapOf(1 to 1_800_000_500_000, 2 to 1_800_001_000_000),
                     kuis = listOf(hasil(8, 1_800_003_600_000), hasil(11, 1_800_090_000_000)),
                     bagian = listOf(
                         "m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup",
