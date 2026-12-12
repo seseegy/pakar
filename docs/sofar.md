@@ -3,6 +3,17 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Verifikasi akhir U0-U7 hijau penuh
+
+- CI run 48907457429 sukses penuh pada 8c84a04 (job supabase-test dan
+  build-test, termasuk verifyRoborazziDebug 35 golden). Release run
+  48908333921 sukses pada head yang sama: APK release bertanda tangan
+  2.078.729 byte (di bawah batas 10 MB), AAB 4.705.001 byte.
+- Seluruh Fase 0-9 dan UI/UX U0-U7 selesai dan terverifikasi. Sisa
+  menunggu manusia: uji APK di HP, pengajuan DJKI oleh pemilik,
+  keputusan dosen, merge branch `plan/pembangunan-ulang` ke main.
+  Jadwal pemantauan interval 5 menit siap dimatikan.
+
 ## 2026-12-12 — Fase U7 selesai, seluruh plan UI/UX U0-U7 tuntas
 
 - Bukti: Release run 48903729569 sukses pada 162ae2f, APK release
