@@ -42,19 +42,23 @@ import id.snr.pakar.ui.theme.LatarBenar
 import id.snr.pakar.ui.theme.MerahMudaLembut
 import id.snr.pakar.ui.theme.PAKARShape
 
-/** Status selesai sebuah modul; null = belum dimuat. */
+/**
+ * Status sebuah modul dari bagian yang selesai; null = belum dimuat.
+ * [jumlahSelesai] dari [totalBagian] bagian (revisi R2).
+ */
 @Composable
-fun StatusModul(selesai: Boolean?, modifier: Modifier = Modifier) {
-    when (selesai) {
-        null -> Box(modifier.width(92.dp).height(26.dp).clip(PAKARShape.Chip).kilauMemuat())
-        true -> ChipStatus("Selesai dibaca", warnaTitik = HijauDaun, latar = LatarBenar, modifier = modifier)
-        false -> ChipStatus("Belum dibaca", warnaTitik = Beige, latar = KremHangat, modifier = modifier)
+fun StatusModul(jumlahSelesai: Int?, totalBagian: Int, modifier: Modifier = Modifier) {
+    when {
+        jumlahSelesai == null -> Box(modifier.width(92.dp).height(26.dp).clip(PAKARShape.Chip).kilauMemuat())
+        jumlahSelesai >= totalBagian -> ChipStatus("Selesai dibaca", warnaTitik = HijauDaun, latar = LatarBenar, modifier = modifier)
+        jumlahSelesai > 0 -> ChipStatus("$jumlahSelesai dari $totalBagian bagian", warnaTitik = Anggur, latar = MerahMudaLembut, modifier = modifier)
+        else -> ChipStatus("Belum dibaca", warnaTitik = Beige, latar = KremHangat, modifier = modifier)
     }
 }
 
 /** Kartu modul besar untuk daftar materi: ilustrasi utuh, nomor, judul, status. */
 @Composable
-fun KartuModulBesar(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifier: Modifier = Modifier, tampilkanStatus: Boolean = true) {
+fun KartuModulBesar(modul: Modul, jumlahSelesai: Int?, onBuka: () -> Unit, modifier: Modifier = Modifier, tampilkanStatus: Boolean = true) {
     SectionCard(
         modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = "Materi ${modul.id}: ${modul.judul}"
@@ -70,7 +74,7 @@ fun KartuModulBesar(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifie
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("MATERI ${modul.id}", style = MaterialTheme.typography.labelMedium, color = AbuHangat)
                 Text(modul.judul, style = MaterialTheme.typography.titleLarge, color = Anggur)
-                if (tampilkanStatus) StatusModul(selesai)
+                if (tampilkanStatus) StatusModul(jumlahSelesai, modul.bagian.size)
             }
             PanahBundar()
         }
@@ -79,7 +83,7 @@ fun KartuModulBesar(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifie
 
 /** Kartu modul ringkas untuk Beranda: gambar kecil utuh di kiri, judul dan status di kanan. */
 @Composable
-fun KartuModulRingkas(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modifier: Modifier = Modifier, tampilkanStatus: Boolean = true) {
+fun KartuModulRingkas(modul: Modul, jumlahSelesai: Int?, onBuka: () -> Unit, modifier: Modifier = Modifier, tampilkanStatus: Boolean = true) {
     SectionCard(
         modifier = modifier.semantics(mergeDescendants = true) {
             contentDescription = "Materi ${modul.id}: ${modul.judul}"
@@ -102,7 +106,7 @@ fun KartuModulRingkas(modul: Modul, selesai: Boolean?, onBuka: () -> Unit, modif
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("MATERI ${modul.id}", style = MaterialTheme.typography.labelMedium, color = AbuHangat)
                 Text(modul.judul, style = MaterialTheme.typography.titleMedium, color = Anggur)
-                if (tampilkanStatus) StatusModul(selesai)
+                if (tampilkanStatus) StatusModul(jumlahSelesai, modul.bagian.size)
             }
         }
     }

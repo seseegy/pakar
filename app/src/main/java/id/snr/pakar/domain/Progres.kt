@@ -1,10 +1,7 @@
 package id.snr.pakar.domain
 
-/** Satu bagian yang dihitung di layar Progress. */
-data class BagianProgres(val judul: String, val selesai: Boolean) {
-    /** Persentase bagian: materi dan kuis dihitung selesai atau belum (0 atau 100). */
-    val persen: Int get() = if (selesai) 100 else 0
-}
+/** Satu baris layar Progress: satu modul materi atau Kuis. */
+data class BagianProgres(val judul: String, val selesai: Boolean, val persen: Int)
 
 /** Ringkasan progres belajar. */
 data class RingkasanProgres(val bagian: List<BagianProgres>) {
@@ -16,16 +13,23 @@ data class RingkasanProgres(val bagian: List<BagianProgres>) {
 }
 
 /**
- * Perhitungan progres (dokumen revisi bagian 7; plan.md 5.1): 5 bagian, yaitu 4 materi
+ * Perhitungan progres (dokumen revisi bagian 7; revisi R2): 5 baris, yaitu 4 materi
  * (Kenali Kanker Payudara, Kenali Kondisimu, Perawatan dan Dukungan, Gaya Hidup dan
- * Kesejahteraan) dan Kuis. Materi selesai bila ditandai pada pop-up; kuis selesai bila
- * sudah dikerjakan setidaknya sekali.
+ * Kesejahteraan) dan Kuis. Persen tiap materi dari bagian yang selesai
+ * (17 bagian: 3/5/5/4); materi selesai bila semua bagiannya selesai.
+ * Kuis selesai bila sudah dikerjakan setidaknya sekali.
  */
 object HitungProgres {
     const val JUDUL_KUIS = "Kuis"
 
-    fun hitung(modulSelesai: Set<Int>, kuisDikerjakan: Boolean): RingkasanProgres = RingkasanProgres(
-        Materi.semua.map { BagianProgres(it.judul, it.id in modulSelesai) } +
-            BagianProgres(JUDUL_KUIS, kuisDikerjakan),
+    fun hitung(bagianSelesai: Set<String>, kuisDikerjakan: Boolean): RingkasanProgres = RingkasanProgres(
+        Materi.semua.map { modul ->
+            val jumlah = Materi.jumlahSelesai(modul, bagianSelesai)
+            BagianProgres(
+                judul = modul.judul,
+                selesai = jumlah == modul.bagian.size,
+                persen = (jumlah * 100 + modul.bagian.size / 2) / modul.bagian.size,
+            )
+        } + BagianProgres(JUDUL_KUIS, kuisDikerjakan, if (kuisDikerjakan) 100 else 0),
     )
 }

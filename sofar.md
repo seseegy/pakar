@@ -961,3 +961,27 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   tidak masuk git. Perbaikan UI: GarisLangkah SADARI memanjang sampai bawah karena
   IntrinsicSize.Min + fillMaxHeight + weight di layar gulir; tinggi garis kini
   diukur dari teks langkahnya. Verifikasi golden menyusul dari CI.
+
+### 2026-12-12 — Revisi branch muse: R2 materi next-next 17 bagian
+
+- **R1 terverifikasi:** CI branch `muse` commit `65d75e0` sukses (run
+  48948542345), golden terunggah.
+- **R2 dikerjakan:** materi dipecah 17 bagian (3/5/5/4) dengan section_id sama
+  persis migration revisi R0 (`m1-apa-itu` … `m4-istirahat`). Teks isi tetap
+  verbatim dokumen revisi, hanya dipecah per bagian; judul/ringkasan bagian
+  adalah teks antarmuka. Route baru `materials/{modulId}/{sectionId}`:
+  overview modul (banner, progres x dari y bagian, Lanjut Membaca ke bagian
+  pertama belum selesai, kartu bagian berstatus) dan detail satu bagian per
+  layar ("Bagian x dari y", bilah posisi, ilustrasi, isi, sitasi, Pilihan Lain
+  dalam Materi Ini, bilah bawah Kembali dan Selesai & Lanjut). Selesai & Lanjut
+  mencatat bagian ke server lalu maju ke bagian berikutnya yang belum selesai;
+  pop-up "Materi sudah selesai dibaca" hanya setelah bagian terakhir modul
+  tuntas. Lembar info gen BRCA1/BRCA2/TP53 (di bagian gen dan faktor risiko)
+  dan akordeon 7 tanda gejala dikembalikan. Progres per bagian kini dipakai
+  Beranda, daftar materi, Progress (persen tiap materi dari bagian), kuis
+  (modul tuntas), dan detail admin (modul selesai = bagian terakhir tercatat).
+- Uji: MateriTest menjaga 17 section_id, akordeon 7, dan logika bagian
+  berikutnya; ProgresTest persen per bagian; LearningRepositoryTest kirim
+  section_id; golden baru overview, bagian gen, akordeon terbuka, SADARI,
+  bagian terakhir, lembar info gen; audit layar ditambah overview dan detail
+  bagian. Verifikasi CI dan pembacaan golden menyusul di run ini.

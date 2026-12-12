@@ -12,11 +12,12 @@ import id.snr.pakar.domain.NilaiKuis
 import id.snr.pakar.util.Formatters
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import id.snr.pakar.domain.Materi
 
 /** Detail satu pasien untuk admin. */
 data class DetailPasien(
     val pasien: AdminPatient,
-    /** module_id → waktu selesai (epoch milidetik; null bila tidak terbaca). */
+    /** module_id → waktu bagian terakhir selesai (epoch milidetik); hanya modul tuntas. */
     val modul: Map<Int, Long?>,
     /** Semua pengerjaan, pertama dulu. */
     val kuis: List<HasilKuis>,
@@ -63,9 +64,16 @@ class AdminRepository(
                 val k = async { restApi.kuisPasien(token, pasienId) }
                 val pasien = p.await().firstOrNull()?.keModel()
                     ?: throw GalatAkun.Ditolak("Data pasien tidak ditemukan atau akun ini bukan admin.")
+                val baris = m.await()
                 DetailPasien(
                     pasien = pasien,
-                    modul = m.await().associate { it.moduleId to Formatters.bacaIso(it.completedAt) },
+                    // Modul dihitung selesai bila bagian terakhirnya tercatat,
+                    // sama dengan turunan view admin_patients di server.
+                    modul = Materi.semua.mapNotNull { modul ->
+                        val terakhir = modul.bagian.last()
+                        baris.firstOrNull { it.sectionId == terakhir.id }
+                            ?.let { modul.id to Formatters.bacaIso(it.completedAt) }
+                    }.toMap(),
                     kuis = k.await().map { it.keHasil() },
                 )
             }

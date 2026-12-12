@@ -155,7 +155,7 @@ fun QuizScreen(onSelesai: () -> Unit, onRiwayat: () -> Unit, onTinggalkan: () ->
     }
     QuizKonten(
         jawaban = vm.jawaban,
-        modulSelesai = modul?.size,
+        modulSelesai = modul?.let { s -> Materi.semua.count { Materi.modulSelesai(it, s) } },
         memuat = vm.memuat,
         galat = vm.galat,
         onJawab = vm::jawab,

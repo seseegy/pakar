@@ -64,7 +64,7 @@ fun HomeScreen(onBukaModul: (Int) -> Unit, onDaftarMateri: () -> Unit) {
         galat = progresVm.galat,
         onCobaLagi = progresVm::muat,
         onMulaiBelajar = {
-            val berikut = Materi.semua.firstOrNull { selesai?.contains(it.id) != true }
+            val berikut = Materi.semua.firstOrNull { m -> selesai?.let { Materi.modulSelesai(m, it) } != true }
             if (berikut != null) onBukaModul(berikut.id) else onDaftarMateri()
         },
         onBukaModul = onBukaModul,
@@ -77,7 +77,7 @@ internal fun namaSapaan(nama: String?): String = nama?.trim()?.replace(Regex("\\
 @Composable
 fun HomeKonten(
     nama: String?,
-    selesai: Set<Int>?,
+    selesai: Set<String>?,
     onMulaiBelajar: () -> Unit,
     onBukaModul: (Int) -> Unit,
     modifier: Modifier = Modifier,
@@ -111,7 +111,7 @@ fun HomeKonten(
                 )
             }
 
-            val jumlah = selesai?.size ?: 0
+            val jumlah = selesai?.count { it in Materi.semuaBagianId } ?: 0
             HeroCard(Modifier.munculBerurutan(2)) {
                 Text(
                     text = "PROGRES MATERI",
@@ -120,7 +120,7 @@ fun HomeKonten(
                 )
                 Text(
                     text = when {
-                        selesai != null -> "$jumlah dari ${Materi.semua.size} materi selesai"
+                        selesai != null -> "$jumlah dari ${Materi.totalBagian} bagian materi selesai"
                         progresGagal -> "Progres belum bisa dimuat"
                         else -> "…"
                     },
@@ -128,7 +128,7 @@ fun HomeKonten(
                 )
                 Spacer(Modifier.height(4.dp))
                 BilahProgres(
-                    nilai = jumlah / Materi.semua.size.toFloat(),
+                    nilai = jumlah / Materi.totalBagian.toFloat(),
                     warnaJalur = Putih.copy(alpha = 0.25f),
                     isi = SolidColor(Putih),
                 )
@@ -165,7 +165,7 @@ fun HomeKonten(
             Materi.semua.forEach { modul ->
                 KartuModulRingkas(
                     modul = modul,
-                    selesai = selesai?.contains(modul.id),
+                    jumlahSelesai = selesai?.let { Materi.jumlahSelesai(modul, it) },
                     onBuka = { onBukaModul(modul.id) },
                     tampilkanStatus = !progresGagal,
                     modifier = Modifier.munculBerurutan(6),

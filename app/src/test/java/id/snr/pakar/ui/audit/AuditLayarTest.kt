@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.Logout
@@ -101,6 +100,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import id.snr.pakar.ui.screens.learn.MaterialOverviewKonten
+import id.snr.pakar.ui.screens.learn.MaterialSectionKonten
 
 /**
  * Audit tampilan Tahap 7 (plan.md 7.1, 7.3, 4.10): semua layar pada beberapa ukuran dan
@@ -157,22 +158,34 @@ class AuditLayarTest {
         },
         Layar("05_lupa_sandi_terkirim") { ForgotPasswordKonten(KeadaanLupaSandi(email = "siti.aminah.rahmawati@contoh-universitas.ac.id", terkirim = true), {}, {}, {}) },
         Layar("06_panduan_galat") { GuideKonten(memuat = false, galat = galatKoneksi, onLanjut = {}) },
-        Layar("07_beranda", tab = 0) { HomeKonten(namaPanjang, setOf(1, 2), {}, {}) },
+        Layar("07_beranda", tab = 0) { HomeKonten(namaPanjang, setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), {}, {}) },
         Layar("08_beranda_galat", tab = 0) { HomeKonten("Siti", null, {}, {}, galat = galatKoneksi) },
-        Layar("09_materi_daftar", tab = 1) { MaterialListKonten(setOf(1), null, {}, {}) },
+        Layar("09_materi_daftar", tab = 1) { MaterialListKonten(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), null, {}, {}) },
         Layar("10_materi_daftar_galat", tab = 1) { MaterialListKonten(null, galatKoneksi, {}, {}) },
     ) + Materi.semua.map { m ->
-        Layar("1${m.id}_modul${m.id}") {
-            MaterialDetailKonten(m, selesai = m.id % 2 == 0, gulir = rememberScrollState(), onKembali = {}, onTandai = {}, onLanjut = {}, labelLanjut = "Lanjut ke Materi ${m.id + 1}")
+        Layar("1${m.id}_overview_modul${m.id}") {
+            MaterialOverviewKonten(m, selesai = setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), galat = null, onKembali = {}, onCobaLagi = {}, onBukaBagian = {})
         }
     } + listOf(
+        Layar("32_bagian_gen") {
+            val m = Materi.semua[0]
+            MaterialSectionKonten(m, m.bagian[1], selesai = setOf("m1-apa-itu"), menyimpan = false, galatSimpan = null, onKembali = {}, onBagianSebelumnya = {}, onSelesaiLanjut = {}, onBukaBagian = {})
+        },
+        Layar("33_bagian_gejala_akordeon") {
+            val m = Materi.semua[1]
+            MaterialSectionKonten(m, m.bagian[2], selesai = emptySet(), menyimpan = false, galatSimpan = galatKoneksi, onKembali = {}, onBagianSebelumnya = {}, onSelesaiLanjut = {}, onBukaBagian = {}, akordeonTerbukaAwal = 0)
+        },
+        Layar("34_bagian_sadari") {
+            val m = Materi.semua[1]
+            MaterialSectionKonten(m, m.bagian[3], selesai = emptySet(), menyimpan = true, galatSimpan = null, onKembali = {}, onBagianSebelumnya = {}, onSelesaiLanjut = {}, onBukaBagian = {})
+        },
         Layar("15_popup_selesai") {
             PAKARBackground { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { PopUpMateriSelesaiKonten("Gaya Hidup dan Kesejahteraan", KeadaanPopUp.Galat(galatKoneksi), "Kerjakan kuis", {}, {}, {}) } }
         },
         Layar("16_kuis", tab = 2) { QuizKonten(BankSoal.semua.take(13).associate { it.nomor to true }, 3, false, galatKoneksi, { _, _ -> }, {}, {}) },
         Layar("17_kuis_hasil") { QuizResultKonten(hasil(10, 1_800_000_000_000), {}, {}, {}) },
         Layar("18_kuis_riwayat") { QuizHistoryKonten(KeadaanRiwayat.Ada(listOf(hasil(14, 1_800_090_000_000), hasil(0, 1_800_000_000_000))), {}, {}, {}) },
-        Layar("19_progress") { ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 4), true)), {}, {}) },
+        Layar("19_progress") { ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), true)), {}, {}) },
         Layar("20_profil", tab = 3) { ProfileKonten(sesi, true, "Belum ada hasil kuis untuk diekspor. Kerjakan kuis lebih dulu.", {}, {}, {}, {}, {}, {}, {}, {}) },
         Layar("21_tentang") { AboutScreen({}) },
         Layar("22_sumber") { SourcesScreen({}) },
@@ -203,7 +216,7 @@ class AuditLayarTest {
         },
         Layar("31_beranda_tekan_lagi", tab = 0) {
             Box(Modifier.fillMaxSize()) {
-                HomeKonten(namaPanjang, setOf(1, 2), {}, {})
+                HomeKonten(namaPanjang, setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), {}, {})
                 PilTekanLagi(Modifier.align(Alignment.BottomCenter).padding(bottom = TinggiNavigasiBawah))
             }
         },

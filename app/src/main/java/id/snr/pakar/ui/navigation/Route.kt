@@ -21,6 +21,9 @@ sealed class Route(val pola: String, val judul: String) {
     data object MaterialDetail : Route("materials/{$ARG_MODUL}", "Materi") {
         fun buka(modulId: Int): String = "materials/$modulId"
     }
+    data object MaterialSection : Route("materials/{$ARG_MODUL}/{$ARG_BAGIAN}", "Bagian materi") {
+        fun buka(modulId: Int, bagianId: String): String = "materials/$modulId/$bagianId"
+    }
     data object Quiz : Route("quiz", "Kuis")
     data object QuizResult : Route("quiz/result", "Hasil kuis")
     data object QuizHistory : Route("quiz/history", "Riwayat kuis")
@@ -41,6 +44,7 @@ sealed class Route(val pola: String, val judul: String) {
 
     companion object {
         const val ARG_MODUL = "modulId"
+        const val ARG_BAGIAN = "bagianId"
         const val ARG_PASIEN = "pasienId"
 
         /**
@@ -57,7 +61,7 @@ sealed class Route(val pola: String, val judul: String) {
         val semua: List<Route> by lazy {
             listOf(
                 Splash, Login, Register, ForgotPassword,
-                Guide, Home, MaterialList, MaterialDetail,
+                Guide, Home, MaterialList, MaterialDetail, MaterialSection,
                 Quiz, QuizResult, QuizHistory,
                 Progress, Profile, About, Sources, EditName, ChangePassword,
                 AdminDashboard, AdminPatientDetail,

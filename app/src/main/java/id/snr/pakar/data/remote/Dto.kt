@@ -99,14 +99,19 @@ data class ProfileNameUpdateDto(@SerialName("full_name") val fullName: String)
 @Serializable
 data class LearningProgressDto(
     @SerialName("module_id") val moduleId: Int,
+    @SerialName("section_id") val sectionId: String,
     @SerialName("completed_at") val completedAt: String? = null,
 )
 
-/** Hanya user_id dan module_id; completed_at diisi server (default now()). */
+/**
+ * Hanya user_id, module_id, section_id; completed_at diisi server (default now()).
+ * section_id divalidasi server terhadap daftar 17 bagian (migration revisi R0).
+ */
 @Serializable
 data class LearningProgressInsertDto(
     @SerialName("user_id") val userId: String,
     @SerialName("module_id") val moduleId: Int,
+    @SerialName("section_id") val sectionId: String,
 )
 
 /** Satu jawaban di kolom quiz_attempts.answers (jsonb, 14 item). */

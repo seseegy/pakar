@@ -183,7 +183,7 @@ private fun IsiProgres(r: RingkasanProgres) {
         }
     }
     InfoNote(
-        text = "Materi dihitung selesai setelah kamu menekan \"Tandai selesai\" pada pop-up di akhir materi. " +
+        text = "Persentase tiap materi dari bagian yang kamu selesaikan dengan tombol \"Selesai & Lanjut\". " +
             "Kuis dihitung selesai setelah dikerjakan sekali.",
         modifier = Modifier.munculBerurutan(2),
     )

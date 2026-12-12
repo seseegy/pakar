@@ -62,6 +62,7 @@ import id.snr.pakar.ui.screens.auth.RegisterScreen
 import id.snr.pakar.ui.screens.auth.SplashScreen
 import id.snr.pakar.ui.theme.LocalKurangiGerak
 import id.snr.pakar.ui.theme.PAKARMotion
+import id.snr.pakar.ui.screens.learn.MaterialSectionScreen
 
 /** Tab navigasi bawah pasien (plan.md 4.5): Beranda, Materi, Kuis, Profil. */
 internal val TabPasien = listOf(Route.Home, Route.MaterialList, Route.Quiz, Route.Profile)
@@ -188,12 +189,38 @@ fun PAKARNavHost(
                     MaterialDetailScreen(
                         modulId = e.arguments?.getInt(Route.ARG_MODUL) ?: 1,
                         onKembali = { navController.popBackStack() },
+                        onBukaBagian = { modulId, bagianId ->
+                            navController.navigate(Route.MaterialSection.buka(modulId, bagianId))
+                        },
+                    )
+                }
+                composable(
+                    route = Route.MaterialSection.pola,
+                    arguments = listOf(
+                        navArgument(Route.ARG_MODUL) { type = NavType.IntType },
+                        navArgument(Route.ARG_BAGIAN) { type = NavType.StringType },
+                    ),
+                ) { e ->
+                    MaterialSectionScreen(
+                        modulId = e.arguments?.getInt(Route.ARG_MODUL) ?: 1,
+                        bagianId = e.arguments?.getString(Route.ARG_BAGIAN).orEmpty(),
+                        onKembali = { navController.popBackStack() },
+                        onBukaBagian = { modulId, bagianId ->
+                            // Next-next: bagian baru menggantikan bagian kini di
+                            // tumpukan, jadi Kembali sistem selalu ke overview.
+                            navController.navigate(Route.MaterialSection.buka(modulId, bagianId)) {
+                                popUpTo(Route.MaterialSection.pola) { inclusive = true }
+                            }
+                        },
                         onBukaModul = { id ->
                             navController.navigate(Route.MaterialDetail.buka(id)) {
                                 popUpTo(Route.MaterialDetail.pola) { inclusive = true }
                             }
                         },
                         onKeKuis = { bukaTab(Route.Quiz) },
+                        onKeDaftarMateri = {
+                            navController.popBackStack(Route.MaterialList.pola, inclusive = false)
+                        },
                     )
                 }
                 composable(Route.Quiz.pola) {

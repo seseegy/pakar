@@ -5,7 +5,6 @@ import android.graphics.BitmapFactory
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.rules.TestName
 import java.io.File
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onRoot
@@ -31,6 +30,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import id.snr.pakar.ui.screens.learn.MaterialSectionKonten
 
 /**
  * plan.md 4.9 dan 7.5: bila "Hapus animasi" menyala, layar langsung tampil dalam keadaan
@@ -69,16 +69,16 @@ class KurangiGerakLayarTest {
     private fun sama(p: Pair<Bitmap, Bitmap>) = p.first.sameAs(p.second)
 
     @Test
-    fun berandaTanpaAnimasi() = assertTrue(sama(gambarAwalDanAkhir(true) { HomeKonten("Siti Aminah", setOf(1, 2), {}, {}) }))
+    fun berandaTanpaAnimasi() = assertTrue(sama(gambarAwalDanAkhir(true) { HomeKonten("Siti Aminah", setOf("m1-apa-itu"), {}, {}) }))
 
     @Test
     fun berandaDenganAnimasiBerbedaDiAwal() =
-        assertFalse(sama(gambarAwalDanAkhir(false) { HomeKonten("Siti Aminah", setOf(1, 2), {}, {}) }))
+        assertFalse(sama(gambarAwalDanAkhir(false) { HomeKonten("Siti Aminah", setOf("m1-apa-itu"), {}, {}) }))
 
     @Test
     fun detailMateriTanpaAnimasi() = assertTrue(
         sama(gambarAwalDanAkhir(true) {
-            MaterialDetailKonten(Materi.semua[1], true, rememberScrollState(), {}, {}, {}, "Lanjut ke Materi 3")
+            MaterialSectionKonten(Materi.semua[1], Materi.semua[1].bagian[3], emptySet(), false, null, {}, {}, {}, {})
         }),
     )
 

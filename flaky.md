@@ -515,3 +515,15 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   diverifikasi pengembang. Materi tidak diubah; pastikan sudah divalidasi ahli.
 - Supabase tidak membuat baris `profiles` otomatis saat daftar. Aplikasi membuat
   baris itu sendiri (langkah 2.4).
+
+### 54. Teks antarmuka R2 di luar dokumen revisi — Lewati (pemilik/ahli)
+
+- Judul dan ringkasan 17 bagian, penjelasan akordeon tanda gejala, dan isi
+  lembar info gen BRCA1/BRCA2/TP53 adalah teks pendamping antarmuka paritas
+  aplikasi lama, bukan teks verbatim dokumen revisi. Judul akordeon sendiri
+  verbatim. MateriTest menjaga isi verbatim dan mengecualikan teks pendamping
+  ini secara tertulis. Bila validasi ahli menuntut perubahan, ubah di
+  `domain/Materi.kt` saja.
+- "Selesai & Lanjut" maju ke bagian berikutnya yang belum selesai (sesuai
+  plan revisi 5.1); bila yang tersisa hanya di belakang, kembali ke bagian
+  itu. Pop-up selesai hanya di bagian terakhir saat modul tuntas.

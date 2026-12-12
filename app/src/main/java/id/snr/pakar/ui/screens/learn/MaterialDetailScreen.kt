@@ -46,113 +46,149 @@ import id.snr.pakar.ui.theme.PAKARDimens
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.contentDescription
+import id.snr.pakar.domain.Bagian
+import id.snr.pakar.ui.components.BannerGalat
+import id.snr.pakar.ui.components.BilahProgres
+import id.snr.pakar.ui.components.ChipStatus
+import id.snr.pakar.ui.components.SectionCard
+import id.snr.pakar.ui.components.kilauMemuat
+import id.snr.pakar.ui.theme.Anggur
+import id.snr.pakar.ui.theme.Beige
+import id.snr.pakar.ui.theme.CokelatTua
+import id.snr.pakar.ui.theme.GradasiAnggur
+import id.snr.pakar.ui.theme.HijauDaun
+import id.snr.pakar.ui.theme.KremHangat
+import id.snr.pakar.ui.theme.LatarBenar
+import id.snr.pakar.ui.theme.MerahMudaLembut
+import id.snr.pakar.ui.theme.Putih
 
-class MaterialDetailViewModel(
+/**
+ * Keadaan bersama overview modul dan detail bagian (revisi R2): progres per
+ * bagian dari server, penyimpanan "Selesai & Lanjut", dan pop-up akhir modul.
+ */
+class MaterialViewModel(
     val modul: Modul,
     private val repo: LearningRepository,
 ) : ViewModel() {
     val selesai = repo.selesai
+    var galatMuat by mutableStateOf<String?>(null)
+        private set
+    var menyimpan by mutableStateOf(false)
+        private set
+    var galatSimpan by mutableStateOf<String?>(null)
+        private set
     var tampilPopUp by mutableStateOf(false)
         private set
     var keadaanPopUp by mutableStateOf<KeadaanPopUp>(KeadaanPopUp.Siap)
         private set
 
-    /** Pop-up otomatis hanya sekali per kunjungan; setelah itu lewat tombol di akhir materi. */
-    private var sudahDitawarkan = false
+    init { muat() }
 
-    /** True bila progres gagal dimuat; status modul disembunyikan, pop-up tetap bisa dipakai. */
-    var progresGagal by mutableStateOf(false)
-        private set
-
-    init {
-        if (repo.selesai.value == null) viewModelScope.launch { progresGagal = repo.muat().isFailure }
+    fun muat() {
+        galatMuat = null
+        viewModelScope.launch {
+            repo.muat().onFailure { galatMuat = pesanGalat(it) }
+        }
     }
 
-    fun sampaiAkhir() {
-        if (sudahDitawarkan || repo.selesai.value?.contains(modul.id) == true) return
-        sudahDitawarkan = true
-        bukaPopUp()
+    /**
+     * Tombol "Selesai & Lanjut": catat bagian ke server, lalu maju ke bagian
+     * berikutnya yang belum selesai. Bila modul tuntas di bagian terakhir,
+     * pop-up "Materi sudah selesai dibaca" yang tampil (bukan pindah layar).
+     */
+    fun selesaiDanLanjut(bagian: Bagian, onPindah: (Bagian) -> Unit) {
+        if (menyimpan) return
+        val tujuan = Materi.bagianBerikutnya(
+            modul, bagian, (repo.selesai.value ?: emptySet()) + bagian.id,
+        )
+        menyimpan = true
+        galatSimpan = null
+        viewModelScope.launch {
+            repo.tandaiSelesai(modul.id, bagian.id).fold(
+                onSuccess = {
+                    menyimpan = false
+                    if (tujuan == null) {
+                        keadaanPopUp = KeadaanPopUp.Tersimpan
+                        tampilPopUp = true
+                    } else {
+                        onPindah(tujuan)
+                    }
+                },
+                onFailure = {
+                    menyimpan = false
+                    if (tujuan == null) {
+                        keadaanPopUp = KeadaanPopUp.Galat(pesanGalat(it))
+                        tampilPopUp = true
+                    } else {
+                        galatSimpan = pesanGalat(it)
+                    }
+                },
+            )
+        }
     }
 
-    fun bukaPopUp() {
-        keadaanPopUp = if (repo.selesai.value?.contains(modul.id) == true) KeadaanPopUp.Tersimpan else KeadaanPopUp.Siap
-        tampilPopUp = true
+    /** Coba lagi dari pop-up setelah penyimpanan bagian terakhir gagal. */
+    fun tandaiDariPopUp(bagian: Bagian) {
+        if (menyimpan) return
+        menyimpan = true
+        keadaanPopUp = KeadaanPopUp.Menyimpan
+        viewModelScope.launch {
+            repo.tandaiSelesai(modul.id, bagian.id).fold(
+                onSuccess = { menyimpan = false; keadaanPopUp = KeadaanPopUp.Tersimpan },
+                onFailure = { menyimpan = false; keadaanPopUp = KeadaanPopUp.Galat(pesanGalat(it)) },
+            )
+        }
     }
 
     fun tutupPopUp() { tampilPopUp = false }
 
-    fun tandai() {
-        if (keadaanPopUp is KeadaanPopUp.Menyimpan) return
-        keadaanPopUp = KeadaanPopUp.Menyimpan
-        viewModelScope.launch {
-            keadaanPopUp = repo.tandaiSelesai(modul.id).fold(
-                onSuccess = { KeadaanPopUp.Tersimpan },
-                onFailure = { KeadaanPopUp.Galat((it as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan) },
-            )
-        }
-    }
+    private fun pesanGalat(t: Throwable): String =
+        (t as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan
 }
 
-/** Detail Materi (plan.md 4.6): isi modul, ilustrasi, catatan, pop-up di bagian akhir. */
+/** Overview modul (revisi R2): banner, progres bagian, daftar bagian, Lanjut Membaca. */
 @Composable
 fun MaterialDetailScreen(
     modulId: Int,
     onKembali: () -> Unit,
-    onBukaModul: (Int) -> Unit,
-    onKeKuis: () -> Unit,
+    onBukaBagian: (Int, String) -> Unit,
 ) {
     val modul = Materi.modul(modulId) ?: Materi.semua.first()
-    val vm = pakarViewModel { MaterialDetailViewModel(modul, it.learningRepository) }
+    val vm = pakarViewModel { MaterialViewModel(modul, it.learningRepository) }
     val selesai by vm.selesai.collectAsStateWithLifecycle()
-    val berikut = Materi.modul(modul.id + 1)
-    val gulir = rememberScrollState()
-
-    LaunchedEffect(gulir) {
-        snapshotFlow { gulir.maxValue > 0 && gulir.value >= gulir.maxValue - 24 }.filter { it }.first()
-        vm.sampaiAkhir()
-    }
-
-    MaterialDetailKonten(
+    MaterialOverviewKonten(
         modul = modul,
-        selesai = selesai?.contains(modul.id),
-        tampilkanStatus = !(vm.progresGagal && selesai == null),
-        gulir = gulir,
+        selesai = selesai,
+        galat = vm.galatMuat,
         onKembali = onKembali,
-        onTandai = vm::bukaPopUp,
-        onLanjut = { if (berikut != null) onBukaModul(berikut.id) else onKeKuis() },
-        labelLanjut = labelLanjut(berikut),
+        onCobaLagi = vm::muat,
+        onBukaBagian = { bagian -> onBukaBagian(modul.id, bagian.id) },
     )
-
-    if (vm.tampilPopUp) {
-        PopUpMateriSelesai(
-            judulModul = modul.judul,
-            keadaan = vm.keadaanPopUp,
-            labelLanjut = labelLanjut(berikut),
-            onTandai = vm::tandai,
-            onLanjut = {
-                vm.tutupPopUp()
-                if (berikut != null) onBukaModul(berikut.id) else onKeKuis()
-            },
-            onTutup = vm::tutupPopUp,
-        )
-    }
 }
 
-private fun labelLanjut(berikut: Modul?): String =
-    if (berikut != null) "Lanjut ke Materi ${berikut.id}" else "Kerjakan kuis"
-
 @Composable
-fun MaterialDetailKonten(
+fun MaterialOverviewKonten(
     modul: Modul,
-    selesai: Boolean?,
-    gulir: ScrollState,
+    selesai: Set<String>?,
+    galat: String?,
     onKembali: () -> Unit,
-    onTandai: () -> Unit,
-    onLanjut: () -> Unit,
-    labelLanjut: String,
+    onCobaLagi: () -> Unit,
+    onBukaBagian: (Bagian) -> Unit,
     modifier: Modifier = Modifier,
-    tampilkanStatus: Boolean = true,
 ) {
+    val gulir = rememberScrollState()
+    val jumlah = selesai?.let { Materi.jumlahSelesai(modul, it) }
+    val lanjut = selesai?.let { Materi.bagianPertamaBelumSelesai(modul, it) }
     PAKARBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
             PAKARTopBar(
@@ -167,7 +203,7 @@ fun MaterialDetailKonten(
                     .navigationBarsPadding()
                     .padding(horizontal = PAKARDimens.TepiLayar)
                     .padding(top = 8.dp, bottom = PAKARDimens.AntarBagian),
-                verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarBagian),
+                verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarKartu + 4.dp),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     IllustrationCard(
@@ -177,40 +213,120 @@ fun MaterialDetailKonten(
                     )
                     Text(
                         text = modul.judul,
-                        modifier = Modifier
-                            .munculBerurutan(1)
-                            .semantics { heading() },
+                        modifier = Modifier.munculBerurutan(1).semantics { heading() },
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.primary,
                     )
-                    if (tampilkanStatus) StatusModul(selesai, Modifier.munculBerurutan(1))
+                    Text(
+                        text = modul.subjudul,
+                        modifier = Modifier.munculBerurutan(1),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = AbuHangat,
+                    )
                 }
+                SectionCard(overline = "Progres materi ini", modifier = Modifier.munculBerurutan(2)) {
+                    Text(
+                        text = when {
+                            jumlah != null -> "$jumlah dari ${modul.bagian.size} bagian selesai dibaca"
+                            galat != null -> "Progres belum bisa dimuat"
+                            else -> "Memuat progres…"
+                        },
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    BilahProgres(nilai = (jumlah ?: 0) / modul.bagian.size.toFloat())
+                    if (jumlah != null) {
+                        Spacer(Modifier.height(8.dp))
+                        PAKARButton(
+                            text = if (lanjut != null) "Lanjut Membaca" else "Baca lagi dari awal",
+                            onClick = { onBukaBagian(lanjut ?: modul.bagian.first()) },
+                            getar = true,
+                        )
+                    }
+                }
+                if (galat != null && selesai == null) {
+                    BannerGalat(galat)
+                    PAKARSecondaryButton(text = "Coba lagi", onClick = onCobaLagi)
+                }
+                Text(
+                    text = "Bagian materi",
+                    modifier = Modifier.munculBerurutan(3).semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
                 modul.bagian.forEachIndexed { i, bagian ->
-                    BagianMateri(bagian, Modifier.munculBerurutan(2 + i))
+                    KartuBagian(
+                        nomor = i + 1,
+                        bagian = bagian,
+                        selesai = selesai?.contains(bagian.id),
+                        tampilkanStatus = !(galat != null && selesai == null),
+                        onBuka = { onBukaBagian(bagian) },
+                        modifier = Modifier.munculBerurutan(4 + i),
+                    )
                 }
-                AkhirMateri(selesai = selesai == true, onTandai = onTandai, onLanjut = onLanjut, labelLanjut = labelLanjut)
             }
         }
     }
 }
 
-/** Penutup materi: tombol untuk membuka pop-up, atau lanjut bila sudah selesai. */
+/** Kartu satu bagian di overview: nomor/centang, judul, ringkasan, status. */
 @Composable
-private fun AkhirMateri(selesai: Boolean, onTandai: () -> Unit, onLanjut: () -> Unit, labelLanjut: String) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+fun KartuBagian(
+    nomor: Int,
+    bagian: Bagian,
+    selesai: Boolean?,
+    onBuka: () -> Unit,
+    modifier: Modifier = Modifier,
+    tampilkanStatus: Boolean = true,
+) {
+    SectionCard(
+        modifier = modifier.semantics(mergeDescendants = true) {
+            contentDescription = "Bagian $nomor: ${bagian.judul}" +
+                when (selesai) {
+                    true -> ", selesai"
+                    false -> ", belum selesai"
+                    null -> ""
+                }
+        },
+        onClick = onBuka,
     ) {
-        Pemisah()
-        Spacer(Modifier.height(4.dp))
-        Text("Akhir materi", style = MaterialTheme.typography.labelMedium, color = AbuHangat)
-        if (selesai) {
-            StatusModul(true)
-            PAKARButton(text = labelLanjut, onClick = onLanjut)
-        } else {
-            PAKARButton(text = "Tandai materi selesai", onClick = onTandai, getar = true)
-            PAKARSecondaryButton(text = labelLanjut, onClick = onLanjut)
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
+            if (selesai == true) {
+                Box(
+                    Modifier.size(32.dp).background(GradasiAnggur, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(Icons.Rounded.Check, contentDescription = null, tint = Putih, modifier = Modifier.size(18.dp))
+                }
+            } else {
+                LencanaNomor(nomor)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(bagian.judul, style = MaterialTheme.typography.titleMedium, color = CokelatTua)
+                Text(bagian.ringkasan, style = MaterialTheme.typography.bodyMedium, color = AbuHangat)
+                if (tampilkanStatus) {
+                    when (selesai) {
+                        null -> Box(Modifier.size(width = 92.dp, height = 26.dp).kilauMemuat())
+                        true -> ChipStatus("Selesai", warnaTitik = HijauDaun, latar = LatarBenar)
+                        false -> ChipStatus("Belum dibaca", warnaTitik = Beige, latar = KremHangat)
+                    }
+                }
+            }
+            Box(
+                Modifier.size(40.dp).background(MerahMudaLembut, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(
+                    Icons.AutoMirrored.Rounded.ArrowForward,
+                    contentDescription = null,
+                    tint = Anggur,
+                    modifier = Modifier.size(20.dp),
+                )
+            }
         }
     }
 }

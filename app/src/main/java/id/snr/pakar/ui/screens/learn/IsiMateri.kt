@@ -42,25 +42,32 @@ import id.snr.pakar.ui.theme.GradasiAnggur
 import id.snr.pakar.ui.theme.MerahMudaLembut
 import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.Putih
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ExpandMore
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.stateDescription
+import id.snr.pakar.domain.Materi
+import id.snr.pakar.ui.components.PAKARSecondaryButton
+import id.snr.pakar.ui.theme.LocalKurangiGerak
+import id.snr.pakar.ui.theme.PAKARMotion
+import id.snr.pakar.ui.theme.PutihKrem
 
-/** Satu bagian materi: judul serif lalu isinya. */
 @Composable
-fun BagianMateri(bagian: Bagian, modifier: Modifier = Modifier) {
-    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        bagian.judul?.let {
-            Text(
-                text = it,
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.headlineSmall,
-                color = MaterialTheme.colorScheme.primary,
-            )
-        }
-        bagian.isi.forEach { BlokMateri(it) }
-    }
-}
-
-@Composable
-private fun BlokMateri(blok: Blok) {
+fun BlokMateri(blok: Blok) {
     when (blok) {
         is Blok.Paragraf -> Text(
             text = blok.teks,
@@ -87,6 +94,8 @@ private fun BlokMateri(blok: Blok) {
         }
         is Blok.Catatan -> InfoNote(text = blok.teks)
         is Blok.Ilustrasi -> IllustrationCard(imageRes = blok.res, contentDescription = blok.keterangan)
+        is Blok.Akordeon -> AkordeonMateri(blok.butir)
+        Blok.InfoGen -> TombolInfoGen()
         is Blok.Sumber -> Text(
             text = blok.teks,
             style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
@@ -178,3 +187,112 @@ fun Pemisah(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxWidth().height(1.dp).background(Beige))
 }
 
+
+/**
+ * Akordeon tanda gejala (revisi R2, paritas aplikasi lama): ketuk judul untuk
+ * membuka penjelasan; chevron berputar, isi membuka halus. Satu butir terbuka
+ * pada satu waktu agar layar tidak memanjang. Judul verbatim dokumen revisi.
+ */
+@Composable
+fun AkordeonMateri(butir: List<Pair<String, String>>, modifier: Modifier = Modifier, terbukaAwal: Int = -1) {
+    var terbuka by rememberSaveable { mutableIntStateOf(terbukaAwal) }
+    val kurangiGerak = LocalKurangiGerak.current
+    Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        butir.forEachIndexed { i, (judul, isi) ->
+            val buka = terbuka == i
+            val putar by animateFloatAsState(
+                targetValue = if (buka) 180f else 0f,
+                animationSpec = tween(if (kurangiGerak) 0 else PAKARMotion.SINGKAT, easing = PAKARMotion.TegasMelambat),
+                label = "chevronAkordeon",
+            )
+            SectionCard(
+                modifier = Modifier.semantics {
+                    contentDescription = judul
+                    stateDescription = if (buka) "terbuka" else "tertutup"
+                },
+                onClick = { terbuka = if (buka) -1 else i },
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    LencanaNomor(i + 1)
+                    Text(
+                        text = judul,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = CokelatTua,
+                    )
+                    Icon(
+                        Icons.Rounded.ExpandMore,
+                        contentDescription = null,
+                        tint = Anggur,
+                        modifier = Modifier.size(24.dp).rotate(putar),
+                    )
+                }
+                AnimatedVisibility(
+                    visible = buka,
+                    enter = if (kurangiGerak) fadeIn(tween(0)) else expandVertically(tween(PAKARMotion.SEDANG, easing = PAKARMotion.TegasMelambat)) + fadeIn(tween(PAKARMotion.SEDANG)),
+                    exit = if (kurangiGerak) fadeOut(tween(0)) else shrinkVertically(tween(PAKARMotion.SINGKAT, easing = PAKARMotion.TegasMempercepat)) + fadeOut(tween(PAKARMotion.SINGKAT)),
+                ) {
+                    Text(
+                        text = isi,
+                        modifier = Modifier.padding(top = 10.dp, start = 44.dp),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = CokelatTua,
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** Tombol + lembar info gen BRCA1/BRCA2/TP53 (revisi R2, paritas aplikasi lama). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TombolInfoGen(modifier: Modifier = Modifier) {
+    var tampil by rememberSaveable { mutableStateOf(false) }
+    PAKARSecondaryButton(
+        text = "Info gen BRCA1, BRCA2, TP53",
+        onClick = { tampil = true },
+        modifier = modifier.fillMaxWidth(),
+    )
+    if (tampil) {
+        ModalBottomSheet(
+            onDismissRequest = { tampil = false },
+            sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+            containerColor = PutihKrem,
+        ) {
+            LembarInfoGenKonten()
+        }
+    }
+}
+
+@Composable
+fun LembarInfoGenKonten(modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = PAKARDimens.TepiLayar)
+            .padding(top = 8.dp, bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            text = "Mengenal gen BRCA1, BRCA2, dan TP53",
+            modifier = Modifier.semantics { heading() },
+            style = MaterialTheme.typography.headlineSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        Materi.infoGen.forEach { (gen, isi) ->
+            SectionCard {
+                Text(gen, style = MaterialTheme.typography.titleMedium, color = Anggur)
+                Text(isi, style = MaterialTheme.typography.bodyMedium, color = CokelatTua)
+            }
+        }
+        InfoNote(
+            text = "Memiliki mutasi gen tidak berarti pasti terkena kanker payudara. " +
+                "Bicarakan riwayat keluarga dan pilihan pemeriksaan dengan tenaga kesehatan.",
+        )
+    }
+}

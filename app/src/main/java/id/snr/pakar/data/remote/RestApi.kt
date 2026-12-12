@@ -52,7 +52,7 @@ class RestApi(private val http: HttpClient) {
         http.get("rest/v1/learning_progress") {
             bearerAuth(accessToken)
             parameter("user_id", "eq.$userId")
-            parameter("select", "module_id,completed_at")
+            parameter("select", "module_id,section_id,completed_at")
             parameter("order", "module_id.asc")
         }.pastikanBerhasil().body()
 

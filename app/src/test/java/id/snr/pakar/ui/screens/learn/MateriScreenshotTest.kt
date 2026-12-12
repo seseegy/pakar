@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
@@ -85,13 +84,13 @@ class MateriScreenshotTest {
 
     @Test
     fun beranda() = ambil("materi_beranda") {
-        DenganNavigasi(0) { HomeKonten("Siti Aminah", setOf(1), onMulaiBelajar = {}, onBukaModul = {}) }
+        DenganNavigasi(0) { HomeKonten("Siti Aminah", setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup"), onMulaiBelajar = {}, onBukaModul = {}) }
     }
 
     @Test
     @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
     fun berandaPenuh() = ambil("materi_beranda_penuh") {
-        HomeKonten("Siti Aminah Rahmawati Kusumaningrum", setOf(1, 2), onMulaiBelajar = {}, onBukaModul = {})
+        HomeKonten("Siti Aminah Rahmawati Kusumaningrum", setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko", "m2-faktor-lain"), onMulaiBelajar = {}, onBukaModul = {})
     }
 
     @Test
@@ -102,7 +101,7 @@ class MateriScreenshotTest {
 
     @Test
     fun daftarMateri() = ambil("materi_daftar") {
-        DenganNavigasi(1) { MaterialListKonten(setOf(1, 3), galat = null, onCobaLagi = {}, onBukaModul = {}) }
+        DenganNavigasi(1) { MaterialListKonten(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko", "m3-pengobatan-utama", "m3-terapi-hormon-target", "m3-jadwal-kontrol", "m3-komunikasi", "m3-dukungan-keluarga"), galat = null, onCobaLagi = {}, onBukaModul = {}) }
     }
 
     @Test
@@ -114,35 +113,81 @@ class MateriScreenshotTest {
     }
 
     @Composable
-    private fun Detail(id: Int, selesai: Boolean?) = MaterialDetailKonten(
+    private fun Overview(id: Int, selesai: Set<String>?) = MaterialOverviewKonten(
         modul = Materi.modul(id)!!,
         selesai = selesai,
-        gulir = rememberScrollState(),
+        galat = null,
         onKembali = {},
-        onTandai = {},
-        onLanjut = {},
-        labelLanjut = if (id < 4) "Lanjut ke Materi ${id + 1}" else "Kerjakan kuis",
+        onCobaLagi = {},
+        onBukaBagian = {},
     )
 
-    @Test
-    @Config(qualifiers = "w411dp-h2600dp-xxhdpi")
-    fun modul1Penuh() = ambil("materi_modul1_penuh") { Detail(1, selesai = true) }
+    @Composable
+    private fun Bagian(modulId: Int, bagianId: String, selesai: Set<String>?, akordeonTerbukaAwal: Int = -1) {
+        val modul = Materi.modul(modulId)!!
+        MaterialSectionKonten(
+            modul = modul,
+            bagian = Materi.bagian(modulId, bagianId)!!,
+            selesai = selesai,
+            menyimpan = false,
+            galatSimpan = null,
+            onKembali = {},
+            onBagianSebelumnya = {},
+            onSelesaiLanjut = {},
+            onBukaBagian = {},
+            akordeonTerbukaAwal = akordeonTerbukaAwal,
+        )
+    }
 
     @Test
-    @Config(qualifiers = "w411dp-h7000dp-xxhdpi")
-    fun modul2Penuh() = ambil("materi_modul2_penuh") { Detail(2, selesai = false) }
+    @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
+    fun overviewModul2Sebagian() = ambil("materi_overview_modul2") {
+        Overview(2, setOf("m2-faktor-risiko", "m2-faktor-lain"))
+    }
 
     @Test
-    @Config(qualifiers = "w411dp-h3600dp-xxhdpi")
-    fun modul3Penuh() = ambil("materi_modul3_penuh") { Detail(3, selesai = false) }
+    @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
+    fun overviewModul1Tuntas() = ambil("materi_overview_modul1_tuntas") {
+        Overview(1, setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup"))
+    }
 
     @Test
-    @Config(qualifiers = "w411dp-h3200dp-xxhdpi")
-    fun modul4Penuh() = ambil("materi_modul4_penuh") { Detail(4, selesai = false) }
+    fun bagianGen() = ambil("materi_bagian_gen") {
+        Bagian(1, "m1-gen-penyebab", setOf("m1-apa-itu"))
+    }
 
     @Test
-    @Config(qualifiers = "w411dp-h891dp-xxhdpi")
-    fun modul2FontBesar() = ambil("materi_modul2_font_besar", skalaFont = 1.3f) { Detail(2, selesai = null) }
+    @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
+    fun bagianTandaGejalaAkordeonTerbuka() = ambil("materi_bagian_gejala_akordeon") {
+        Bagian(2, "m2-tanda-gejala", setOf("m2-faktor-risiko", "m2-faktor-lain"), akordeonTerbukaAwal = 0)
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
+    fun bagianSadari() = ambil("materi_bagian_sadari") {
+        Bagian(2, "m2-sadari", setOf("m2-faktor-risiko", "m2-faktor-lain", "m2-tanda-gejala"))
+    }
+
+    @Test
+    fun bagianTerakhirModul4() = ambil("materi_bagian_terakhir") {
+        Bagian(4, "m4-istirahat", setOf("m4-pola-makan", "m4-aktivitas-fisik", "m4-mengelola-stres"))
+    }
+
+    @Test
+    fun bagianFontBesar() = ambil("materi_bagian_font_besar", skalaFont = 1.3f) {
+        Bagian(2, "m2-faktor-risiko", null)
+    }
+
+    @Test
+    fun lembarInfoGen() = ambil("materi_lembar_info_gen") {
+        PAKARBackground {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                Column(Modifier.background(PutihKrem, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))) {
+                    LembarInfoGenKonten()
+                }
+            }
+        }
+    }
 
     @Composable
     private fun PopUp(k: KeadaanPopUp) = PAKARBackground {

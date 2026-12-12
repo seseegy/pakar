@@ -139,7 +139,7 @@ class KuisScreenshotTest {
     fun pilTekanLagiUntukKeluar() = ambil("beranda_tekan_lagi") {
         CompositionLocalProvider(LocalRuangBawah provides TinggiNavigasiBawah) {
             Box(Modifier.fillMaxSize()) {
-                HomeKonten("Siti Aminah", setOf(1), {}, {})
+                HomeKonten("Siti Aminah", setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup"), {}, {})
                 PilTekanLagi(Modifier.align(Alignment.BottomCenter).padding(bottom = TinggiNavigasiBawah))
             }
         }

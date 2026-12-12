@@ -31,6 +31,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import id.snr.pakar.domain.Materi
 
 /** Tangkapan layar Tahap 5 (plan.md 4.10). Hasil: berkas PNG di app/build/outputs/roborazzi/ */
 @RunWith(RobolectricTestRunner::class)
@@ -76,7 +77,7 @@ class ProfilScreenshotTest {
 
     @Test
     fun progres() = ambil("profil_progress") {
-        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 2), kuisDikerjakan = true)), {}, {})
+        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko", "m2-faktor-lain"), kuisDikerjakan = true)), {}, {})
     }
 
     @Test
@@ -85,7 +86,7 @@ class ProfilScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h1500dp-xxhdpi")
     fun progresFontBesar() = ambil("profil_progress_font_besar", skalaFont = 1.3f) {
-        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 2, 3, 4), kuisDikerjakan = false)), {}, {})
+        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(Materi.semuaBagianId.toSet(), kuisDikerjakan = false)), {}, {})
     }
 
     @Test

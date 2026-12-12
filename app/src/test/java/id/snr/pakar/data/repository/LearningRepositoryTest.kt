@@ -39,36 +39,36 @@ class LearningRepositoryTest {
     }
 
     @Test
-    fun tandaiSelesaiMengirimUserIdDanModulId() = runBlocking {
+    fun tandaiSelesaiMengirimUserIdModulIdDanSectionId() = runBlocking {
         val (r, _) = repo { HttpStatusCode.Created to "" }
-        assertTrue(r.tandaiSelesai(2).isSuccess)
+        assertTrue(r.tandaiSelesai(2, "m2-sadari").isSuccess)
         val req = dicatat.single()
         assertEquals(HttpMethod.Post, req.method)
         assertEquals("/rest/v1/learning_progress", req.url.encodedPath)
-        assertEquals("""{"user_id":"u1","module_id":2}""", badan(req))
+        assertEquals("""{"user_id":"u1","module_id":2,"section_id":"m2-sadari"}""", badan(req))
         assertEquals("Bearer akses", req.headers[HttpHeaders.Authorization])
-        assertEquals(setOf(2), r.selesai.value)
+        assertEquals(setOf("m2-sadari"), r.selesai.value)
     }
 
     @Test
     fun barisSudahAdaDianggapBerhasil() = runBlocking {
         val (r, _) = repo { HttpStatusCode.Conflict to """{"code":"23505","message":"duplicate key"}""" }
-        assertTrue(r.tandaiSelesai(1).isSuccess)
-        assertEquals(setOf(1), r.selesai.value)
+        assertTrue(r.tandaiSelesai(1, "m1-apa-itu").isSuccess)
+        assertEquals(setOf("m1-apa-itu"), r.selesai.value)
     }
 
     @Test
     fun gagalJaringanTidakMenandai() = runBlocking {
         val (r, _) = repo { throw java.io.IOException("tidak ada jaringan") }
-        assertTrue(r.tandaiSelesai(3).exceptionOrNull() is GalatAkun.TanpaKoneksi)
+        assertTrue(r.tandaiSelesai(3, "m3-komunikasi").exceptionOrNull() is GalatAkun.TanpaKoneksi)
         assertEquals(null, r.selesai.value)
     }
 
     @Test
-    fun muatMembacaModulSelesaiMilikSendiri() = runBlocking {
-        val (r, _) = repo { HttpStatusCode.OK to """[{"module_id":1},{"module_id":3}]""" }
-        assertEquals(setOf(1, 3), r.muat().getOrThrow())
-        assertEquals("user_id=eq.u1&select=module_id%2Ccompleted_at&order=module_id.asc", dicatat.single().url.encodedQuery)
+    fun muatMembacaBagianSelesaiMilikSendiri() = runBlocking {
+        val (r, _) = repo { HttpStatusCode.OK to """[{"module_id":1,"section_id":"m1-apa-itu"},{"module_id":3,"section_id":"m3-komunikasi"}]""" }
+        assertEquals(setOf("m1-apa-itu", "m3-komunikasi"), r.muat().getOrThrow())
+        assertEquals("user_id=eq.u1&select=module_id%2Csection_id%2Ccompleted_at&order=module_id.asc", dicatat.single().url.encodedQuery)
     }
 
     @Test

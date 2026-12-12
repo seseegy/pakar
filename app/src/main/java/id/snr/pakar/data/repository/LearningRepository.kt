@@ -15,11 +15,13 @@ import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import id.snr.pakar.domain.Materi
 
 /**
- * Progres materi (plan.md 3.5): modul yang sudah diselesaikan pasien, dari tabel
- * learning_progress. Satu baris per modul per pasien; hasil terakhir disimpan di
- * [selesai] agar Beranda, daftar materi, dan detail menampilkan tanda yang sama.
+ * Progres materi (revisi R2): bagian yang sudah diselesaikan pasien, dari tabel
+ * learning_progress. Satu baris per bagian per pasien (17 section_id); hasil
+ * terakhir disimpan di [selesai] agar Beranda, daftar materi, overview, dan
+ * detail bagian menampilkan tanda yang sama.
  */
 /** Satu pengerjaan kuis yang sudah tersimpan. */
 data class HasilKuis(
@@ -42,34 +44,37 @@ class LearningRepository(
     /** Hasil kuis yang baru dikirim, untuk layar Hasil Kuis. */
     val hasilTerakhir: StateFlow<HasilKuis?> = _hasilTerakhir.asStateFlow()
 
-    private val _selesai = MutableStateFlow<Set<Int>?>(null)
+    private val _selesai = MutableStateFlow<Set<String>?>(null)
 
-    /** Id modul yang sudah selesai; null bila belum pernah dimuat. */
-    val selesai: StateFlow<Set<Int>?> = _selesai.asStateFlow()
+    /** section_id bagian yang sudah selesai; null bila belum pernah dimuat. */
+    val selesai: StateFlow<Set<String>?> = _selesai.asStateFlow()
 
     /** Memuat ulang progres dari server. */
-    suspend fun muat(): Result<Set<Int>> = auth.jalankanAman {
+    suspend fun muat(): Result<Set<String>> = auth.jalankanAman {
         val id = auth.idPengguna()
         val hasil = auth.denganToken { token -> restApi.ambilProgres(token, id) }
-            .map { it.moduleId }
+            .map { it.sectionId }
             .toSet()
         _selesai.value = hasil
         hasil
     }
 
     /**
-     * Menandai modul selesai (dipanggil dari tombol pada pop-up "Materi sudah selesai
-     * dibaca"). Bila baris sudah ada (409, kunci unik user_id+module_id), dianggap berhasil.
+     * Menandai satu bagian selesai (tombol "Selesai & Lanjut" di detail bagian).
+     * Bila baris sudah ada (409, kunci unik user_id+section_id), dianggap berhasil.
      */
-    suspend fun tandaiSelesai(modulId: Int): Result<Unit> = auth.jalankanAman {
+    suspend fun tandaiSelesai(modulId: Int, bagianId: String): Result<Unit> = auth.jalankanAman {
         require(modulId in 1..4) { "module_id harus 1–4" }
+        require(bagianId in Materi.semuaBagianId) { "section_id tidak dikenal: $bagianId" }
         val id = auth.idPengguna()
         try {
-            auth.denganToken { token -> restApi.tambahProgres(token, LearningProgressInsertDto(id, modulId)) }
+            auth.denganToken { token ->
+                restApi.tambahProgres(token, LearningProgressInsertDto(id, modulId, bagianId))
+            }
         } catch (e: ApiException) {
             if (e.status != 409) throw e
         }
-        _selesai.value = (_selesai.value ?: emptySet()) + modulId
+        _selesai.value = (_selesai.value ?: emptySet()) + bagianId
     }
 
     /** Membuat id untuk satu pengerjaan; id yang sama dipakai ulang saat "Coba lagi". */

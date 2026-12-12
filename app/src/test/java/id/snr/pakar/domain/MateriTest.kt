@@ -30,7 +30,8 @@ class MateriTest {
     private fun semuaTeks(m: Modul): List<String> = buildList {
         add(m.judul)
         m.bagian.forEach { b ->
-            b.judul?.let(::add)
+            // Judul dan ringkasan bagian adalah teks antarmuka (flaky.md 31),
+            // bukan isi verbatim; yang dijaga dokumen adalah isi bloknya.
             b.isi.forEach { blok ->
                 when (blok) {
                     is Blok.Paragraf -> add(blok.teks)
@@ -39,6 +40,9 @@ class MateriTest {
                     is Blok.Kartu -> blok.kartu.forEach { (j, i) -> add(j); add(i) }
                     is Blok.Catatan -> add(blok.teks)
                     is Blok.Sumber -> add(blok.teks)
+                    // Judul akordeon verbatim dokumen; penjelasannya pendamping antarmuka.
+                    is Blok.Akordeon -> blok.butir.forEach { (judul, _) -> add(judul) }
+                    Blok.InfoGen -> Unit
                     is Blok.Ilustrasi -> Unit
                 }
             }
@@ -52,6 +56,59 @@ class MateriTest {
             listOf("Kenali Kanker Payudara", "Kenali Kondisimu", "Perawatan dan Dukungan", "Gaya Hidup dan Kesejahteraan"),
             Materi.semua.map { it.judul },
         )
+    }
+
+    @Test
+    fun tujuhBelasBagianSesuaiMigration() {
+        // section_id dikunci migration 20261212143000 (revisi R0/R2): 3/5/5/4.
+        assertEquals(listOf(3, 5, 5, 4), Materi.semua.map { it.bagian.size })
+        assertEquals(
+            listOf(
+                "m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup",
+                "m2-faktor-risiko", "m2-faktor-lain", "m2-tanda-gejala",
+                "m2-sadari", "m2-kapan-konsultasi",
+                "m3-pengobatan-utama", "m3-terapi-hormon-target",
+                "m3-jadwal-kontrol", "m3-komunikasi", "m3-dukungan-keluarga",
+                "m4-pola-makan", "m4-aktivitas-fisik", "m4-mengelola-stres",
+                "m4-istirahat",
+            ),
+            Materi.semuaBagianId,
+        )
+        assertEquals(17, Materi.totalBagian)
+    }
+
+    @Test
+    fun lanjutKeBagianBerikutnyaYangBelumSelesai() {
+        val m2 = Materi.semua[1]
+        val kini = m2.bagian[0]
+        // Belum ada yang selesai selain kini: maju ke bagian kedua.
+        assertEquals("m2-faktor-lain", Materi.bagianBerikutnya(m2, kini, setOf(kini.id))?.id)
+        // Bagian kedua sudah selesai: lewati ke yang belum.
+        assertEquals(
+            "m2-sadari",
+            Materi.bagianBerikutnya(m2, kini, setOf(kini.id, "m2-faktor-lain", "m2-tanda-gejala"))?.id,
+        )
+        // Yang tersisa hanya di belakang: kembali ke situ.
+        val terakhir = m2.bagian.last()
+        assertEquals(
+            "m2-faktor-risiko",
+            Materi.bagianBerikutnya(m2, terakhir, Materi.semuaBagianId.toSet() - "m2-faktor-risiko")?.id,
+        )
+        // Modul tuntas di bagian terakhir: null = pop-up selesai.
+        assertEquals(null, Materi.bagianBerikutnya(m2, terakhir, Materi.semuaBagianId.toSet()))
+        // Modul tuntas, membaca ulang dari tengah: lanjut urut.
+        assertEquals("m2-faktor-lain", Materi.bagianBerikutnya(m2, kini, Materi.semuaBagianId.toSet())?.id)
+        assertTrue(Materi.modulSelesai(m2, m2.bagian.map { it.id }.toSet()))
+        assertEquals("m2-sadari", Materi.bagianPertamaBelumSelesai(
+            m2, setOf("m2-faktor-risiko", "m2-faktor-lain", "m2-tanda-gejala"))?.id)
+    }
+
+    @Test
+    fun akordeonTujuhTandaGejala() {
+        val gejala = Materi.bagian(2, "m2-tanda-gejala")!!.isi
+            .filterIsInstance<Blok.Akordeon>().single()
+        assertEquals(7, gejala.butir.size)
+        assertEquals(3, Materi.infoGen.size)
     }
 
     @Test

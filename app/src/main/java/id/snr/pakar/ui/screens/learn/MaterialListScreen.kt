@@ -62,7 +62,7 @@ fun MaterialListScreen(onBukaModul: (Int) -> Unit) {
 
 @Composable
 fun MaterialListKonten(
-    selesai: Set<Int>?,
+    selesai: Set<String>?,
     galat: String?,
     onCobaLagi: () -> Unit,
     onBukaModul: (Int) -> Unit,
@@ -80,18 +80,18 @@ fun MaterialListKonten(
                     .padding(top = 8.dp, bottom = PAKARDimens.AntarBagian + LocalRuangBawah.current),
                 verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarKartu + 4.dp),
             ) {
-                val jumlah = selesai?.size
+                val jumlah = selesai?.count { it in Materi.semuaBagianId }
                 SectionCard(overline = "Progres materi", modifier = Modifier.munculBerurutan(0)) {
                     Text(
                         text = when {
-                            jumlah != null -> "$jumlah dari ${Materi.semua.size} materi selesai dibaca"
+                            jumlah != null -> "$jumlah dari ${Materi.totalBagian} bagian selesai dibaca"
                             galat != null -> "Progres belum bisa dimuat"
                             else -> "Memuat progres…"
                         },
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Spacer(Modifier.height(4.dp))
-                    BilahProgres(nilai = (jumlah ?: 0) / Materi.semua.size.toFloat())
+                    BilahProgres(nilai = (jumlah ?: 0) / Materi.totalBagian.toFloat())
                     Text(
                         text = "Baca tiap materi sampai selesai. Kamu boleh membacanya berulang kali.",
                         style = MaterialTheme.typography.bodyMedium,
@@ -105,7 +105,7 @@ fun MaterialListKonten(
                 Materi.semua.forEachIndexed { i, modul ->
                     KartuModulBesar(
                         modul = modul,
-                        selesai = selesai?.contains(modul.id),
+                        jumlahSelesai = selesai?.let { Materi.jumlahSelesai(modul, it) },
                         tampilkanStatus = !(galat != null && selesai == null),
                         onBuka = { onBukaModul(modul.id) },
                         modifier = Modifier.munculBerurutan(i + 1),

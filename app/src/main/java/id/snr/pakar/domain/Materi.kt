@@ -35,15 +35,34 @@ sealed interface Blok {
 
     /** Baris sumber di akhir modul. */
     data class Sumber(val teks: String) : Blok
+
+    /** Akordeon tanda gejala: judul verbatim dokumen, penjelasan pendamping antarmuka. */
+    data class Akordeon(val butir: List<Pair<String, String>>) : Blok
+
+    /** Tombol membuka lembar info gen BRCA1/BRCA2/TP53 (paritas aplikasi lama). */
+    data object InfoGen : Blok
 }
 
-/** Satu bagian materi: judul opsional dan isinya. */
-data class Bagian(val judul: String?, val isi: List<Blok>)
+/**
+ * Satu bagian materi (next-next, revisi R2): satu layar per bagian.
+ * [id] adalah learning_progress.section_id di server; dikunci migration
+ * 20261212143000 dan tidak boleh diganti setelah data pasien masuk.
+ * [judul] dan [ringkasan] adalah teks antarmuka; isi verbatim ada di [isi].
+ */
+data class Bagian(
+    val id: String,
+    val judul: String,
+    val ringkasan: String,
+    @DrawableRes val ilustrasi: Int,
+    val keteranganIlustrasi: String,
+    val isi: List<Blok>,
+)
 
 /** Satu modul materi. [id] sama dengan learning_progress.module_id (1–4). */
 data class Modul(
     val id: Int,
     val judul: String,
+    val subjudul: String,
     @DrawableRes val ilustrasi: Int,
     val keteranganIlustrasi: String,
     val bagian: List<Bagian>,
@@ -57,11 +76,16 @@ object Materi {
     val KenaliKankerPayudara = Modul(
         id = 1,
         judul = "Kenali Kanker Payudara",
+        subjudul = "Apa itu kanker payudara, peran gen, dan dampaknya terhadap kualitas hidup",
         ilustrasi = R.drawable.img_medical_anatomy,
         keteranganIlustrasi = "Ilustrasi penampang jaringan payudara dan sel",
         bagian = listOf(
             Bagian(
+                id = "m1-apa-itu",
                 judul = "Apa itu kanker payudara?",
+                ringkasan = "Keganasan dari jaringan payudara, terutama epitel duktus dan lobulus.",
+                ilustrasi = R.drawable.img_medical_anatomy,
+                keteranganIlustrasi = "Ilustrasi penampang jaringan payudara dan sel",
                 isi = listOf(
                     Blok.Paragraf(
                         "Kanker payudara merupakan keganasan yang berasal dari jaringan payudara, " +
@@ -70,16 +94,30 @@ object Materi {
                             "abnormal tersebut membentuk massa tumor, menginvasi jaringan sekitar, serta " +
                             "menyebar ke organ lain melalui pembuluh limfe dan darah (metastasis).",
                     ),
+                ),
+            ),
+            Bagian(
+                id = "m1-gen-penyebab",
+                judul = "Gen dan faktor penyebab",
+                ringkasan = "Penyakit multifaktorial: gen BRCA1, BRCA2, TP53, lingkungan, dan pola makan.",
+                ilustrasi = R.drawable.img_clay_kenali_kondisi,
+                keteranganIlustrasi = "Perempuan berhijab membaca lembar informasi kesehatan",
+                isi = listOf(
                     Blok.Paragraf(
                         "Kanker payudara merupakan penyakit multifaktorial yang dipengaruhi faktor " +
                             "genetik, seperti mutasi gen BRCA1, BRCA2, dan TP53, faktor lingkungan, serta " +
                             "pola makan. Kanker payudara juga merupakan kanker yang paling sering dialami " +
                             "perempuan dan menjadi salah satu penyebab utama kematian akibat kanker di dunia",
                     ),
+                    Blok.InfoGen,
                 ),
             ),
             Bagian(
+                id = "m1-kualitas-hidup",
                 judul = "Bagaimana Dampak Kanker Payudara terhadap Kualitas Hidup Pasien?",
+                ringkasan = "Dampak fisik, psikologis, dan sosial bagi pasien.",
+                ilustrasi = R.drawable.img_care_consultation,
+                keteranganIlustrasi = "Tenaga kesehatan berkonsultasi dengan pasien",
                 isi = listOf(
                     Blok.Paragraf(
                         "Kanker payudara tidak hanya berdampak pada kondisi fisik, tetapi juga pada " +
@@ -98,11 +136,16 @@ object Materi {
     val KenaliKondisimu = Modul(
         id = 2,
         judul = "Kenali Kondisimu",
+        subjudul = "Faktor risiko, tanda gejala, SADARI, dan kapan perlu konsultasi",
         ilustrasi = R.drawable.img_clay_kenali_kondisi,
         keteranganIlustrasi = "Perempuan berhijab membaca lembar informasi kesehatan",
         bagian = listOf(
             Bagian(
+                id = "m2-faktor-risiko",
                 judul = "Apa Saja Faktor Risiko Kanker Payudara?",
+                ringkasan = "Riwayat keluarga, kontrasepsi hormonal, menyusui, dan usia menarche dini.",
+                ilustrasi = R.drawable.img_clay_kenali_kondisi,
+                keteranganIlustrasi = "Perempuan berhijab membaca lembar informasi kesehatan",
                 isi = listOf(
                     Blok.Paragraf(
                         "Kanker payudara dapat dipengaruhi oleh berbagai faktor, baik genetik, " +
@@ -130,6 +173,16 @@ object Materi {
                                 "hormon estrogen lebih awal sehingga berlangsung lebih lama (Sofa et al., 2024).",
                         ),
                     ),
+                    Blok.InfoGen,
+                ),
+            ),
+            Bagian(
+                id = "m2-faktor-lain",
+                judul = "Faktor hormonal, reproduksi, dan gaya hidup",
+                ringkasan = "Faktor lain yang perlu kamu kenali, sebagian bisa diubah.",
+                ilustrasi = R.drawable.img_clay_lifestyle_activity,
+                keteranganIlustrasi = "Perempuan berjalan kaki di taman",
+                isi = listOf(
                     Blok.Daftar(
                         judul = "Faktor hormonal dan reproduksi",
                         butir = listOf(
@@ -156,17 +209,29 @@ object Materi {
                 ),
             ),
             Bagian(
+                id = "m2-tanda-gejala",
                 judul = "Tanda dan gejala",
+                ringkasan = "Perubahan payudara yang perlu diperhatikan.",
+                ilustrasi = R.drawable.img_medical_anatomy,
+                keteranganIlustrasi = "Ilustrasi penampang jaringan payudara dan sel",
                 isi = listOf(
-                    Blok.Daftar(
-                        judul = "Perubahan payudara yang perlu diperhatikan:",
-                        butir = listOf(
-                            "Benjolan pada payudara",
-                            "Ukuran, bentuk atau kesimetrisan berubah",
-                            "Puting tertarik ke dalam",
-                            "Cairan keluar dari puting",
-                            "Kulit memerah, berkerut, atau seperti kulit jeruk",
-                            "Nyeri pada payudara.",
+                    Blok.Paragraf("Perubahan payudara yang perlu diperhatikan:"),
+                    Blok.Akordeon(
+                        listOf(
+                            "Benjolan pada payudara" to
+                                "Benjolan baru pada payudara atau ketiak perlu diperiksa ke tenaga kesehatan.",
+                            "Ukuran, bentuk atau kesimetrisan berubah" to
+                                "Perubahan ukuran atau bentuk salah satu payudara yang tidak biasa perlu diperhatikan.",
+                            "Puting tertarik ke dalam" to
+                                "Puting yang tertarik ke dalam, padahal sebelumnya tidak, adalah tanda yang perlu dikonsultasikan.",
+                            "Cairan keluar dari puting" to
+                                "Cairan yang keluar dari puting saat tidak menyusui perlu segera diperiksa.",
+                            "Kulit memerah, berkerut, atau seperti kulit jeruk" to
+                                "Perubahan kulit payudara seperti memerah, berkerut, atau bertekstur seperti kulit jeruk perlu diperiksa.",
+                            "Nyeri pada payudara." to
+                                "Nyeri pada payudara yang menetap sebaiknya dikonsultasikan ke tenaga kesehatan.",
+                            "Bengkak atau luka yang tidak kunjung sembuh" to
+                                "Bengkak atau luka pada payudara yang tidak kunjung sembuh perlu segera diperiksa.",
                         ),
                     ),
                     Blok.Catatan(
@@ -176,9 +241,12 @@ object Materi {
                 ),
             ),
             Bagian(
+                id = "m2-sadari",
                 judul = "Pemeriksaan Payudara Sendiri (SADARI)",
+                ringkasan = "Melihat dan meraba payudara sendiri secara rutin.",
+                ilustrasi = R.drawable.img_clay_sadari,
+                keteranganIlustrasi = "Perempuan melakukan SADARI di depan cermin",
                 isi = listOf(
-                    Blok.Ilustrasi(R.drawable.img_clay_sadari, "Perempuan melakukan SADARI di depan cermin"),
                     Blok.Paragraf(
                         "SADARI Adalah melihat dan meraba payudara sendiri secara rutin. Dengan SADARI, " +
                             "kamu mengenal kondisi payudaramu yang normal sehingga lebih mudah menyadari " +
@@ -197,7 +265,11 @@ object Materi {
                 ),
             ),
             Bagian(
+                id = "m2-kapan-konsultasi",
                 judul = "Kapan perlu konsultasi",
+                ringkasan = "Tanda yang membuatmu harus segera menemui tenaga kesehatan.",
+                ilustrasi = R.drawable.img_care_consultation,
+                keteranganIlustrasi = "Tenaga kesehatan berkonsultasi dengan pasien",
                 isi = listOf(
                     Blok.Daftar(
                         judul = "Segera temui tenaga Kesehatan (puskesmas, klinik, atau rumah sakit) bila " +
@@ -223,35 +295,52 @@ object Materi {
     val PerawatanDanDukungan = Modul(
         id = 3,
         judul = "Perawatan dan Dukungan",
+        subjudul = "Pengobatan, jadwal kontrol, komunikasi, dan dukungan keluarga",
         ilustrasi = R.drawable.img_care_consultation,
         keteranganIlustrasi = "Tenaga kesehatan berkonsultasi dengan pasien",
         bagian = listOf(
             Bagian(
-                judul = null,
+                id = "m3-pengobatan-utama",
+                judul = "Jenis pengobatan: operasi, kemoterapi, terapi sinar",
+                ringkasan = "Tiga pengobatan utama kanker payudara.",
+                ilustrasi = R.drawable.img_care_consultation,
+                keteranganIlustrasi = "Tenaga kesehatan berkonsultasi dengan pasien",
                 isi = listOf(
                     Blok.Paragraf(
                         "Kenali jenis pengobatan kanker payudara serta cara menjalani jadwal, kontrol, " +
                             "dan komunikasi dengan tenaga Kesehatan",
                     ),
-                ),
-            ),
-            Bagian(
-                judul = "Jenis pengobatan",
-                isi = listOf(
                     Blok.Kartu(
                         listOf(
                             "Operasi" to "Pembedahan untuk mengangkat jaringan kanker.",
                             "Kemoterapi" to "Pemberian obat untuk membunuh atau menghambat pertumbuhan sel kanker.",
                             "Terapi sinar" to "Penggunaan sinar (radiasi) untuk menghancurkan sel kanker pada area tertentu.",
-                            "Terapi hormon" to "Pengobatan untuk menghambat hormon yang membantu pertumbuhan sel kanker.",
-                            "Terapi target" to "Obat yang bekerja menyasar bagian tertentu sel kanker.",
                         ),
                     ),
                     Blok.Catatan("Pilihan pengobatan disesuaikan dengan kondisi tiap pasien."),
                 ),
             ),
             Bagian(
+                id = "m3-terapi-hormon-target",
+                judul = "Terapi hormon dan terapi target",
+                ringkasan = "Pengobatan yang menghambat hormon dan menyasar sel kanker.",
+                ilustrasi = R.drawable.img_medical_anatomy,
+                keteranganIlustrasi = "Ilustrasi penampang jaringan payudara dan sel",
+                isi = listOf(
+                    Blok.Kartu(
+                        listOf(
+                            "Terapi hormon" to "Pengobatan untuk menghambat hormon yang membantu pertumbuhan sel kanker.",
+                            "Terapi target" to "Obat yang bekerja menyasar bagian tertentu sel kanker.",
+                        ),
+                    ),
+                ),
+            ),
+            Bagian(
+                id = "m3-jadwal-kontrol",
                 judul = "Jadwal pengobatan dan control rutin",
+                ringkasan = "Patuhi jadwal pengobatan dan lakukan kontrol rutin.",
+                ilustrasi = R.drawable.img_guide_support,
+                keteranganIlustrasi = "Perempuan mendapat dukungan saat belajar memakai aplikasi",
                 isi = listOf(
                     Blok.Kartu(
                         listOf(
@@ -262,11 +351,28 @@ object Materi {
                 ),
             ),
             Bagian(
+                id = "m3-komunikasi",
                 judul = "Komunikasi dengan tenaga kesehatan",
+                ringkasan = "Jangan ragu bertanya dan menyampaikan keluhan.",
+                ilustrasi = R.drawable.img_care_consultation,
+                keteranganIlustrasi = "Tenaga kesehatan berkonsultasi dengan pasien",
                 isi = listOf(
                     Blok.Kartu(
                         listOf(
                             "Komunikasi dengan tenaga kesehatan" to "Jangan ragu bertanya dan menyampaikan keluhan.",
+                        ),
+                    ),
+                ),
+            ),
+            Bagian(
+                id = "m3-dukungan-keluarga",
+                judul = "Dukungan keluarga",
+                ringkasan = "Ajak keluarga mendampingi agar kamu tidak menjalaninya sendiri.",
+                ilustrasi = R.drawable.img_guide_support,
+                keteranganIlustrasi = "Perempuan mendapat dukungan saat belajar memakai aplikasi",
+                isi = listOf(
+                    Blok.Kartu(
+                        listOf(
                             "Dukungan keluarga" to "Ajak keluarga mendampingi agar kamu tidak menjalaninya sendiri.",
                         ),
                     ),
@@ -279,26 +385,37 @@ object Materi {
     val GayaHidup = Modul(
         id = 4,
         judul = "Gaya Hidup dan Kesejahteraan",
+        subjudul = "Pola makan, aktivitas fisik, mengelola stres, dan istirahat",
         ilustrasi = R.drawable.img_clay_lifestyle_nutrition,
         keteranganIlustrasi = "Semangkuk sayur, buah, dan biji-bijian dengan segelas air",
         bagian = listOf(
             Bagian(
+                id = "m4-pola-makan",
                 judul = "Pola makan yang sehat",
+                ringkasan = "Sayur, buah, dan protein; kurangi lemak dan cepat saji.",
+                ilustrasi = R.drawable.img_clay_lifestyle_nutrition,
+                keteranganIlustrasi = "Semangkuk sayur, buah, dan biji-bijian dengan segelas air",
                 isi = listOf(
                     Blok.Paragraf("Banyak makan sayur, buah, dan protein. Kurangi makanan tinggi lemak dan cepat saji."),
                 ),
             ),
             Bagian(
+                id = "m4-aktivitas-fisik",
                 judul = "Aktivitas fisik",
+                ringkasan = "Olahraga ringan rutin sesuai kemampuan.",
+                ilustrasi = R.drawable.img_clay_lifestyle_activity,
+                keteranganIlustrasi = "Perempuan berjalan kaki di taman",
                 isi = listOf(
-                    Blok.Ilustrasi(R.drawable.img_clay_lifestyle_activity, "Perempuan berjalan kaki di taman"),
                     Blok.Paragraf("Olahraga tingan rutin sesuai kemampuan, seperti berjalan kaki."),
                 ),
             ),
             Bagian(
+                id = "m4-mengelola-stres",
                 judul = "Mengelola stress",
+                ringkasan = "Tarik napas dalam, beribadah, berbagi cerita.",
+                ilustrasi = R.drawable.img_clay_lifestyle_stress,
+                keteranganIlustrasi = "Perempuan duduk tenang sambil menarik napas",
                 isi = listOf(
-                    Blok.Ilustrasi(R.drawable.img_clay_lifestyle_stress, "Perempuan duduk tenang sambil menarik napas"),
                     Blok.Paragraf(
                         "Cara mengelola stress seperti tarik napas dalam, beribadah, atau berbagi cerita " +
                             "dengan keluarga atau teman",
@@ -306,9 +423,12 @@ object Materi {
                 ),
             ),
             Bagian(
+                id = "m4-istirahat",
                 judul = "Istirahat yang cukup",
+                ringkasan = "Tidur cukup dan teratur untuk pemulihan tubuh.",
+                ilustrasi = R.drawable.img_clay_lifestyle_rest,
+                keteranganIlustrasi = "Kamar tidur yang tenang di malam hari",
                 isi = listOf(
-                    Blok.Ilustrasi(R.drawable.img_clay_lifestyle_rest, "Kamar tidur yang tenang di malam hari"),
                     Blok.Paragraf("Tidur cukup dan teratur untuk membantu pemulihan tubuh."),
                     Blok.Catatan("Hidup sehat membantu proses pengobatan dan meningkatkan kualitas hidup."),
                     Blok.Sumber("Sumber: Sofa et al. (2024)."),
@@ -321,6 +441,49 @@ object Materi {
     val semua: List<Modul> = listOf(KenaliKankerPayudara, KenaliKondisimu, PerawatanDanDukungan, GayaHidup)
 
     fun modul(id: Int): Modul? = semua.firstOrNull { it.id == id }
+
+    fun bagian(modulId: Int, bagianId: String): Bagian? =
+        modul(modulId)?.bagian?.firstOrNull { it.id == bagianId }
+
+    /** Seluruh section_id, urut modul lalu bagian (17 bagian: 3/5/5/4). */
+    val semuaBagianId: List<String> get() = semua.flatMap { m -> m.bagian.map { it.id } }
+
+    val totalBagian: Int get() = semua.sumOf { it.bagian.size }
+
+    /** Jumlah bagian modul yang sudah selesai. */
+    fun jumlahSelesai(modul: Modul, selesai: Set<String>): Int = modul.bagian.count { it.id in selesai }
+
+    fun modulSelesai(modul: Modul, selesai: Set<String>): Boolean =
+        modul.bagian.all { it.id in selesai }
+
+    /** Bagian pertama modul yang belum selesai; null bila modul tuntas. */
+    fun bagianPertamaBelumSelesai(modul: Modul, selesai: Set<String>): Bagian? =
+        modul.bagian.firstOrNull { it.id !in selesai }
+
+    /**
+     * Tujuan "Selesai & Lanjut" dari [kini]: bagian belum selesai berikutnya
+     * (setelah kini, lalu dari awal modul bila yang tersisa di belakang);
+     * bila modul sudah tuntas, bagian sesudah kini untuk membaca ulang.
+     * Null berarti kini bagian terakhir dan modul tuntas: tampilkan pop-up.
+     */
+    fun bagianBerikutnya(modul: Modul, kini: Bagian, selesai: Set<String>): Bagian? {
+        val i = modul.bagian.indexOf(kini)
+        val belum = modul.bagian.filter { it.id !in selesai }
+        if (belum.isNotEmpty()) {
+            return belum.firstOrNull { modul.bagian.indexOf(it) > i } ?: belum.first()
+        }
+        return modul.bagian.getOrNull(i + 1)
+    }
+
+    /** Lembar info gen (paritas aplikasi lama; teks pendamping antarmuka). */
+    val infoGen: List<Pair<String, String>> = listOf(
+        "BRCA1" to "Gen penekan tumor. Mutasinya meningkatkan risiko kanker " +
+            "payudara dan dapat diturunkan dalam keluarga.",
+        "BRCA2" to "Gen penekan tumor lain yang berperan memperbaiki kerusakan DNA. " +
+            "Mutasinya juga meningkatkan risiko kanker payudara.",
+        "TP53" to "Gen penjaga genom yang mengatur pertumbuhan sel. Mutasinya " +
+            "berkaitan dengan pertumbuhan sel yang tidak terkendali.",
+    )
 }
 
 /** Tata cara penggunaan (dokumen: tabel "Tata Cara Penggunaan"), tampil di Panduan dan Beranda. */
