@@ -1269,3 +1269,11 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   workflow Rilis APK dan verifikasi ukuran/tanda tangan/checksum. Uji HP, DJKI,
   merge main, migration modul 1 live, dan cleanup akun contoh tetap penunggu
   pemilik (flaky butir 57, 58, 61).
+- **R7 persiapan terverifikasi 2026-12-12:** commit `d7df9d7`; CI branch `muse`
+  run 48967220270 sukses (unit test termasuk audit layar, lint, build debug).
+  Golden `profil_google` dibaca: menu Ganti kata sandi tidak tampil untuk pasien
+  Google, layout rapi tanpa teks terpotong. Tangkapan layar contoh ciptaan
+  diganti 25 layar golden build ini (720 px, layar panjang dipotong setinggi
+  layar HP) dan PDF draf contoh ciptaan dibuat ulang: 22 halaman, 3,66 MB,
+  versi 1.2.0, nama pencipta/pemegang tetap placeholder. Berikutnya menerbitkan
+  APK rilis `1.2.0` dari branch `muse`.

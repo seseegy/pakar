@@ -173,7 +173,7 @@ def main() -> int:
     ap.add_argument("--pemegang", default="[NAMA LENGKAP PEMEGANG HAK CIPTA]")
     ap.add_argument("--tangkapan", default=str(AKAR / "docs/hak-cipta/tangkapan-layar"))
     ap.add_argument("--keluaran", default=str(AKAR / "docs/hak-cipta/contoh_ciptaan_PAKAR.pdf"))
-    ap.add_argument("--versi", default="1.0.0")
+    ap.add_argument("--versi", default="1.2.0")
     ap.add_argument("--tahun", default=str(datetime.date.today().year))
     ap.add_argument("--font-kode", default=None, help="berkas TTF huruf monospace (opsional)")
     a = ap.parse_args()
@@ -231,11 +231,14 @@ def main() -> int:
         "PAKAR adalah program komputer berupa aplikasi Android (Kotlin, Jetpack Compose) untuk edukasi kanker "
         "payudara dalam penelitian di Universitas Muhammadiyah PKU Surakarta. Data tersimpan di server Supabase "
         "(PostgreSQL) dengan pembatas akses per baris (Row Level Security).",
-        "Fitur pasien: pendaftaran dengan persetujuan penggunaan data, empat modul materi dengan penanda selesai, "
-        "kuis 14 pernyataan Benar/Salah dengan perhitungan skor dan kategori, riwayat kuis, progres belajar, dan "
-        "ekspor hasil kuis ke PDF.",
-        "Fitur peneliti (admin): dashboard ringkasan seluruh pasien, pencarian dan penyaringan, detail jawaban kuis "
-        "tiap pasien, dan ekspor data ke CSV.",
+        "Fitur pasien: pendaftaran email atau Google dengan persetujuan penggunaan data, reset kata sandi lewat "
+        "tautan email yang membuka aplikasi, empat modul materi (18 bagian) yang dibaca satu bagian per layar "
+        "secara berurutan dengan progres per bagian, kuis 14 pernyataan Benar/Salah satu per layar dengan "
+        "perhitungan skor dan kategori oleh server, lembar jawaban, riwayat kuis dan pembelajaran, ekspor hasil "
+        "kuis ke PDF, bagikan aplikasi, dan 13 sumber referensi yang dapat dicari.",
+        "Fitur peneliti (admin): dashboard ringkasan seluruh pasien, pencarian dan penyaringan, detail progres "
+        "per bagian dan jawaban kuis tiap pasien, dan ekspor data ke CSV dengan skor pengerjaan pertama untuk "
+        "analisis.",
     ]:
         cerita.append(Paragraph(inline(t), s["isi"]))
 
