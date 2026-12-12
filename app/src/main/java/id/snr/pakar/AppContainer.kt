@@ -12,6 +12,9 @@ import io.ktor.client.engine.android.Android
 
 /** Penyusun objek bersama aplikasi (tanpa pustaka injeksi dependensi). */
 class AppContainer(context: Context) {
+    /** Context aplikasi (bukan Activity), untuk menulis berkas ekspor. */
+    val konteks: Context = context.applicationContext
+
     private val config = SupabaseConfig.dariBuildConfig()
     private val http by lazy { buatHttpClient(config, Android.create()) }
 

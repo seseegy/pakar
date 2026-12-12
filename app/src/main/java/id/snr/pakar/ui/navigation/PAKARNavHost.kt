@@ -28,6 +28,10 @@ import id.snr.pakar.ui.screens.home.GuideScreen
 import id.snr.pakar.ui.screens.home.HomeScreen
 import id.snr.pakar.ui.screens.learn.MaterialDetailScreen
 import id.snr.pakar.ui.screens.learn.MaterialListScreen
+import id.snr.pakar.ui.screens.profile.AboutScreen
+import id.snr.pakar.ui.screens.profile.ProfileScreen
+import id.snr.pakar.ui.screens.profile.ProgressScreen
+import id.snr.pakar.ui.screens.profile.SourcesScreen
 import id.snr.pakar.ui.screens.quiz.QuizHistoryScreen
 import id.snr.pakar.ui.screens.quiz.QuizResultScreen
 import id.snr.pakar.ui.screens.quiz.QuizScreen
@@ -186,8 +190,17 @@ fun PAKARNavHost(
                     )
                 }
                 composable(Route.Profile.pola) {
-                    LayarAkunSementara(judul = Route.Profile.judul, onKeluar = keLogin)
+                    ProfileScreen(
+                        onProgress = { navController.navigate(Route.Progress.pola) { launchSingleTop = true } },
+                        onRiwayat = { navController.navigate(Route.QuizHistory.pola) { launchSingleTop = true } },
+                        onTentang = { navController.navigate(Route.About.pola) { launchSingleTop = true } },
+                        onSumber = { navController.navigate(Route.Sources.pola) { launchSingleTop = true } },
+                        onKeluar = keLogin,
+                    )
                 }
+                composable(Route.Progress.pola) { ProgressScreen(onKembali = { navController.popBackStack() }) }
+                composable(Route.About.pola) { AboutScreen(onKembali = { navController.popBackStack() }) }
+                composable(Route.Sources.pola) { SourcesScreen(onKembali = { navController.popBackStack() }) }
                 // Sementara: menampilkan akun yang masuk dan tombol Keluar (Tahap 6 menggantinya).
                 composable(Route.AdminDashboard.pola) {
                     LayarAkunSementara(judul = Route.AdminDashboard.judul, onKeluar = keLogin)
@@ -196,7 +209,7 @@ fun PAKARNavHost(
                 val sudahAda = setOf(
                     Route.Splash, Route.Login, Route.Register, Route.ForgotPassword, Route.Guide,
                     Route.Home, Route.MaterialList, Route.MaterialDetail, Route.Quiz, Route.QuizResult,
-                    Route.QuizHistory, Route.Profile,
+                    Route.QuizHistory, Route.Profile, Route.Progress, Route.About, Route.Sources,
                     Route.AdminDashboard, Route.AdminPatientDetail,
                 )
                 Route.semua.filterNot { it in sudahAda }.forEach { route ->

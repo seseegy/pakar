@@ -546,10 +546,12 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 
 ### Tahap 5 — Profil dan progress
 
-- [ ] 5.1 Layar Progress (perhitungan 5 bagian).
-- [ ] 5.2 Layar Profile, About, Sources.
+- [x] 5.1 Layar Progress (perhitungan 5 bagian).
+- [x] 5.2 Layar Profile, About, Sources.
 - [ ] 5.3 Ekspor PDF hasil kuis.
-- [ ] 5.4 Tombol Keluar: mengakhiri sesi tanpa menghapus data.
+      (Kode selesai, isi halaman diperiksa sebagai gambar; penulisan berkas dan share sheet
+      menunggu uji HP karena PdfDocument tidak tersedia di Robolectric.)
+- [x] 5.4 Tombol Keluar: mengakhiri sesi tanpa menghapus data.
 
 ### Tahap 6 — Dashboard admin
 

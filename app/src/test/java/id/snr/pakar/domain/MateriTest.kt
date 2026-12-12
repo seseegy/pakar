@@ -68,6 +68,20 @@ class MateriTest {
     }
 
     @Test
+    fun delapanSumberSesuaiDokumen() {
+        assertEquals(8, Sumber.daftar.size)
+        adaDiDokumen(Sumber.daftar.joinToString("; ") + ".")
+    }
+
+    @Test
+    fun bagianProgresSesuaiDokumen() {
+        adaDiDokumen(
+            "persentase tiap materi (" +
+                HitungProgres.hitung(emptySet(), false).bagian.joinToString(", ") { it.judul } + ")",
+        )
+    }
+
+    @Test
     fun soalDanKunciSesuaiDokumen() {
         assertEquals(BankSoal.JUMLAH, BankSoal.semua.size)
         assertEquals((1..14).toList(), BankSoal.semua.map { it.nomor })

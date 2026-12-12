@@ -1,0 +1,108 @@
+package id.snr.pakar.ui.screens.profile
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
+import id.snr.pakar.data.model.Peran
+import id.snr.pakar.data.session.Sesi
+import id.snr.pakar.domain.HitungProgres
+import id.snr.pakar.ui.components.LembarKonfirmasiKonten
+import id.snr.pakar.ui.components.LocalRuangBawah
+import id.snr.pakar.ui.components.PAKARBackground
+import id.snr.pakar.ui.components.TinggiNavigasiBawah
+import id.snr.pakar.ui.theme.PAKARTheme
+import id.snr.pakar.ui.theme.PutihKrem
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** Tangkapan layar Tahap 5 (plan.md 4.10). Hasil: berkas PNG di app/build/outputs/roborazzi/ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w411dp-h891dp-xxhdpi")
+class ProfilScreenshotTest {
+
+    @get:Rule
+    val composeRule = createComposeRule()
+
+    private fun ambil(nama: String, skalaFont: Float = 1f, isi: @Composable () -> Unit) {
+        composeRule.mainClock.autoAdvance = false
+        composeRule.setContent {
+            PAKARTheme(kurangiGerak = false) {
+                val d = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(d.density, fontScale = skalaFont)) { isi() }
+            }
+        }
+        composeRule.mainClock.advanceTimeBy(2_500)
+        composeRule.onRoot().captureRoboImage("build/outputs/roborazzi/$nama.png")
+    }
+
+    private val sesi = Sesi("a", "r", 0, "u1", "siti.aminah@contoh.id", fullName = "Siti Aminah", peran = Peran.PASIEN)
+
+    @Composable
+    private fun Profil(galat: String? = null, mengekspor: Boolean = false) = CompositionLocalProvider(LocalRuangBawah provides TinggiNavigasiBawah) {
+        ProfileKonten(sesi, mengekspor, galat, {}, {}, {}, {}, {}, {})
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1700dp-xxhdpi")
+    fun profilPenuh() = ambil("profil_penuh") { Profil() }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1700dp-xxhdpi")
+    fun profilEksporGagal() = ambil("profil_ekspor_galat") {
+        Profil(galat = "Belum ada hasil kuis untuk diekspor. Kerjakan kuis lebih dulu.", mengekspor = false)
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun profilKecilFontBesar() = ambil("profil_kecil_font_besar", skalaFont = 1.3f) { Profil(mengekspor = true) }
+
+    @Test
+    fun progres() = ambil("profil_progress") {
+        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 2), kuisDikerjakan = true)), {}, {})
+    }
+
+    @Test
+    fun progresMemuat() = ambil("profil_progress_memuat") { ProgressKonten(KeadaanProgres.Memuat, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1500dp-xxhdpi")
+    fun progresFontBesar() = ambil("profil_progress_font_besar", skalaFont = 1.3f) {
+        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 2, 3, 4), kuisDikerjakan = false)), {}, {})
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1600dp-xxhdpi")
+    fun tentang() = ambil("profil_tentang") { AboutScreen(onKembali = {}) }
+
+    @Test
+    fun sumber() = ambil("profil_sumber") { SourcesScreen(onKembali = {}) }
+
+    @Test
+    fun konfirmasiKeluar() = ambil("profil_keluar") {
+        PAKARBackground {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                Box(Modifier.background(PutihKrem, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))) {
+                    LembarKonfirmasiKonten(Icons.AutoMirrored.Rounded.Logout, "Keluar dari akun?", TEKS_KELUAR, "Keluar", {}, {})
+                }
+            }
+        }
+    }
+}

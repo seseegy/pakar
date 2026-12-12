@@ -349,6 +349,34 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   baris baru dengan `answers` 14 item. Coba juga matikan internet sebelum Selesai, lalu
   nyalakan dan tekan Selesai lagi: hanya satu baris yang tercatat.
 
+### 35. Ekspor PDF belum teruji menulis berkas — Tahan (pemilik, uji HP)
+
+- `PdfDocument` tidak berjalan di Robolectric, jadi yang teruji hanya isi halaman
+  (digambar ke gambar). Mohon dicoba di HP: Profil → Ekspor hasil kuis (PDF) → share
+  sheet terbuka → simpan atau kirim → PDF terbuka dan isinya sama dengan riwayat.
+
+### 36. Rincian pustaka 8 sumber — Lewati (pemilik)
+
+- Dokumen revisi hanya memuat nama penulis dan tahun ("Khaerunnisa et al. (2023)", dst.).
+  Layar Sumber menampilkan apa adanya. Bila judul, jurnal, dan tautan dari Daftar Pustaka
+  proposal tersedia, kirimkan agar bisa ditambahkan.
+
+### 37. "Pemegang hak cipta: SNR" di layar Tentang — Lewati (pemilik)
+
+- Ditulis sesuai keputusan "hak cipta atas nama pemilik (SNR)". Untuk pencatatan DJKI
+  biasanya dipakai nama lengkap; mohon konfirmasi tulisan yang diinginkan.
+
+### 38. Arti persentase tiap bagian di Progress — Info (langkah 5.1)
+
+- Dokumen meminta "persentase tiap materi". Karena selesai/belum dicatat per modul (bukan
+  per halaman), tiap bagian bernilai 0% atau 100%. Kuis dihitung 100% setelah dikerjakan
+  sekali, apa pun skornya. Bila ingin, misalnya, kuis dihitung dari skor, perlu keputusan.
+
+### 39. Kontak peneliti di Bantuan — Lewati (pemilik, sama dengan butir 2)
+
+- Profil → Bantuan menampilkan "Lupa kata sandi atau ada kendala? [nama peneliti, nomor
+  yang dapat dihubungi]". Diganti bersama teks persetujuan begitu kontaknya diberikan.
+
 ## Info (tidak perlu jawaban)
 
 - Password minimal di project Supabase masih 6 karakter (bawaan). Untuk akun

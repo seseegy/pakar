@@ -76,7 +76,8 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 | 3.5 LearningRepository | kode selesai | Menunggu uji pemilik di HP (syarat selesai) |
 | 4.1 – 4.3 Kuis | selesai | 2026-12-12 |
 | 4.4 Kirim dan baca hasil kuis | kode selesai | Menunggu uji HP; tampil di dashboard admin setelah Tahap 6 |
-| 5.1 – 5.4 Profil dan progress | belum | |
+| 5.1, 5.2, 5.4 Profil dan progress | selesai | 2026-12-12 |
+| 5.3 Ekspor PDF | kode selesai | Menunggu uji HP (PdfDocument tidak bisa diuji di JVM) |
 | 6.1 – 6.4 Dashboard admin | belum | |
 | 7.1 – 7.4 Penyempurnaan | belum | |
 | 8.1 – 8.4 Rilis dan serah terima | belum | |
@@ -577,3 +578,56 @@ Android SDK, skrip mirror, dan `local.properties` masih ada.
 - Roborazzi: 12 gambar `kuis_*.png` diperiksa (kuis awal, sebagian, lengkap + galat,
   layar kecil font 1,3, hasil Baik/Cukup/Kurang font 1,3, hasil tidak tersedia,
   riwayat, kosong, memuat, galat).
+
+### 2026-12-12 — Tahap 5: Profil dan progress (dengan desain premium)
+
+#### 5.1 Layar Progress — selesai
+
+- `domain/Progres.kt`: 5 bagian dari dokumen revisi (4 materi + Kuis); materi selesai
+  bila ditandai di pop-up, kuis selesai bila sudah dikerjakan sekali; persen keseluruhan
+  dibulatkan, persen tiap bagian 0 atau 100. `ProgresTest` (4 uji); `MateriTest`
+  memastikan nama kelima bagian sama dengan dokumen.
+- Layar: kartu sorotan dengan lingkar progres ("x dari 5 sudah selesai"), daftar tiap
+  bagian dengan bilah dan chip Selesai/Belum, catatan cara penghitungan. Keadaan memuat
+  (kilau) dan galat + Coba lagi. Data dari `learning_progress` dan `quiz_attempts`.
+
+#### 5.2 Layar Profile, About, Sources — selesai
+
+- Profil: data diri (avatar inisial bergradasi, nama, email, peran), "Riwayat
+  pembelajaran" (Progress, Riwayat kuis, Ekspor PDF), "Bantuan" (tata cara yang bisa
+  dibuka-tutup, kontak peneliti), "Tentang" (Tentang aplikasi, Sumber), tombol Keluar.
+  Komponen baru `BarisMenu`, `AvatarInisial`.
+- Tentang: ikon, nama, versi (`BuildConfig.VERSION_NAME`), tujuan aplikasi (disalin dari
+  teks persetujuan), isi aplikasi, "PAKAR adalah media edukasi, bukan alat diagnosis.",
+  teks "Sumber & catatan" sebagai disclaimer, pemegang hak cipta, lisensi huruf, logo.
+- Sumber: teks "Sumber & catatan" dan 8 rujukan persis dari dokumen (`domain/Sumber.kt`,
+  dijaga `MateriTest`).
+
+#### 5.3 Ekspor PDF hasil kuis — kode selesai, menunggu uji HP
+
+- `util/PdfExporter.kt` dengan `PdfDocument` bawaan: A4, pita kepala bergradasi anggur,
+  logo UMPKU, data diri, ringkasan pengerjaan pertama, tabel semua pengerjaan (pindah
+  halaman bila panjang), rumus, sumber soal, disclaimer, nomor halaman. Huruf PAKAR
+  (Fraunces, Plus Jakarta Sans). Berkas di `cache/ekspor/`, dibagikan lewat
+  `FileProvider` (`${applicationId}.berkas`, hanya folder `ekspor/`) dan share sheet.
+- `PdfExporterTest`: pembagian halaman diuji; halaman pertama digambar ke gambar
+  `pdf_hasil_kuis_halaman1.png` dan diperiksa (perbaikan: kolom tanggal digeser karena
+  "1 (pertama)" menempel). Penulisan `PdfDocument` gagal di Robolectric ("document is
+  closed!", dokumen native tidak dibuat di JVM), sehingga berkas PDF sungguhan belum teruji.
+
+#### 5.4 Tombol Keluar — selesai
+
+- Lembar konfirmasi (bukan AlertDialog) dengan teks dari persetujuan: "Keluar hanya
+  mengakhiri sesi di HP. Data yang sudah terkirim tetap tersimpan." Keluar memanggil
+  `/auth/v1/logout` bila bisa, selalu menghapus sesi dan cache progres di HP, lalu ke
+  Masuk dengan tumpukan layar dibersihkan. Data di server tidak dihapus (diuji di
+  `AuthRepositoryTest.keluarSelaluMenghapusSesiMeskiTanpaKoneksi`).
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 109 uji,
+  0 gagal. Lint: 0 errors, 30 warnings (tidak ada dari kode; dua peringatan baru
+  `ModifierParameter` dan `UseKtx` sudah diperbaiki).
+- Roborazzi: 9 gambar `profil_*.png` dan halaman PDF diperiksa (Profil penuh, galat
+  ekspor, layar kecil font 1,3 saat mengekspor, Progress, Progress font 1,3, memuat,
+  Tentang, Sumber, konfirmasi Keluar).
