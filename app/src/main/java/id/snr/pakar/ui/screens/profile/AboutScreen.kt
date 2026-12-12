@@ -85,19 +85,11 @@ fun AboutScreen(onKembali: () -> Unit, modifier: Modifier = Modifier) {
                 SectionCard(title = "Disclaimer", modifier = Modifier.munculBerurutan(3)) {
                     Text(SumberDanCatatan.TEKS, style = MaterialTheme.typography.bodyMedium, color = CokelatTua)
                 }
-                SectionCard(title = "Hak cipta dan lisensi", modifier = Modifier.munculBerurutan(4)) {
-                    Text("Pemegang hak cipta: SNR", style = MaterialTheme.typography.bodyMedium, color = CokelatTua)
-                    Text(
-                        "Huruf Fraunces dan Plus Jakarta Sans dipakai dengan SIL Open Font License 1.1.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = AbuHangat,
-                    )
-                }
                 LogoUmpku(
                     Modifier
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 8.dp)
-                        .munculBerurutan(5),
+                        .munculBerurutan(4),
                     lebar = 200.dp,
                 )
             }

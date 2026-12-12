@@ -365,7 +365,7 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   Layar Sumber menampilkan apa adanya. Bila judul, jurnal, dan tautan dari Daftar Pustaka
   proposal tersedia, kirimkan agar bisa ditambahkan.
 
-### 37. "Pemegang hak cipta: SNR" di layar Tentang — Lewati (pemilik)
+### 37. "Pemegang hak cipta: SNR" di layar Tentang — SELESAI (dihapus atas permintaan pemilik, 2026-12-12)
 
 - Ditulis sesuai keputusan "hak cipta atas nama pemilik (SNR)". Untuk pencatatan DJKI
   biasanya dipakai nama lengkap; mohon konfirmasi tulisan yang diinginkan.

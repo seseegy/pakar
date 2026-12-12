@@ -854,3 +854,9 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   miliknya; `admin_patients` kosong dan `admin_overview` nol. (Sebagian syarat 6.4.)
 - Catatan: `auth.users.created_at` tetap waktu pembuatan sebenarnya; tanggal daftar yang
   dipakai aplikasi dan view adalah `profiles.created_at` (dimundurkan untuk data contoh).
+
+### 2026-12-12 — Layar Tentang: kartu hak cipta dihapus (permintaan pemilik)
+
+- Kartu "Hak cipta dan lisensi" (pemegang hak cipta dan lisensi huruf) dihapus dari layar
+  Tentang. Lisensi huruf OFL tetap dipenuhi lewat `assets/licenses/` di dalam APK.
+- Audit tampilan tetap 0 masalah di kelima konfigurasi; build, uji, lint berhasil.
