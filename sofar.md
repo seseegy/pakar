@@ -1013,3 +1013,24 @@ dikerjakan di branch `opencode`:
   baru sebagai selesai, dan baris modul 3 digeser ke tiga bagian baru.
 - Total progres sekarang **18 bagian** (17 materi + kuis).
 - `testDebugUnitTest` 180 test lulus; audit tata letak tetap 0 masalah.
+
+### 2026-12-12 (P0-3 & P0-4 selesai)
+
+- **P0-3 integritas server** — migration `20261212130000_server_integrity.sql`:
+  - `profiles.consent_given_at` diisi `now()` di server saat insert.
+  - `learning_progress.completed_at` diisi `now()` saat pertama selesai; update tidak
+    boleh menimpa waktu selesai pertama; `last_read_at` selalu waktu server.
+  - `quiz_attempts` dihitung ulang di server dari `answers` (kunci 2, 9, 12 = Salah):
+    `correct_count`, `wrong_count`, `score_percent`, `category`, dan `completed_at`.
+    Uji REST: klien mengirim 14/0/100 + jawaban semua Benar → server menyimpan
+    **11/3/79**. Uji waktu: klien mengirim 2030 → server menyimpan waktu sekarang.
+  - Data lama 13 pengerjaan kuis dicek: 0 mismatch.
+- **P0-4 akun Google/email ganda** — RPC `email_sudah_dipakai(email)` (security
+  definer, hanya authenticated) dan panggilan dari `AuthRepository.masukGoogle()`:
+  bila ada user lain dengan email sama, sesi Google dibuang dan aplikasi menampilkan
+  “Email ini sudah terdaftar. Masuk dengan email dan kata sandi.” Tidak ada profil
+  pasien baru yang dibuat. Uji REST: email sendiri → false, email user lain → true.
+  Unit test untuk kasus ini ditambahkan.
+- Catatan: ini mencegah pasien ganda di rekap; bukan menggabungkan identitas Google
+  ke akun email lama. Penggabungan penuh perlu manual linking/Admin API bila nanti
+  diminta.

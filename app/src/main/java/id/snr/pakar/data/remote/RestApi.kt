@@ -137,6 +137,13 @@ class RestApi(private val http: HttpClient) {
             parameter("order", "module_id.asc")
         }.pastikanBerhasil().body()
 
+    /** True bila ada akun lain dengan email yang sama (untuk mencegah pasien ganda). */
+    suspend fun emailSudahDipakai(accessToken: String, email: String): Boolean =
+        http.post("rest/v1/rpc/email_sudah_dipakai") {
+            bearerAuth(accessToken)
+            setBody(EmailRequest(email))
+        }.pastikanBerhasil().body()
+
     /** Progres modul seorang pasien (admin boleh membaca semua lewat RLS). */
     suspend fun progresPasien(accessToken: String, userId: String): List<LearningProgressDto> = ambilProgres(accessToken, userId)
 

@@ -34,6 +34,10 @@ data class RecoverRequest(
     @SerialName("redirect_to") val redirectTo: String? = null,
 )
 
+/** Isi RPC email_sudah_dipakai. */
+@Serializable
+data class EmailRequest(val email: String)
+
 /** Isi POST /auth/v1/token?grant_type=id_token untuk masuk dengan Google. */
 @Serializable
 data class IdTokenRequest(

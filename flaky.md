@@ -534,7 +534,7 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - Bila pemilik mengisi SMTP, template dan batas ini bisa diperbaiki tanpa perubahan
   kode.
 
-### 56. Akun Google dan email yang sama — Tahan (uji HP)
+### 56. Akun Google dan email yang sama — SELESAI sebagian (pencegah pasien ganda)
 
 - Supabase Auth diatur dengan automatic linking (`security_manual_linking_enabled=false`).
   Perilaku persisnya perlu diuji dengan akun Google yang emailnya sudah terdaftar

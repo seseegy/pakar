@@ -189,6 +189,7 @@ class AuthRepositoryTest {
         val r = repo(simpan) { req ->
             when (req.url.encodedPath) {
                 "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson(nama = "Siti Google"))
+                "/rest/v1/rpc/email_sudah_dipakai" -> jawab(HttpStatusCode.OK, "false")
                 else -> jawab(HttpStatusCode.OK, "[]")
             }
         }
@@ -200,6 +201,23 @@ class AuthRepositoryTest {
         assertTrue(jalur.endsWith("grant_type=id_token"))
         assertTrue(isi.contains("\"id_token\":\"token-google\""))
         assertTrue(isi.contains("\"provider\":\"google\""))
+    }
+
+
+    @Test
+    fun masukGoogleDenganEmailYangSudahDipakaiDitolak() = runBlocking {
+        val simpan = PenyimpananSesiMemori()
+        val r = repo(simpan) { req ->
+            when (req.url.encodedPath) {
+                "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson())
+                "/rest/v1/rpc/email_sudah_dipakai" -> jawab(HttpStatusCode.OK, "true")
+                "/auth/v1/logout" -> jawab(HttpStatusCode.OK, "")
+                else -> jawab(HttpStatusCode.OK, "[]")
+            }
+        }
+        val galat = r.masukGoogle("token-google").exceptionOrNull() as GalatAkun.Ditolak
+        assertEquals("Email ini sudah terdaftar. Masuk dengan email dan kata sandi.", galat.pesan)
+        assertNull(simpan.ambil())
     }
 
     @Test

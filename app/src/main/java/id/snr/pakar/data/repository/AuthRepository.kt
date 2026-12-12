@@ -100,6 +100,14 @@ class AuthRepository(
     suspend fun masukGoogle(idToken: String): Result<HasilGoogle> = jalankan {
         val sesiBaru = sesiDari(authApi.masukGoogle(idToken))
         penyimpanan.simpan(sesiBaru)
+        // Cegah dua akun/pasien dengan email yang sama. Supabase biasanya menggabungkan
+        // otomatis; kalau tidak, jangan buat profil baru untuk akun Google tersebut.
+        val email = sesiBaru.email
+        if (email != null && restApi.emailSudahDipakai(sesiBaru.accessToken, email)) {
+            runCatching { authApi.keluar(sesiBaru.accessToken) }
+            penyimpanan.hapus()
+            throw GalatAkun.Ditolak("Email ini sudah terdaftar. Masuk dengan email dan kata sandi.")
+        }
         val profil = restApi.ambilProfil(sesiBaru.accessToken, sesiBaru.userId)
         if (profil == null) {
             val meta = metadataTerakhir

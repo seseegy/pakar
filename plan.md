@@ -614,6 +614,8 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 - [x] 10.7 Bagikan aplikasi (APK/Drive/Unduhan/pesan) dan PDF dua halaman per pengerjaan.
 - [x] 10.8 Hapus "Hubungi peneliti" dari semua layar.
 - [x] 10.10 Revisi teks seluruh modul (modul 1 = 4 bagian, modul 2 = 6, modul 3 = 3, modul 4 = 4) + sitasi; katalog database menjadi 17 bagian.
+- [x] 10.11 Integritas server: waktu consent/progres/kuis dan skor kuis dihitung di database.
+- [x] 10.12 Pencegah pasien ganda: akun Google dengan email yang sudah dipakai akun lain ditolak sebelum profil dibuat.
 - [ ] 10.9 Uji di HP: Google, reset email, simpan/bagikan APK, PDF, dashboard per bagian.
 
 ### Tahap 9 — Fitur dasar tambahan (keputusan pemilik, 2026-12-12)
