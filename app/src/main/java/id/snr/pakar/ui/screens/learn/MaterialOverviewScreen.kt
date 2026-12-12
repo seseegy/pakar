@@ -212,6 +212,13 @@ fun MaterialOverviewKonten(
                                     style = MaterialTheme.typography.titleMedium,
                                     color = CokelatTua,
                                 )
+                                b.ringkasan?.let {
+                                    Text(
+                                        text = it,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = AbuHangat,
+                                    )
+                                }
                                 when {
                                     selesaiBagian -> ChipStatus(
                                         "Selesai dibaca",

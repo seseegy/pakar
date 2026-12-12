@@ -230,6 +230,19 @@ class AuditLayarTest {
             )
         }
     } + listOf(
+        Layar("12b_modul2_sadari") {
+            MaterialSectionKonten(
+                modul = Materi.modul(2)!!,
+                indeks = 4,
+                sudahSelesai = false,
+                memuat = false,
+                galat = null,
+                onKembali = {},
+                onTandai = {},
+                onBukaBagian = {},
+                onBukaPopUp = {},
+            )
+        },
         Layar("15_popup_selesai") {
             PAKARBackground { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { PopUpMateriSelesaiKonten("Gaya Hidup dan Kesejahteraan", KeadaanPopUp.Galat(galatKoneksi), "Kerjakan kuis", {}, {}, {}) } }
         },

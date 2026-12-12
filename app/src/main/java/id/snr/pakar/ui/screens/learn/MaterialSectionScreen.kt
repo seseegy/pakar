@@ -30,12 +30,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.repository.LearningRepository
+import id.snr.pakar.domain.Bagian
 import id.snr.pakar.domain.Materi
 import id.snr.pakar.domain.Modul
 import id.snr.pakar.domain.idBagian
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.BilahProgres
 import id.snr.pakar.ui.components.ChipStatus
+import id.snr.pakar.ui.components.IllustrationCard
 import id.snr.pakar.ui.components.KeadaanPopUp
 import id.snr.pakar.ui.components.PAKARBackground
 import id.snr.pakar.ui.components.PAKARButton
@@ -47,10 +49,12 @@ import id.snr.pakar.ui.components.munculBerurutan
 import id.snr.pakar.ui.components.tergulirLebihDari
 import id.snr.pakar.ui.screens.pakarViewModel
 import id.snr.pakar.ui.theme.AbuHangat
+import id.snr.pakar.ui.theme.Anggur
 import id.snr.pakar.ui.theme.Beige
 import id.snr.pakar.ui.theme.CokelatTua
 import id.snr.pakar.ui.theme.HijauDaun
 import id.snr.pakar.ui.theme.KremHangat
+import id.snr.pakar.ui.theme.MerahMudaLembut
 import id.snr.pakar.ui.theme.LatarBenar
 import id.snr.pakar.ui.theme.PAKARDimens
 import kotlinx.coroutines.launch
@@ -202,6 +206,7 @@ fun MaterialSectionKonten(
                     .padding(top = 8.dp, bottom = PAKARDimens.AntarBagian),
                 verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarBagian),
             ) {
+                KartuHeaderBagian(bagian)
                 BagianMateri(bagian, Modifier.munculBerurutan(0))
                 if (galat != null) BannerGalat(galat)
 
@@ -272,6 +277,35 @@ fun MaterialSectionKonten(
                             onClick = onTandai,
                             memuat = memuat,
                             getar = true,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+/** Kartu kepala bagian: ilustrasi, chip label, dan keterangan singkat. */
+@Composable
+private fun KartuHeaderBagian(bagian: Bagian) {
+    if (bagian.gambar == null && bagian.label == null && bagian.ringkasan == null) return
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        bagian.gambar?.let {
+            IllustrationCard(imageRes = it, contentDescription = null)
+        }
+        if (bagian.label != null || bagian.ringkasan != null) {
+            SectionCard {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    bagian.label?.let { ChipStatus(it, warnaTitik = Anggur, latar = MerahMudaLembut) }
+                    bagian.ringkasan?.let {
+                        Text(
+                            text = it,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = CokelatTua,
                         )
                     }
                 }

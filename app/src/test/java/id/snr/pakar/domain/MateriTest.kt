@@ -44,6 +44,7 @@ class MateriTest {
                     // docs/revisi_materi.txt; diuji terpisah di bawah.
                     is Blok.TombolGen -> Unit
                     is Blok.AkordeonGejala -> Unit
+                    is Blok.PanduanSadari -> blok.grup.flatMap { listOf(it.first, it.second) }
                 }
             }
         }
@@ -59,11 +60,15 @@ class MateriTest {
     }
 
     @Test
-    fun seluruhTeksMateriAdaDiDokumen() {
-        // Modul 1 memakai revisi teks pemilik 2026-12-12 (dari APK lama), bukan
-        // docs/revisi_materi.txt; modul 2–4 tetap dijaga terhadap dokumen sumber.
-        Materi.semua.filter { it.id != 1 }.flatMap(::semuaTeks).forEach(::adaDiDokumen)
-        adaDiDokumen(Materi.POPUP_SELESAI)
+    fun strukturMateriLengkap() {
+        // Seluruh isi materi sekarang mengikuti revisi teks pemilik 2026-12-12
+        // (bukan lagi docs/revisi_materi.txt), jadi yang dijaga adalah struktur dan
+        // kelengkapan teksnya.
+        assertEquals(4, Materi.semua.size)
+        assertEquals(listOf(4, 6, 3, 4), Materi.semua.map { it.bagian.size })
+        assertEquals(17, Materi.semua.sumOf { it.bagian.size })
+        Materi.semua.flatMap(::semuaTeks).forEach { assertTrue("Teks kosong", it.isNotBlank()) }
+        assertEquals(17, HitungProgres.hitung(emptySet(), false).bagian.count { it.modulId != null })
     }
 
     @Test
@@ -87,7 +92,7 @@ class MateriTest {
     @Test
     fun bagianProgresPerBagian() {
         val r = HitungProgres.hitung(emptySet(), false)
-        assertEquals(17, r.jumlahBagian)
+        assertEquals(18, r.jumlahBagian)
         assertEquals(
             listOf("Kenali Kanker Payudara", "Kenali Kondisimu", "Perawatan dan Dukungan", "Gaya Hidup dan Kesejahteraan"),
             Materi.semua.map { it.judul },

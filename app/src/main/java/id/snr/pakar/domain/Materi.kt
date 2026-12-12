@@ -41,6 +41,9 @@ sealed interface Blok {
 
     /** Akordeon tanda dan gejala; tiap butir bisa dibuka. */
     data class AkordeonGejala(val butir: List<ButirGejala>) : Blok
+
+    /** Tiga kartu kecil panduan visual SADARI (1–2, 3–4, 5). */
+    data class PanduanSadari(val grup: List<Pair<String, String>>) : Blok
 }
 
 /** Isi lembar info gen. */
@@ -54,8 +57,19 @@ data class InfoGen(
 /** Satu tanda/gejala yang bisa dibuka. */
 data class ButirGejala(val judul: String, val keterangan: String)
 
-/** Satu bagian materi: judul opsional dan isinya. */
-data class Bagian(val judul: String?, val isi: List<Blok>)
+/**
+ * Satu bagian materi. [id] dipakai sebagai `section_id` di database; kalau null,
+ * id dibuat dari urutan bagian. [gambar], [label], dan [ringkasan] membentuk kartu
+ * kepala di layar bagian (ilustrasi + chip label + keterangan).
+ */
+data class Bagian(
+    val judul: String?,
+    val isi: List<Blok>,
+    val id: String? = null,
+    val gambar: Int? = null,
+    val label: String? = null,
+    val ringkasan: String? = null,
+)
 
 /** Satu modul materi. [id] sama dengan learning_progress.module_id (1–4). */
 data class Modul(
@@ -69,7 +83,8 @@ data class Modul(
 )
 
 /** Id bagian yang stabil di database, mis. `m1_p2` (modul 1 bagian 2). */
-fun Modul.idBagian(indeks: Int): String = "m${id}_p${indeks + 1}"
+fun Modul.idBagian(indeks: Int): String =
+    bagian.getOrNull(indeks)?.id ?: "m${id}_p${indeks + 1}"
 
 object Materi {
 
@@ -134,12 +149,11 @@ object Materi {
             ),
             Bagian(
                 judul = "Kenali Kondisimu",
+                id = "m1_p2",
+                gambar = R.drawable.img_clay_kenali_kondisi,
+                label = "Kenali Kondisimu",
+                ringkasan = "Pahami faktor risiko, tanda dini, dan pentingnya pemeriksaan rutin.",
                 isi = listOf(
-                    Blok.Paragraf("Pahami faktor risiko, tanda dini, dan pentingnya pemeriksaan rutin."),
-                    Blok.Ilustrasi(
-                        R.drawable.img_clay_kenali_kondisi,
-                        "Perempuan berhijab membaca lembar informasi kesehatan",
-                    ),
                     Blok.Daftar(
                         butir = listOf(
                             "Salah satu penyebab utama kematian akibat kanker di dunia (Samad et al., 2025).",
@@ -154,11 +168,9 @@ object Materi {
             ),
             Bagian(
                 judul = "Proses terjadinya",
+                label = "Ilustrasi Medis 3D",
+                ringkasan = "Anatomi payudara (duktus & lobulus), sel normal, dan pertumbuhan sel abnormal.",
                 isi = listOf(
-                    Blok.Ilustrasi(
-                        R.drawable.img_medical_anatomy,
-                        "Anatomi payudara (duktus & lobulus), sel normal, dan pertumbuhan sel abnormal",
-                    ),
                     Blok.Langkah(
                         listOf(
                             "Sel normal pada saluran atau kelenjar susu mengalami mutasi.",
@@ -173,16 +185,19 @@ object Materi {
             ),
             Bagian(
                 judul = "Bagaimana Dampak Kanker Payudara terhadap Kualitas Hidup Pasien?",
+                gambar = R.drawable.img_care_consultation,
+                label = "Perawatan & Dukungan",
+                ringkasan = "Konsultasi terbuka bersama tenaga kesehatan untuk penanganan tepat.",
                 isi = listOf(
-                    Blok.Paragraf(
-                        "Kanker payudara tidak hanya berdampak pada kondisi fisik, tetapi juga pada " +
-                            "kualitas hidup (quality of life) pasien, yaitu persepsi pasien terhadap kondisi " +
-                            "hidupnya yang mencakup aspek fisik, psikologis, dan sosial. Pasien dapat " +
-                            "mengalami nyeri dan kelelahan cemas, perubahan citra tubuh, serta gangguan " +
-                            "aktivitas dan hubungan sosial. Pengetahuan yang baik membantu pasien patuh dan " +
-                            "terarah dalam pengobatan sehingga edukasi penting untuk mendukung kualitas " +
-                            "hidup pasien.",
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Fisik: nyeri dan kelelahan (Muna et al., 2025).",
+                            "Psikologis: cemas dan perubahan citra tubuh.",
+                            "Sosial: gangguan aktivitas dan hubungan sosial.",
+                            "Edukasi penting untuk mendukung kualitas hidup (Xiong et al., 2025).",
+                        ),
                     ),
+                    Blok.Sumber("Sitasi: Muna et al. (2025); Xiong et al. (2025)"),
                 ),
             ),
         ),
@@ -191,115 +206,139 @@ object Materi {
     val KenaliKondisimu = Modul(
         id = 2,
         judul = "Kenali Kondisimu",
-        ringkasan = "Pahami faktor risiko, tanda dan gejala, langkah pemeriksaan payudara sendiri " +
-            "(SADARI), serta kapan perlu berkonsultasi.",
+        ringkasan = "Pahami faktor risiko, tanda dini, dan pentingnya pemeriksaan rutin.",
         ilustrasi = R.drawable.img_clay_kenali_kondisi,
         keteranganIlustrasi = "Perempuan berhijab membaca lembar informasi kesehatan",
         bagian = listOf(
             Bagian(
-                judul = "Apa Saja Faktor Risiko Kanker Payudara?",
+                judul = "Faktor risiko kanker payudara",
+                id = "m2_p1",
+                gambar = R.drawable.img_clay_kenali_kondisi,
+                label = "Kenali Kondisimu",
+                ringkasan = "Pahami faktor risiko, tanda dini, dan pentingnya pemeriksaan rutin.",
                 isi = listOf(
                     Blok.Paragraf(
-                        "Kanker payudara dapat dipengaruhi oleh berbagai faktor, baik genetik, " +
-                            "hormonal, maupun reproduksi. Beberapa faktor yang dapat meningkatkan risiko " +
-                            "kanker payudara antara lain:",
+                        "Ada faktor risiko yang dapat diubah melalui gaya hidup dan faktor yang tidak " +
+                            "dapat diubah (genetik dan biologis) (Sofa et al., 2024).",
                     ),
-                    Blok.Kartu(
-                        bernomor = true,
-                        kartu = listOf(
-                            "Riwayat Keluarga dan Genetik" to
-                                "Memiliki anggota keluarga dengan riwayat kanker payudara dapat meningkatkan " +
-                                "risiko hingga 7,8 kali. Hal ini berkaitan dengan faktor keturunan dan mutasi " +
-                                "gen BRCA1, BRCA2, serta TP53.",
-                            "Penggunaan Kontrasepsi Hormonal" to
-                                "Penggunaan kontrasepsi hormonal dikaitkan dengan peningkatan risiko hingga " +
-                                "5,6 kali. Paparan hormon dari kontrasepsi dapat memengaruhi pertumbuhan sel " +
-                                "pada jaringan payudara.",
-                            "Riwayat Menyusui" to
-                                "Wanita yang tidak menyusui atau menyusui kurang dari 6–12 bulan memiliki " +
-                                "risiko hingga 4,5 kali lebih besar. Menyusui dapat membantu mengurangi " +
-                                "paparan hormon estrogen.",
-                            "Usia Menarche Dini" to
-                                "Mengalami menstruasi pertama (menarche) sebelum usia 12 tahun dapat " +
-                                "meningkatkan risiko hingga 3,4 kali. Hal ini karena tubuh mengalami paparan " +
-                                "hormon estrogen lebih awal sehingga berlangsung lebih lama (Sofa et al., 2024).",
+                    Blok.Langkah(
+                        listOf(
+                            "Riwayat keluarga: risiko 7,8 kali lebih besar, berkaitan dengan mutasi gen " +
+                                "seperti p53, BRCA1, atau BRCA2.",
+                            "Tidak menyusui atau menyusui kurang dari 6–12 bulan: risiko 4,5 kali lebih besar.",
+                            "Haid pertama sebelum usia 12 tahun: risiko 3,4 kali lebih besar (Sofa et al., 2024).",
                         ),
                     ),
+                    Blok.Sumber("Sitasi: Sofa et al. (2024)"),
+                ),
+            ),
+            Bagian(
+                judul = "Riwayat medis dan hormon",
+                id = "m2_p5",
+                gambar = R.drawable.img_clay_kenali_kondisi,
+                label = "Kenali Kondisimu",
+                ringkasan = "Pahami faktor risiko, tanda dini, dan pentingnya pemeriksaan rutin.",
+                isi = listOf(
                     Blok.Daftar(
-                        judul = "Faktor hormonal dan reproduksi",
                         butir = listOf(
-                            "Menstruasi pertama usia dini",
-                            "Menopause terlambat",
-                            "Tidak menyusui",
-                            "Kontrasepsi jangka panjang",
-                            "Penggunaan terapi sulih estrogen",
+                            "Usia di atas 50 tahun.",
+                            "Menopause terlambat.",
+                            "Tidak memiliki anak.",
+                            "Pernah mengalami tumor atau penyakit payudara.",
+                            "Terapi sulih estrogen.",
+                            "Obesitas setelah menopause (Sofa et al., 2024).",
                         ),
                     ),
+                    Blok.Catatan("Memiliki faktor risiko tidak berarti pasti terkena kanker payudara."),
+                    Blok.Sumber("Sitasi: Sofa et al. (2024)"),
+                ),
+            ),
+            Bagian(
+                judul = "Gaya hidup",
+                id = "m2_p6",
+                gambar = R.drawable.img_clay_lifestyle_activity,
+                label = "Gaya Hidup",
+                ringkasan = "Paparan asap, alkohol, makanan tinggi lemak atau cepat saji, dan kurang aktivitas fisik.",
+                isi = listOf(
                     Blok.Daftar(
-                        judul = "Faktor gaya hidup yang dapat diubah",
                         butir = listOf(
-                            "Merokok",
-                            "Konsumsi alkohol",
-                            "Makanan cepat saji dan tinggi lemak",
-                            "Kurang aktivitas fisik",
+                            "Paparan asap, baik perokok aktif maupun pasif.",
+                            "Konsumsi alkohol.",
+                            "Sering makan makanan tinggi lemak atau cepat saji.",
+                            "Kurang aktivitas fisik atau olahraga.",
                         ),
-                    ),
-                    Blok.Catatan(
-                        "Memiliki factor Risiko tidak berarti pasti terkena kanker payudara. Tetap " +
-                            "lakukan SADARI dan periksa ke tenaga kesehatan",
                     ),
                 ),
             ),
             Bagian(
                 judul = "Tanda dan gejala",
+                id = "m2_p2",
+                gambar = R.drawable.img_clay_kenali_kondisi,
+                label = "Kenali Kondisimu",
+                ringkasan = "Pahami faktor risiko, tanda dini, dan pentingnya pemeriksaan rutin.",
                 isi = listOf(
+                    Blok.Paragraf("Ketuk setiap kartu di bawah ini untuk melihat penjelasannya (Khayati et al., 2021)."),
                     Blok.AkordeonGejala(gejalaPayudara),
-                    Blok.Catatan(
-                        "Tidak semua benjolan pasti kanker. Bila menemukan perubahan, luka yang tidak " +
-                            "sembuh, atau cairan dari putting, segera konsultasi dengan tenaga Kesehatan.",
-                    ),
+                    Blok.Sumber("Sitasi: Khayati et al. (2021)"),
                 ),
             ),
             Bagian(
                 judul = "Pemeriksaan Payudara Sendiri (SADARI)",
+                id = "m2_p3",
+                gambar = R.drawable.img_clay_sadari,
+                label = "Panduan Visual SADARI",
+                ringkasan = "Lakukan rutin setiap bulan untuk mengenali kondisi normal.",
                 isi = listOf(
-                    Blok.Ilustrasi(R.drawable.img_clay_sadari, "Perempuan melakukan SADARI di depan cermin"),
+                    Blok.PanduanSadari(
+                        listOf(
+                            "1–2" to "Amati di cermin & angkat tangan",
+                            "3–4" to "Raba memutar & cek cairan",
+                            "5" to "Ulangi sambil berbaring",
+                        ),
+                    ),
                     Blok.Paragraf(
-                        "SADARI Adalah melihat dan meraba payudara sendiri secara rutin. Dengan SADARI, " +
-                            "kamu mengenal kondisi payudaramu yang normal sehingga lebih mudah menyadari " +
-                            "bila ada perubahan.",
+                        "SADARI adalah melihat dan meraba payudara sendiri untuk mengenali kondisi normal " +
+                            "dan perubahannya (Susanti et al., 2024). Lakukan rutin setiap bulan.",
                     ),
                     Blok.Langkah(
                         listOf(
-                            "Berdiri di depan cermin, perhatikan bentuk, ukuran, kulit, dan puting kedua payudara.",
-                            "Angkat kedua tangan ke atas kepala, lalu perhatikan kembali apakah ada perubahan.",
-                            "Raba dengan ujung jari dirapatkan, raba seluruh bagian payudara dengan Gerakan " +
-                                "memutar ke ketiak.",
-                            "Perhatikan puting apakah ada cairan keluar saat tidak menyusui.",
+                            "Berdiri di depan cermin, perhatikan bentuk, ukuran, kulit, dan puting.",
+                            "Angkat kedua tangan, lalu perhatikan lagi.",
+                            "Raba seluruh payudara dengan ujung jari dirapatkan, memutar sampai ketiak.",
+                            "Periksa apakah ada cairan keluar dari puting saat tidak menyusui.",
                             "Ulangi perabaan sambil berbaring.",
                         ),
                     ),
+                    Blok.Catatan(
+                        "SADARI membantu mencegah diagnosis pada stadium lanjut, tetapi tidak menggantikan " +
+                            "pemeriksaan tenaga kesehatan.",
+                    ),
+                    Blok.Sumber("Sitasi: Susanti et al. (2024)"),
                 ),
             ),
             Bagian(
                 judul = "Kapan perlu konsultasi",
+                id = "m2_p4",
+                gambar = R.drawable.img_care_consultation,
+                label = "Perawatan & Dukungan",
+                ringkasan = "Konsultasi terbuka bersama tenaga kesehatan untuk penanganan tepat.",
                 isi = listOf(
-                    Blok.Daftar(
-                        judul = "Segera temui tenaga Kesehatan (puskesmas, klinik, atau rumah sakit) bila " +
-                            "kamu menemukan:",
-                        butir = listOf(
-                            "Benjolan pada payudara atau ketiak",
-                            "Perubahan ukuran, bentuk, atau kesimetrian payudara",
-                            "Puting tertarik ke dalam",
-                            "Cairan keluar dari puting saat tidak menyusui",
-                            "Kulit memerah, berkerut, atau seperti kulit jeruk",
-                            "Bengkak atau luka yang tidak kunjung sembuh",
+                    Blok.Paragraf("Segera ke puskesmas, klinik, atau rumah sakit bila ada:"),
+                    Blok.Langkah(
+                        listOf(
+                            "Benjolan di payudara atau ketiak.",
+                            "Perubahan ukuran, bentuk, atau kesimetrisan.",
+                            "Puting tertarik ke dalam.",
+                            "Cairan dari puting saat tidak menyusui.",
+                            "Kulit memerah, berkerut, atau seperti kulit jeruk.",
+                            "Bengkak atau luka yang tidak kunjung sembuh.",
                         ),
                     ),
                     Blok.Catatan(
-                        "Jangan menunda. Pemeriksaan lebih awal membantu tenaga Kesehatan menemukan " +
-                            "Langkah yang tepat untukmu",
+                        "Tidak semua benjolan adalah kanker. Pemeriksaan tenaga kesehatan diperlukan " +
+                            "untuk memastikan penyebabnya (Galesha, 2022).",
                     ),
+                    Blok.Sumber("Sitasi: Galesha (2022)"),
                 ),
             ),
         ),
@@ -308,56 +347,63 @@ object Materi {
     val PerawatanDanDukungan = Modul(
         id = 3,
         judul = "Perawatan dan Dukungan",
-        ringkasan = "Kenali jenis pengobatan kanker payudara serta cara menjalani jadwal, kontrol, " +
-            "dan komunikasi dengan tenaga kesehatan.",
+        ringkasan = "Kenali pengobatan, jadwal kontrol, dan cara berkomunikasi dengan tenaga kesehatan.",
         ilustrasi = R.drawable.img_care_consultation,
         keteranganIlustrasi = "Tenaga kesehatan berkonsultasi dengan pasien",
         bagian = listOf(
             Bagian(
-                judul = null,
-                isi = listOf(
-                    Blok.Paragraf(
-                        "Kenali jenis pengobatan kanker payudara serta cara menjalani jadwal, kontrol, " +
-                            "dan komunikasi dengan tenaga Kesehatan",
-                    ),
-                ),
-            ),
-            Bagian(
                 judul = "Jenis pengobatan",
+                id = "m3_p1",
+                gambar = R.drawable.img_care_consultation,
+                label = "Perawatan & Dukungan",
+                ringkasan = "Konsultasi terbuka bersama tenaga kesehatan untuk penanganan tepat.",
                 isi = listOf(
-                    Blok.Kartu(
+                    Blok.Paragraf("Pengobatan disesuaikan dengan stadium dan kondisi pasien (Winarti et al., 2026)."),
+                    Blok.Langkah(
                         listOf(
-                            "Operasi" to "Pembedahan untuk mengangkat jaringan kanker.",
-                            "Kemoterapi" to "Pemberian obat untuk membunuh atau menghambat pertumbuhan sel kanker.",
-                            "Terapi sinar" to "Penggunaan sinar (radiasi) untuk menghancurkan sel kanker pada area tertentu.",
-                            "Terapi hormon" to "Pengobatan untuk menghambat hormon yang membantu pertumbuhan sel kanker.",
-                            "Terapi target" to "Obat yang bekerja menyasar bagian tertentu sel kanker.",
+                            "Pembedahan: mengangkat jaringan kanker.",
+                            "Kemoterapi: obat untuk membunuh atau menghambat sel kanker, sebelum atau " +
+                                "sesudah operasi. Dapat menimbulkan mual dan muntah.",
+                            "Terapi sinar (radioterapi): radiasi untuk menghancurkan sel kanker. Efek yang " +
+                                "dipantau: radang kulit, nyeri, dan lelah (Muna et al., 2025).",
+                            "Terapi hormon: menghambat hormon yang membantu pertumbuhan sel kanker.",
+                            "Terapi target: obat yang menyasar bagian tertentu sel kanker.",
                         ),
                     ),
-                    Blok.Catatan("Pilihan pengobatan disesuaikan dengan kondisi tiap pasien."),
+                    Blok.Sumber("Sitasi: Winarti et al. (2026); Muna et al. (2025)"),
                 ),
             ),
             Bagian(
-                judul = "Jadwal pengobatan dan control rutin",
+                judul = "Jadwal pengobatan dan kontrol rutin",
+                id = "m3_p2",
+                gambar = R.drawable.img_care_consultation,
+                label = "Perawatan & Dukungan",
+                ringkasan = "Konsultasi terbuka bersama tenaga kesehatan untuk penanganan tepat.",
                 isi = listOf(
-                    Blok.Kartu(
+                    Blok.Langkah(
                         listOf(
-                            "Jadwal pengobatan" to "Patuhi jadwal sesuai anjuran dokter",
-                            "Kontrol rutin" to "Lakukan pemeriksaan secara rutin",
+                            "Patuhi jadwal pengobatan sesuai anjuran dokter.",
+                            "Lakukan kontrol rutin agar kondisimu terpantau.",
+                            "Pengetahuan yang baik membantu pasien patuh dan terarah (Xiong et al., 2025).",
                         ),
                     ),
+                    Blok.Sumber("Sitasi: Xiong et al. (2025)"),
                 ),
             ),
             Bagian(
                 judul = "Komunikasi dengan tenaga kesehatan",
+                id = "m3_p3",
+                gambar = R.drawable.img_care_consultation,
+                label = "Perawatan & Dukungan",
+                ringkasan = "Konsultasi terbuka bersama tenaga kesehatan untuk penanganan tepat.",
                 isi = listOf(
-                    Blok.Kartu(
-                        listOf(
-                            "Komunikasi dengan tenaga kesehatan" to "Jangan ragu bertanya dan menyampaikan keluhan.",
-                            "Dukungan keluarga" to "Ajak keluarga mendampingi agar kamu tidak menjalaninya sendiri.",
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Sampaikan keluhanmu.",
+                            "Bertanyalah kepada dokter atau perawat agar mendapat informasi dan perawatan " +
+                                "sesuai kebutuhan.",
                         ),
                     ),
-                    Blok.Sumber("Sitasi: Winarti et al. (2026); Muna et al. (2025); Xiong et al. (2025)."),
                 ),
             ),
         ),
@@ -366,41 +412,66 @@ object Materi {
     val GayaHidup = Modul(
         id = 4,
         judul = "Gaya Hidup dan Kesejahteraan",
-        ringkasan = "Jaga pola makan, aktivitas fisik, kelola stres, dan istirahat cukup " +
-            "untuk mendukung kualitas hidup.",
+        ringkasan = "Gaya hidup sehat mendukung pengobatan dan kualitas hidup (Futriani & Irsadi, 2025).",
         ilustrasi = R.drawable.img_clay_lifestyle_nutrition,
         keteranganIlustrasi = "Semangkuk sayur, buah, dan biji-bijian dengan segelas air",
         bagian = listOf(
             Bagian(
-                judul = "Pola makan yang sehat",
+                judul = "Pola makan sehat",
+                id = "m4_p1",
+                gambar = R.drawable.img_clay_lifestyle_nutrition,
+                label = "Pola Makan Sehat",
+                ringkasan = "Perbanyak sayur, buah, dan protein serta kurangi makanan cepat saji.",
                 isi = listOf(
-                    Blok.Paragraf("Banyak makan sayur, buah, dan protein. Kurangi makanan tinggi lemak dan cepat saji."),
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Perbanyak sayur, buah, dan protein. Kurangi makanan tinggi lemak dan cepat saji.",
+                        ),
+                    ),
+                    Blok.Sumber("Sitasi: Futriani & Irsadi (2025)"),
                 ),
             ),
             Bagian(
                 judul = "Aktivitas fisik",
+                id = "m4_p2",
+                gambar = R.drawable.img_clay_lifestyle_activity,
+                label = "Aktivitas Fisik",
+                ringkasan = "Lakukan gerak ringan secara rutin sesuai kemampuan tubuh.",
                 isi = listOf(
-                    Blok.Ilustrasi(R.drawable.img_clay_lifestyle_activity, "Perempuan berjalan kaki di taman"),
-                    Blok.Paragraf("Olahraga tingan rutin sesuai kemampuan, seperti berjalan kaki."),
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Lakukan aktivitas ringan secara rutin sesuai kemampuan, seperti berjalan kaki.",
+                        ),
+                    ),
+                    Blok.Sumber("Sitasi: Futriani & Irsadi (2025)"),
                 ),
             ),
             Bagian(
                 judul = "Mengelola stress",
+                id = "m4_p3",
+                gambar = R.drawable.img_clay_lifestyle_stress,
+                label = "Kelola Stres",
+                ringkasan = "Tarik napas dalam, beribadah, dan berbagi cerita dengan orang terdekat.",
                 isi = listOf(
-                    Blok.Ilustrasi(R.drawable.img_clay_lifestyle_stress, "Perempuan duduk tenang sambil menarik napas"),
-                    Blok.Paragraf(
-                        "Cara mengelola stress seperti tarik napas dalam, beribadah, atau berbagi cerita " +
-                            "dengan keluarga atau teman",
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Tarik napas dalam, beribadah, atau berbagi cerita dengan keluarga atau teman.",
+                        ),
                     ),
+                    Blok.Sumber("Sitasi: Futriani & Irsadi (2025)"),
                 ),
             ),
             Bagian(
                 judul = "Istirahat yang cukup",
+                id = "m4_p4",
+                gambar = R.drawable.img_clay_lifestyle_rest,
+                label = "Istirahat Cukup",
+                ringkasan = "Tidur cukup dan teratur membantu pemulihan serta kebugaran tubuh.",
                 isi = listOf(
-                    Blok.Ilustrasi(R.drawable.img_clay_lifestyle_rest, "Kamar tidur yang tenang di malam hari"),
-                    Blok.Paragraf("Tidur cukup dan teratur untuk membantu pemulihan tubuh."),
-                    Blok.Catatan("Hidup sehat membantu proses pengobatan dan meningkatkan kualitas hidup."),
-                    Blok.Sumber("Sitasi: Sofa et al. (2024)."),
+                    Blok.Daftar(
+                        butir = listOf("Tidur cukup dan teratur untuk membantu pemulihan tubuh."),
+                    ),
+                    Blok.Sumber("Sitasi: Futriani & Irsadi (2025)"),
                 ),
             ),
         ),

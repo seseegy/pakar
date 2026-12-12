@@ -12,8 +12,8 @@ class ProgresTest {
     @Test
     fun semuaBagianMateriDanKuisDihitung() {
         val r = HitungProgres.hitung(emptySet(), kuisDikerjakan = false)
-        assertEquals(17, r.jumlahBagian)
-        assertEquals(16, r.bagian.count { it.modulId != null })
+        assertEquals(18, r.jumlahBagian)
+        assertEquals(17, r.bagian.count { it.modulId != null })
         assertEquals("Kuis", r.bagian.last().judul)
         assertEquals(0, r.jumlahSelesai)
         assertEquals(0, r.persen)
@@ -23,7 +23,7 @@ class ProgresTest {
     fun persenKeseluruhanDanTiapBagian() {
         val r = HitungProgres.hitung(setOf("m1_p1", "m1_p2", "m1_p3"), kuisDikerjakan = true)
         assertEquals(4, r.jumlahSelesai)
-        assertEquals(24, r.persen) // (4 × 100 + 8) ÷ 17 = 24
+        assertEquals(22, r.persen) // (4 × 100 + 9) ÷ 18 = 22
         assertEquals(listOf(100, 100, 100, 0), r.bagian.take(4).map { it.persen })
         assertEquals(100, r.bagian.last().persen)
     }
@@ -31,16 +31,16 @@ class ProgresTest {
     @Test
     fun semuaSelesai() {
         val r = HitungProgres.hitung(semuaBagian(), kuisDikerjakan = true)
-        assertEquals(17, r.jumlahSelesai)
+        assertEquals(18, r.jumlahSelesai)
         assertEquals(100, r.persen)
     }
 
     @Test
     fun setiapLangkahNaikSesuaiPembulatan() {
         val ids = semuaBagian().toList()
-        val harapan = listOf(0, 6, 12, 18, 24, 29, 35, 41, 47, 53, 59, 65, 71, 76, 82, 88, 94, 100)
-        assertEquals(harapan, (0..17).map { n ->
-            HitungProgres.hitung(ids.take(if (n == 17) 16 else n).toSet(), kuisDikerjakan = n == 17).persen
+        val harapan = listOf(0, 6, 11, 17, 22, 28, 33, 39, 44, 50, 56, 61, 67, 72, 78, 83, 89, 94, 100)
+        assertEquals(harapan, (0..18).map { n ->
+            HitungProgres.hitung(ids.take(if (n == 18) 17 else n).toSet(), kuisDikerjakan = n == 18).persen
         })
     }
 

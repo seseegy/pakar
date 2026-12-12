@@ -997,3 +997,19 @@ dikerjakan di branch `opencode`:
 - Tampilan bagian: bilah atas dua baris ("Bagian x dari y" + judul modul) dan
   bilah progres di bawahnya, mengikuti screenshot pemilik.
 - `testDebugUnitTest` 180 test lulus.
+
+### 2026-12-12 (revisi teks & struktur modul 2–4)
+
+- **Modul 2 Kenali Kondisimu** sekarang **6 bagian**: faktor risiko, riwayat medis dan
+  hormon, gaya hidup, tanda dan gejala, SADARI, kapan perlu konsultasi.
+- **Modul 3 Perawatan dan Dukungan** sekarang **3 bagian**: jenis pengobatan, jadwal
+  pengobatan dan kontrol rutin, komunikasi dengan tenaga kesehatan (bagian pengantar dihapus).
+- **Modul 4** tetap 4 bagian dengan teks baru; **modul 1** tetap 4 bagian dengan teks
+  bagian 4 diperbarui.
+- Setiap bagian kini punya kartu kepala: ilustrasi, chip label, dan keterangan singkat;
+  daftar bagian di gambaran modul menampilkan ringkasan.
+- Migration `20261212120000_modul2_6_modul3_3.sql` diterapkan: katalog 17 bagian,
+  progres 139 baris; pasien lama yang menyelesaikan modul 2 lama mendapat dua bagian
+  baru sebagai selesai, dan baris modul 3 digeser ke tiga bagian baru.
+- Total progres sekarang **18 bagian** (17 materi + kuis).
+- `testDebugUnitTest` 180 test lulus; audit tata letak tetap 0 masalah.

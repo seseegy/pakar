@@ -40,7 +40,7 @@ Aturan main:
 | Tata cara penggunaan | 4 langkah; langkah ke-4 "Pantau progress — Lihat materi dan kuis yang sudah kamu selesaikan di menu Profil." ditambahkan pemilik karena dokumen hanya memuat 3 (keputusan 2026-12-12) |
 | Lupa kata sandi | Mandiri: tautan email Supabase membuka aplikasi lewat `pakar://auth-callback` ke layar kata sandi baru (revisi 2026-12-12). Email bawaan Supabase dibatasi 2/jam sampai SMTP diisi |
 | Google Sign-In | Aktif di layar Masuk memakai Credential Manager native + Supabase `id_token`; SHA-1 rilis sudah terdaftar di Android OAuth client. Akun Google tetap melewati persetujuan data dan panduan |
-| Progres materi | Per bagian (14 bagian + kuis), disimpan di `learning_progress.section_id` + `last_read_at`; modul selesai bila semua bagiannya selesai |
+| Progres materi | Per bagian (17 bagian + kuis), disimpan di `learning_progress.section_id` + `last_read_at`; modul selesai bila semua bagiannya selesai |
 | Rujukan | 13 rujukan seperti APK lama, dengan pencarian penulis/tahun |
 | Kontak peneliti | Dihapus dari layar Masuk, menu Bantuan, layar Ganti kata sandi, dan teks persetujuan |
 | Bagikan aplikasi | Menu di Profil: bagikan APK, simpan ke Drive/folder, simpan ke Unduhan (Android 10+), bagikan pesan teks |
@@ -613,7 +613,7 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 - [x] 10.6 13 rujukan + pencarian, lembar info gen, akordeon 7 gejala.
 - [x] 10.7 Bagikan aplikasi (APK/Drive/Unduhan/pesan) dan PDF dua halaman per pengerjaan.
 - [x] 10.8 Hapus "Hubungi peneliti" dari semua layar.
-- [x] 10.10 Revisi teks modul 1 (4 bagian: Apa itu, Kenali Kondisimu, Proses terjadinya, Dampak) + sitasi; katalog database menjadi 16 bagian.
+- [x] 10.10 Revisi teks seluruh modul (modul 1 = 4 bagian, modul 2 = 6, modul 3 = 3, modul 4 = 4) + sitasi; katalog database menjadi 17 bagian.
 - [ ] 10.9 Uji di HP: Google, reset email, simpan/bagikan APK, PDF, dashboard per bagian.
 
 ### Tahap 9 — Fitur dasar tambahan (keputusan pemilik, 2026-12-12)

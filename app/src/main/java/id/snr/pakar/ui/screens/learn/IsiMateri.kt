@@ -33,6 +33,7 @@ import id.snr.pakar.domain.Bagian
 import id.snr.pakar.domain.Blok
 import id.snr.pakar.ui.components.AkordeonGejala
 import id.snr.pakar.ui.components.IllustrationCard
+import id.snr.pakar.ui.components.PanduanSadari
 import id.snr.pakar.ui.components.InfoNote
 import id.snr.pakar.ui.components.SectionCard
 import id.snr.pakar.ui.components.TombolInfoGen
@@ -92,6 +93,7 @@ private fun BlokMateri(blok: Blok) {
         is Blok.Ilustrasi -> IllustrationCard(imageRes = blok.res, contentDescription = blok.keterangan)
         is Blok.TombolGen -> TombolInfoGen(blok.info)
         is Blok.AkordeonGejala -> AkordeonGejala(blok.butir)
+        is Blok.PanduanSadari -> PanduanSadari(blok.grup)
         is Blok.Sumber -> Box(
             Modifier
                 .fillMaxWidth()

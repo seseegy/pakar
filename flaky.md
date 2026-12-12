@@ -543,7 +543,7 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 
 ### 57. Katalog bagian harus sama dengan aplikasi — Info
 
-- Tabel `module_sections` berisi 14 bagian. Bila `Materi.kt` menambah/menghapus bagian,
+- Tabel `module_sections` berisi 17 bagian (modul 1 = 4, modul 2 = 6, modul 3 = 3, modul 4 = 4). Bila `Materi.kt` menambah/menghapus bagian,
   migration baru harus memperbarui katalog itu; kalau tidak, insert progres bagian
   baru akan ditolak foreign key.
 
