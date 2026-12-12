@@ -44,7 +44,8 @@ class AdminRepositoryTest {
                     {"module_id":2,"patients_completed":1,"total_patients":3}]"""
                 "/rest/v1/admin_patients" -> """[
                     {"id":"p1","full_name":"Siti","registered_at":"2027-01-15T08:00:00+00:00","onboarding_completed":true,
-                     "consent_given_at":"2027-01-15T08:00:00+00:00","modules_completed":2,"quiz_attempt_count":2,
+                     "consent_given_at":"2027-01-15T08:00:00+00:00","consent_version":1,"auth_provider":"google",
+                     "sections_completed":9,"modules_completed":2,"quiz_attempt_count":2,
                      "first_score":57,"first_category":"Cukup","first_quiz_at":"2027-01-15T09:00:00+00:00",
                      "latest_score":79,"latest_category":"Baik","latest_quiz_at":"2027-01-16T09:00:00+00:00"},
                     {"id":"p2","full_name":"Rina","registered_at":"2027-01-14T08:00:00+00:00","onboarding_completed":false,
@@ -59,6 +60,11 @@ class AdminRepositoryTest {
         assertEquals(listOf(2, 1), d.modul.map { it.selesai })
         assertEquals(Kategori.CUKUP, d.pasien[0].kategoriPertama)
         assertEquals(1_800_000_000_000, d.pasien[0].terdaftar)
+        assertEquals("google", d.pasien[0].caraMasuk)
+        assertEquals("Google", d.pasien[0].labelCaraMasuk)
+        assertEquals(9, d.pasien[0].bagianSelesai)
+        assertEquals(1, d.pasien[0].versiPersetujuan)
+        assertEquals("email", d.pasien[1].caraMasuk)
         assertNull(d.pasien[1].skorPertama)
         assertNull(d.pasien[1].setujuPada)
         assertTrue(dicatat.all { it.headers[HttpHeaders.Authorization] == "Bearer akses" })
@@ -87,6 +93,10 @@ class AdminRepositoryTest {
         val d = r.muatDetail("p1").getOrThrow()
         assertEquals("Siti", d.pasien.nama)
         assertEquals(setOf(1), d.modul.keys)
+        assertEquals(
+            setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko"),
+            d.bagian.keys,
+        )
         assertEquals(Kategori.KURANG, d.kuis.single().nilai.kategori)
         assertEquals(mapOf(1 to true), d.kuis.single().jawaban)
         val kuis = dicatat.first { it.url.encodedPath == "/rest/v1/quiz_attempts" }

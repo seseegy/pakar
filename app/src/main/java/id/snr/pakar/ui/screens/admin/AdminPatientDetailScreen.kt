@@ -161,20 +161,58 @@ private fun IsiDetail(d: DetailPasien) {
             }
         }
         BarisData("Persetujuan data", if (p.setujuPada != null) waktu(p.setujuPada) else "Tidak tercatat")
+        BarisData("Versi persetujuan", "${p.versiPersetujuan}")
+        BarisData("Cara masuk", p.labelCaraMasuk)
         BarisData("Panduan", if (p.panduanSelesai) "Sudah dilihat" else "Belum dilihat")
         BarisData("Modul selesai", "${p.modulSelesai} dari 4")
+        BarisData("Bagian selesai", "${p.bagianSelesai} dari ${Materi.semua.sumOf { it.bagian.size }}")
         BarisData("Pengerjaan kuis", "${p.jumlahKuis} kali")
     }
 
-    SectionCard(title = "Progres modul", modifier = Modifier.munculBerurutan(1)) {
+    SectionCard(title = "Progres materi per bagian", modifier = Modifier.munculBerurutan(1)) {
         Materi.semua.forEach { m ->
             val selesai = d.modul.containsKey(m.id)
-            Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            val bagianSelesai = m.bagian.count { d.bagian.containsKey(it.id) }
+            Row(Modifier.padding(top = 10.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Column(Modifier.weight(1f)) {
                     Text("${m.id}. ${m.judul}", style = MaterialTheme.typography.bodyLarge, color = CokelatTua)
-                    if (selesai) Text(waktu(d.modul[m.id]), style = MaterialTheme.typography.bodySmall, color = AbuHangat)
+                    Text(
+                        "$bagianSelesai dari ${m.bagian.size} bagian" +
+                            if (selesai) " · selesai ${waktu(d.modul[m.id])}" else "",
+                        style = MaterialTheme.typography.bodySmall, color = AbuHangat,
+                    )
                 }
-                if (selesai) ChipStatus("Selesai", HijauDaun, LatarBenar) else ChipStatus("Belum", Beige, KremHangat)
+                when {
+                    selesai -> ChipStatus("Selesai", HijauDaun, LatarBenar)
+                    bagianSelesai > 0 -> ChipStatus("Sedang dibaca", Anggur, LatarSalah)
+                    else -> ChipStatus("Belum", Beige, KremHangat)
+                }
+            }
+            m.bagian.forEach { b ->
+                val tuntas = d.bagian.containsKey(b.id)
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 12.dp, top = 3.dp, bottom = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Box(
+                        Modifier.size(22.dp).background(if (tuntas) LatarBenar else KremHangat, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (tuntas) {
+                            Icon(Icons.Rounded.Check, contentDescription = null, tint = HijauDaun, modifier = Modifier.size(13.dp))
+                        }
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(b.judul, style = MaterialTheme.typography.bodyMedium, color = if (tuntas) CokelatTua else AbuHangat)
+                        if (tuntas) Text(waktu(d.bagian[b.id]), style = MaterialTheme.typography.bodySmall, color = AbuHangat)
+                    }
+                    Text(
+                        if (tuntas) "Selesai" else "Belum",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (tuntas) HijauDaun else AbuHangat,
+                    )
+                }
             }
         }
     }

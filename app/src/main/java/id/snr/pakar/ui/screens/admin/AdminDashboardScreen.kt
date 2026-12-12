@@ -405,7 +405,8 @@ private val formatTanggal get() = SimpleDateFormat("d MMM yyyy", Locale("id", "I
 private fun KartuPasien(p: AdminPatient, onBuka: () -> Unit) {
     SectionCard(
         modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = "${p.nama}, ${p.modulSelesai} dari 4 modul, ${p.jumlahKuis} kali kuis" +
+            contentDescription = "${p.nama}, ${p.modulSelesai} dari 4 modul, ${p.bagianSelesai} dari 18 bagian, " +
+                "masuk lewat ${p.labelCaraMasuk}, ${p.jumlahKuis} kali kuis" +
                 (p.skorPertama?.let { ", skor pertama $it" } ?: "")
         },
         onClick = onBuka,
@@ -415,7 +416,7 @@ private fun KartuPasien(p: AdminPatient, onBuka: () -> Unit) {
                 Text(p.nama, style = MaterialTheme.typography.titleMedium, color = CokelatTua)
                 Text(
                     "Terdaftar " + (p.terdaftar?.let { formatTanggal.format(Date(it)) } ?: "-") +
-                        " · Modul ${p.modulSelesai}/4 · Kuis ${p.jumlahKuis}×",
+                        " · Modul ${p.modulSelesai}/4 · Bagian ${p.bagianSelesai}/18 · ${p.labelCaraMasuk} · Kuis ${p.jumlahKuis}×",
                     style = MaterialTheme.typography.bodySmall,
                     color = AbuHangat,
                 )

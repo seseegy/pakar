@@ -183,6 +183,10 @@ data class AdminPatientDto(
     @SerialName("registered_at") val registeredAt: String? = null,
     @SerialName("onboarding_completed") val onboardingCompleted: Boolean = false,
     @SerialName("consent_given_at") val consentGivenAt: String? = null,
+    @SerialName("consent_version") val consentVersion: Int = 1,
+    /** "email" atau "google" (rekap R4/R6); bawaan untuk server sebelum migration revisi. */
+    @SerialName("auth_provider") val authProvider: String = "email",
+    @SerialName("sections_completed") val sectionsCompleted: Int = 0,
     @SerialName("modules_completed") val modulesCompleted: Int = 0,
     @SerialName("quiz_attempt_count") val quizAttemptCount: Int = 0,
     @SerialName("first_score") val firstScore: Int? = null,

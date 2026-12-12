@@ -600,3 +600,15 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   Berkas yang sudah dipindah/diganti nama pengguna tidak ikut tertimpa.
 - Uji HP tetap penunggu: unduh PDF dari hasil dan riwayat, buka dari
   Unduhan/PAKAR, bagikan, dan pastikan isinya sama dengan lembar jawaban.
+
+### 61. Verifikasi angka admin live (R6) — Lewati (pemilik/akses)
+
+- Kode R6 selesai di aplikasi, tetapi angka dashboard/CSV terhadap 10
+  pasien contoh di server live belum dibuktikan di run ini: tidak ada
+  akses admin sah di run (kata sandi admin tidak dicatat). Pemilik cukup
+  masuk sebagai admin di HP, cocokkan total pasien, sebaran kategori
+  skor pertama, modul/bagian selesai, lalu ekspor CSV dan cocokkan satu
+  baris pasien. Sampai migration modul 1 diterapkan live (butir 57),
+  bagian modul 1 contoh lama bisa tampil belum lengkap.
+- Daftar cleanup akun contoh memakai pola alias, bukan alamat persis,
+  karena repo publik; alamat persis ada di dashboard Supabase.

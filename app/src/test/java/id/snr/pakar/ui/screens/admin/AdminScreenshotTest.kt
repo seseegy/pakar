@@ -49,6 +49,8 @@ class AdminScreenshotTest {
         modulSelesai = modul, jumlahKuis = kuis,
         skorPertama = pertama, kategoriPertama = pertama?.let(SkorKuis::kategori), kuisPertamaPada = pertama?.let { 1_800_003_600_000 },
         skorTerakhir = terakhir, kategoriTerakhir = terakhir?.let(SkorKuis::kategori), kuisTerakhirPada = terakhir?.let { 1_800_090_000_000 },
+        caraMasuk = if (nama.startsWith("Siti")) "google" else "email",
+        bagianSelesai = listOf(0, 4, 9, 13, 18)[modul],
     )
 
     private val data = DataDashboard(
@@ -102,7 +104,7 @@ class AdminScreenshotTest {
     }
 
     @Test
-    @Config(qualifiers = "w411dp-h3600dp-xxhdpi")
+    @Config(qualifiers = "w411dp-h4600dp-xxhdpi")
     fun detailPasien() = ambil("admin_detail_penuh") {
         AdminPatientDetailKonten(
             KeadaanDetail.Ada(
@@ -110,6 +112,11 @@ class AdminScreenshotTest {
                     pasien = data.pasien[0],
                     modul = mapOf(1 to 1_800_000_500_000, 2 to 1_800_001_000_000, 3 to null, 4 to 1_800_002_000_000),
                     kuis = listOf(hasil(8, 1_800_003_600_000), hasil(11, 1_800_090_000_000)),
+                    bagian = listOf(
+                        "m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup",
+                        "m2-faktor-risiko", "m2-faktor-lain", "m2-tanda-gejala", "m2-sadari", "m2-kapan-konsultasi",
+                        "m3-pengobatan-utama", "m3-terapi-hormon-target",
+                    ).associateWith { 1_800_000_500_000L },
                 ),
             ),
             {}, {},

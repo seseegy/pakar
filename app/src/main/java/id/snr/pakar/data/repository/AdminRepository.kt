@@ -21,6 +21,8 @@ data class DetailPasien(
     val modul: Map<Int, Long?>,
     /** Semua pengerjaan, pertama dulu. */
     val kuis: List<HasilKuis>,
+    /** section_id → waktu selesai (epoch milidetik); hanya bagian yang sudah selesai. */
+    val bagian: Map<String, Long?> = emptyMap(),
 )
 
 /**
@@ -75,6 +77,7 @@ class AdminRepository(
                             ?.let { modul.id to Formatters.bacaIso(it.completedAt) }
                     }.toMap(),
                     kuis = k.await().map { it.keHasil() },
+                    bagian = baris.associate { it.sectionId to Formatters.bacaIso(it.completedAt) },
                 )
             }
         }
@@ -94,6 +97,9 @@ class AdminRepository(
         skorTerakhir = latestScore,
         kategoriTerakhir = latestCategory?.let(Kategori::dari),
         kuisTerakhirPada = Formatters.bacaIso(latestQuizAt),
+        caraMasuk = authProvider,
+        versiPersetujuan = consentVersion,
+        bagianSelesai = sectionsCompleted,
     )
 
     private fun QuizAttemptDto.keHasil() = HasilKuis(

@@ -1214,3 +1214,23 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   terpotong; konsisten desain premium. R5 tuntas; berikutnya R6 verifikasi
   admin dan data contoh. Uji HP PDF/Unduhan tetap penunggu pemilik
   (flaky butir 60).
+
+### 2026-12-12 — Revisi branch muse: R6 verifikasi admin dan data dimulai
+
+- Celah ditemukan: view admin server sudah menyediakan `auth_provider`,
+  `consent_version`, dan `sections_completed`, tetapi aplikasi belum
+  membacanya; CSV dan detail pasien belum menunjukkan cara masuk
+  (email/Google), versi persetujuan, dan progres per bagian.
+- Diperbaiki: DTO/model admin membaca ketiga kolom itu; kartu pasien
+  dashboard menampilkan Bagian x/18 dan cara masuk; detail pasien
+  menampilkan versi persetujuan, cara masuk, bagian selesai x dari 18, dan
+  progres materi per bagian (18 bagian dengan status dan waktu selesai,
+  chip Selesai/Sedang dibaca/Belum per modul); CSV menambah kolom
+  `versi_persetujuan`, `cara_masuk`, dan `bagian_selesai`.
+- `docs/CLEANUP_DATA_CONTOH.md`: langkah menghapus 10 akun contoh sebelum
+  responden pertama (pola alias saja; alamat persis tidak di repo publik).
+- Uji: AdminRepositoryTest (cara masuk/bagian/versi + peta bagian detail),
+  CsvExporterTest (17 kolom), golden dashboard/detail diperbarui.
+  Verifikasi CI dan pembacaan golden menyusul di run ini. Angka dashboard
+  live terhadap 10 pasien contoh tetap menunggu akses admin/HP pemilik;
+  migration modul 1 live juga tetap penunggu (flaky butir 57, 61).

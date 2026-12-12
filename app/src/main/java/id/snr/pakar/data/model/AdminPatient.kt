@@ -29,7 +29,14 @@ data class AdminPatient(
     val skorTerakhir: Int?,
     val kategoriTerakhir: Kategori?,
     val kuisTerakhirPada: Long?,
-)
+    /** Cara masuk akun: "email" atau "google" (rekap R4/R6). */
+    val caraMasuk: String = "email",
+    val versiPersetujuan: Int = 1,
+    /** Bagian materi selesai dari 18 (progres per bagian R2). */
+    val bagianSelesai: Int = 0,
+) {
+    val labelCaraMasuk: String get() = if (caraMasuk == "google") "Google" else "Email"
+}
 
 /** Jumlah pasien yang menyelesaikan tiap modul (view admin_module_progress). */
 data class AdminModul(val modulId: Int, val selesai: Int, val totalPasien: Int)
