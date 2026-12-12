@@ -371,7 +371,9 @@ Isi tiap layar mengikuti `docs/revisi_materi.txt`.
 | QuizResult | Jumlah benar, rumus skor, skor, kategori |
 | QuizHistory | Daftar pengerjaan: tanggal, skor, kategori |
 | Progress | Persentase keseluruhan, jumlah selesai dari 5, persentase tiap bagian (4 materi + kuis) |
-| Profile | Data diri, riwayat pembelajaran, bantuan, tentang aplikasi, tombol Keluar, ekspor PDF hasil kuis |
+| Profile | Data diri, akun (Ubah nama, Ganti kata sandi), riwayat pembelajaran, bantuan, tentang aplikasi, tombol Keluar, ekspor PDF hasil kuis |
+| EditName | Kolom nama lengkap terisi nama saat ini, tombol Simpan aktif bila berubah, panel "Nama tersimpan" (tambahan pemilik) |
+| ChangePassword | Kata sandi saat ini, kata sandi baru, ulangi; panel "Kata sandi diganti". Dibuka dari Profil dan dari tombol kunci di dashboard admin (tambahan pemilik) |
 | About | Tentang aplikasi dan disclaimer |
 | Sources | 8 referensi |
 | AdminDashboard | StatTile ringkasan, daftar pasien, pencarian dan filter, tombol ekspor CSV |
@@ -585,6 +587,18 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 - [ ] 8.4 Bahan hak cipta: potongan kode, tangkapan layar, manual pemakaian.
       (Draf siap di `docs/hak-cipta/`; menunggu nama pencipta/pemegang dan tangkapan
       layar dari HP, lalu PDF dibuat ulang dengan skripnya.)
+
+### Tahap 9 — Fitur dasar tambahan (keputusan pemilik, 2026-12-12)
+
+- [x] 9.1 Ganti kata sandi (pasien dari Profil, admin dari dashboard). Kata sandi saat ini
+      diperiksa dengan masuk ulang, lalu `PUT /auth/v1/user`.
+- [x] 9.2 Konfirmasi "Tinggalkan kuis?" saat tombol kembali ditekan di kuis yang sudah
+      diisi tetapi belum dikirim; jawaban dan id pengerjaan disimpan di `SavedStateHandle`
+      sehingga bertahan bila Android menutup aplikasi di latar belakang.
+- [x] 9.3 "Tekan sekali lagi untuk keluar" di Beranda dan Dashboard admin (jeda 2 detik).
+- [x] 9.4 Ubah nama lengkap dari Profil (`PATCH profiles.full_name`, kolom yang memang boleh
+      diubah pasien menurut migration).
+- [ ] 9.5 Dicoba di HP (bagian I di `docs/UJI_MANUAL.md`).
 
 ---
 

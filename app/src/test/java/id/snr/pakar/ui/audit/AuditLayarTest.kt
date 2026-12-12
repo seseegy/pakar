@@ -78,6 +78,14 @@ import id.snr.pakar.ui.screens.learn.MaterialListKonten
 import id.snr.pakar.ui.screens.profile.AboutScreen
 import id.snr.pakar.ui.screens.profile.KeadaanProgres
 import id.snr.pakar.ui.screens.profile.ProfileKonten
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.rounded.Quiz
+import id.snr.pakar.ui.components.PilTekanLagi
+import id.snr.pakar.ui.screens.profile.GantiSandiKonten
+import id.snr.pakar.ui.screens.profile.KeadaanGantiSandi
+import id.snr.pakar.ui.screens.profile.KeadaanUbahNama
+import id.snr.pakar.ui.screens.profile.UbahNamaKonten
+import id.snr.pakar.ui.screens.quiz.teksTinggalkanKuis
 import id.snr.pakar.ui.screens.profile.ProgressKonten
 import id.snr.pakar.ui.screens.profile.SourcesScreen
 import id.snr.pakar.ui.screens.profile.TEKS_KELUAR
@@ -165,13 +173,41 @@ class AuditLayarTest {
         Layar("17_kuis_hasil") { QuizResultKonten(hasil(10, 1_800_000_000_000), {}, {}, {}) },
         Layar("18_kuis_riwayat") { QuizHistoryKonten(KeadaanRiwayat.Ada(listOf(hasil(14, 1_800_090_000_000), hasil(0, 1_800_000_000_000))), {}, {}, {}) },
         Layar("19_progress") { ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 4), true)), {}, {}) },
-        Layar("20_profil", tab = 3) { ProfileKonten(sesi, true, "Belum ada hasil kuis untuk diekspor. Kerjakan kuis lebih dulu.", {}, {}, {}, {}, {}, {}) },
+        Layar("20_profil", tab = 3) { ProfileKonten(sesi, true, "Belum ada hasil kuis untuk diekspor. Kerjakan kuis lebih dulu.", {}, {}, {}, {}, {}, {}, {}, {}) },
         Layar("21_tentang") { AboutScreen({}) },
         Layar("22_sumber") { SourcesScreen({}) },
         Layar("23_keluar") {
             PAKARBackground { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { LembarKonfirmasiKonten(Icons.AutoMirrored.Rounded.Logout, "Keluar dari akun?", TEKS_KELUAR, "Keluar", {}, {}) } }
         },
-        Layar("24_admin") { AdminDashboardKonten(KeadaanDashboard.Ada(dataAdmin), "", FilterPasien.SEMUA, false, false, null, {}, {}, {}, {}, {}, {}, {}) },
+        Layar("26_ubah_nama") {
+            UbahNamaKonten(KeadaanUbahNama(nama = namaPanjang, namaAwal = "Siti", galat = galatKoneksi), {}, {}, {})
+        },
+        Layar("27_ubah_nama_tersimpan") { UbahNamaKonten(KeadaanUbahNama(nama = namaPanjang, namaAwal = namaPanjang, tersimpan = true), {}, {}, {}) },
+        Layar("28_ganti_sandi_galat") {
+            GantiSandiKonten(
+                KeadaanGantiSandi(
+                    lama = "salah12", baru = "baru", ulang = "baru4",
+                    galatLama = "Kata sandi saat ini salah.", galatBaru = "Kata sandi minimal 6 karakter.",
+                    galatUlang = "Kata sandi tidak sama dengan kata sandi baru.", galat = galatKoneksi,
+                ),
+                {}, {}, {}, {}, {},
+            )
+        },
+        Layar("29_ganti_sandi_berhasil") { GantiSandiKonten(KeadaanGantiSandi(berhasil = true), {}, {}, {}, {}, {}) },
+        Layar("30_kuis_tinggalkan") {
+            PAKARBackground {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                    LembarKonfirmasiKonten(Icons.Rounded.Quiz, "Tinggalkan kuis?", teksTinggalkanKuis(13), "Tinggalkan kuis", {}, {}, labelBatal = "Lanjutkan mengerjakan")
+                }
+            }
+        },
+        Layar("31_beranda_tekan_lagi", tab = 0) {
+            Box(Modifier.fillMaxSize()) {
+                HomeKonten(namaPanjang, setOf(1, 2), {}, {})
+                PilTekanLagi(Modifier.align(Alignment.BottomCenter).padding(bottom = TinggiNavigasiBawah))
+            }
+        },
+        Layar("24_admin") { AdminDashboardKonten(KeadaanDashboard.Ada(dataAdmin), "", FilterPasien.SEMUA, false, false, null, {}, {}, {}, {}, {}, {}, {}, {}) },
         Layar("25_admin_detail") {
             AdminPatientDetailKonten(
                 KeadaanDetail.Ada(DetailPasien(dataAdmin.pasien[0], mapOf(1 to 1_800_000_500_000, 2 to null), listOf(hasil(8, 1_800_003_600_000), hasil(11, 1_800_090_000_000)))),

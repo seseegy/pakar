@@ -186,4 +186,80 @@ class AuthRepositoryTest {
         val r = AuthRepository(AuthApi(http), RestApi(http), PenyimpananSesiMemori(), terkonfigurasi = false)
         assertTrue(r.masuk("a@b.id", "rahasia1").exceptionOrNull() is GalatAkun.BelumDikonfigurasi)
     }
+
+    // ---- Ubah nama dan ganti kata sandi -------------------------------------------------
+
+    private fun sesiMasuk() = PenyimpananSesiMemori(
+        Sesi("akses-0", "segar-0", 1_800_003_600, "u1", "siti@contoh.id", fullName = "Siti", peran = Peran.PASIEN, onboardingCompleted = true),
+    )
+
+    @Test
+    fun ubahNamaMengirimNamaRapiDanMemperbaruiSesi() = runBlocking {
+        val simpan = sesiMasuk()
+        val r = repo(simpan) { req ->
+            assertEquals("PATCH", req.method.value)
+            jawab(HttpStatusCode.OK, """[{"id":"u1","full_name":"Siti Aminah","role":"patient","onboarding_completed":true}]""")
+        }
+        assertEquals("Siti Aminah", r.ubahNama("  Siti Aminah ").getOrThrow())
+        val (jalur, isi) = permintaan.single()
+        assertTrue(jalur.startsWith("/rest/v1/profiles?id=eq.u1"))
+        assertEquals("""{"full_name":"Siti Aminah"}""", isi)
+        assertEquals("Siti Aminah", simpan.ambil()!!.fullName)
+    }
+
+    @Test
+    fun ubahNamaTanpaBarisBerubahDianggapGagal() = runBlocking {
+        val simpan = sesiMasuk()
+        val r = repo(simpan) { jawab(HttpStatusCode.OK, "[]") }
+        assertTrue(r.ubahNama("Siti Aminah").exceptionOrNull() is GalatAkun.Server)
+        assertEquals("Siti", simpan.ambil()!!.fullName)
+    }
+
+    @Test
+    fun gantiKataSandiMemeriksaSandiLamaLaluMengirimSandiBaru() = runBlocking {
+        val simpan = sesiMasuk()
+        val r = repo(simpan) { req ->
+            when (req.url.encodedPath) {
+                "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson())
+                "/auth/v1/user" -> jawab(HttpStatusCode.OK, """{"id":"u1","email":"siti@contoh.id"}""")
+                else -> error("tak terduga ${req.url}")
+            }
+        }
+        assertTrue(r.gantiKataSandi("lama123", "baru456").isSuccess)
+
+        val (jalurMasuk, isiMasuk) = permintaan[0]
+        assertTrue(jalurMasuk.endsWith("grant_type=password"))
+        assertTrue(isiMasuk.contains("\"email\":\"siti@contoh.id\""))
+        assertTrue(isiMasuk.contains("\"password\":\"lama123\""))
+        assertEquals("/auth/v1/user" to """{"password":"baru456"}""", permintaan[1])
+
+        // Sesi baru dari pemeriksaan dipakai, data profil di sesi tetap.
+        val s = simpan.ambil()!!
+        assertEquals("akses-1", s.accessToken)
+        assertEquals("Siti", s.fullName)
+        assertEquals(Peran.PASIEN, s.peran)
+        assertTrue(s.onboardingCompleted)
+    }
+
+    @Test
+    fun gantiKataSandiDenganSandiLamaSalahTidakMengirimSandiBaru() = runBlocking {
+        val simpan = sesiMasuk()
+        val r = repo(simpan) { jawab(HttpStatusCode.BadRequest, """{"code":400,"error_code":"invalid_credentials","msg":"Invalid login credentials"}""") }
+        val galat = r.gantiKataSandi("salah", "baru456").exceptionOrNull() as GalatAkun
+        assertEquals("Kata sandi saat ini salah.", galat.pesan)
+        assertEquals(1, permintaan.size)
+        assertEquals("akses-0", simpan.ambil()!!.accessToken)
+    }
+
+    @Test
+    fun gantiKataSandiSamaDitolakServerDenganPesanJelas() = runBlocking {
+        val r = repo(sesiMasuk()) { req ->
+            when (req.url.encodedPath) {
+                "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson())
+                else -> jawab(HttpStatusCode.UnprocessableEntity, """{"code":422,"error_code":"same_password","msg":"New password should be different from the old password."}""")
+            }
+        }
+        val galat = r.gantiKataSandi("lama123", "lama123").exceptionOrNull() as GalatAkun
+        assertEquals("Kata sandi baru harus berbeda dari kata sandi saat ini.", galat.pesan)
+    }
 }

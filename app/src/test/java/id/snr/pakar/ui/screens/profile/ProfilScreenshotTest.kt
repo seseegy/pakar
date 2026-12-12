@@ -57,7 +57,7 @@ class ProfilScreenshotTest {
 
     @Composable
     private fun Profil(galat: String? = null, mengekspor: Boolean = false) = CompositionLocalProvider(LocalRuangBawah provides TinggiNavigasiBawah) {
-        ProfileKonten(sesi, mengekspor, galat, {}, {}, {}, {}, {}, {})
+        ProfileKonten(sesi, mengekspor, galat, {}, {}, {}, {}, {}, {}, {}, {})
     }
 
     @Test
@@ -104,5 +104,44 @@ class ProfilScreenshotTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun ubahNama() = ambil("profil_ubah_nama") {
+        UbahNamaKonten(KeadaanUbahNama(nama = "Siti Aminah Rahmawati", namaAwal = "Siti Aminah"), {}, {}, {})
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun ubahNamaGalatFontBesar() = ambil("profil_ubah_nama_galat", skalaFont = 1.3f) {
+        UbahNamaKonten(
+            KeadaanUbahNama(nama = "", namaAwal = "Siti Aminah", galatNama = "Nama lengkap wajib diisi.", galat = "Tidak ada koneksi internet. Periksa koneksimu, lalu coba lagi."),
+            {}, {}, {},
+        )
+    }
+
+    @Test
+    fun ubahNamaTersimpan() = ambil("profil_ubah_nama_tersimpan") {
+        UbahNamaKonten(KeadaanUbahNama(nama = "Siti Aminah Rahmawati", namaAwal = "Siti Aminah Rahmawati", tersimpan = true), {}, {}, {})
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h1000dp-xxhdpi")
+    fun gantiSandiGalat() = ambil("profil_ganti_sandi_galat") {
+        GantiSandiKonten(
+            KeadaanGantiSandi(lama = "salah12", baru = "baru", ulang = "baru4", galatLama = "Kata sandi saat ini salah.", galatBaru = "Kata sandi minimal 6 karakter.", galatUlang = "Kata sandi tidak sama dengan kata sandi baru."),
+            {}, {}, {}, {}, {},
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    fun gantiSandiKecilFontBesar() = ambil("profil_ganti_sandi_kecil", skalaFont = 1.3f) {
+        GantiSandiKonten(KeadaanGantiSandi(lama = "lama123", memuat = true), {}, {}, {}, {}, {})
+    }
+
+    @Test
+    fun gantiSandiBerhasil() = ambil("profil_ganti_sandi_berhasil") {
+        GantiSandiKonten(KeadaanGantiSandi(berhasil = true), {}, {}, {}, {}, {})
     }
 }

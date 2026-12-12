@@ -13,8 +13,8 @@ class RouteTest {
 
     @Test
     fun semuaLayarDiPlanTerdaftar() {
-        // plan.md bagian 4.6: 17 layar.
-        assertEquals(17, Route.semua.size)
+        // plan.md bagian 4.6: 17 layar, ditambah Ubah nama dan Ganti kata sandi (keputusan pemilik).
+        assertEquals(19, Route.semua.size)
     }
 
     @Test

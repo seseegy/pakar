@@ -1,5 +1,22 @@
 package id.snr.pakar.ui.screens.quiz
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import id.snr.pakar.ui.components.LembarKonfirmasiKonten
+import id.snr.pakar.ui.components.LocalRuangBawah
+import id.snr.pakar.ui.components.PilTekanLagi
+import id.snr.pakar.ui.components.TinggiNavigasiBawah
+import id.snr.pakar.ui.screens.home.HomeKonten
+import id.snr.pakar.ui.theme.AbuHangat
+import id.snr.pakar.ui.theme.PutihKrem
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
@@ -98,5 +115,33 @@ class KuisScreenshotTest {
     @Test
     fun riwayatGalat() = ambil("kuis_riwayat_galat") {
         QuizHistoryKonten(KeadaanRiwayat.Galat("Server sedang bermasalah. Coba lagi beberapa saat lagi."), {}, {}, {})
+    }
+
+    @Test
+    fun konfirmasiTinggalkan() = ambil("kuis_tinggalkan") {
+        Box(Modifier.fillMaxSize()) {
+            Kuis(jawabanSebagian())
+            Box(Modifier.fillMaxSize().background(AbuHangat.copy(alpha = 0.35f)))
+            Box(
+                Modifier
+                    .align(Alignment.BottomCenter)
+                    .background(PutihKrem, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)),
+            ) {
+                LembarKonfirmasiKonten(
+                    Icons.Rounded.Quiz, "Tinggalkan kuis?", teksTinggalkanKuis(5), "Tinggalkan kuis", {}, {},
+                    labelBatal = "Lanjutkan mengerjakan",
+                )
+            }
+        }
+    }
+
+    @Test
+    fun pilTekanLagiUntukKeluar() = ambil("beranda_tekan_lagi") {
+        CompositionLocalProvider(LocalRuangBawah provides TinggiNavigasiBawah) {
+            Box(Modifier.fillMaxSize()) {
+                HomeKonten("Siti Aminah", setOf(1), {}, {})
+                PilTekanLagi(Modifier.align(Alignment.BottomCenter).padding(bottom = TinggiNavigasiBawah))
+            }
+        }
     }
 }

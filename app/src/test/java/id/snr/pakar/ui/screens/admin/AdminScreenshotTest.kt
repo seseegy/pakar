@@ -65,7 +65,7 @@ class AdminScreenshotTest {
 
     @Composable
     private fun Dashboard(k: KeadaanDashboard, cari: String = "", filter: FilterPasien = FilterPasien.SEMUA) =
-        AdminDashboardKonten(k, cari, filter, false, false, null, {}, {}, {}, {}, {}, {}, {})
+        AdminDashboardKonten(k, cari, filter, false, false, null, {}, {}, {}, {}, {}, {}, {}, {})
 
     @Test
     @Config(qualifiers = "w411dp-h2800dp-xxhdpi")

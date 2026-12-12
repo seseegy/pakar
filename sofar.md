@@ -860,3 +860,32 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
 - Kartu "Hak cipta dan lisensi" (pemegang hak cipta dan lisensi huruf) dihapus dari layar
   Tentang. Lisensi huruf OFL tetap dipenuhi lewat `assets/licenses/` di dalam APK.
 - Audit tampilan tetap 0 masalah di kelima konfigurasi; build, uji, lint berhasil.
+
+### 2026-12-12 — Tahap 9: fitur dasar tambahan (permintaan pemilik)
+
+- **Ganti kata sandi** (`AkunScreen.kt`, rute `account/password`): pasien dari Profil →
+  Akun, admin dari tombol kunci di dashboard. Kata sandi saat ini diperiksa dulu dengan
+  masuk ulang (`grant_type=password`), sesi baru disimpan, lalu `PUT /auth/v1/user`.
+  Pesan: "Kata sandi saat ini salah." di bawah kolom pertama; `same_password` →
+  "Kata sandi baru harus berbeda…". Konfigurasi Auth project dibaca (tanpa diubah):
+  ganti kata sandi tidak mewajibkan verifikasi ulang lewat email.
+- **Ubah nama** (rute `profile/name`): `PATCH profiles.full_name` dengan
+  `return=representation`; jawaban kosong (RLS menolak diam-diam) dianggap gagal. Nama di
+  sesi diperbarui sehingga Beranda, Profil, dan PDF langsung memakai nama baru.
+- **Konfirmasi tinggalkan kuis**: `BackHandler` aktif hanya bila ada jawaban yang belum
+  dikirim → lembar "Tinggalkan kuis?" (tombol utama "Tinggalkan kuis", tombol teks
+  "Lanjutkan mengerjakan"). Jawaban dan id pengerjaan disimpan di `SavedStateHandle`
+  (helper baru `pakarViewModelTersimpan`), jadi bertahan saat Android menutup aplikasi di
+  latar belakang dan kirim ulang tetap tidak ganda. Pindah tab tidak ditanya karena
+  keadaan tab memang disimpan.
+- **Tekan sekali lagi untuk keluar** (`TekanLagiUntukKeluar.kt`): aktif di Beranda dan
+  Dashboard admin; tekan pertama memunculkan pil gelap melayang di atas navigasi bawah,
+  tekan kedua dalam 2 detik diteruskan ke sistem. Menghormati "Hapus animasi".
+- `LembarKonfirmasi` mendapat parameter `labelBatal`.
+- Atas koreksi pemilik, layar Ubah nama dan Ganti kata sandi tidak memakai judul besar:
+  judul cukup sekali di bilah atas, di bawahnya langsung keterangan.
+- Uji baru: 5 AuthRepository (ubah nama, ganti sandi benar/salah/sama), 2 validasi,
+  4 QuizViewModel (pemulihan jawaban, id pengerjaan, mulai ulang, larik), 5 tombol kembali
+  (Robolectric, termasuk lembar kuis sungguhan), 8 tangkapan layar; audit tampilan kini
+  31 layar × 5 konfigurasi, 0 masalah.
+

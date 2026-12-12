@@ -5,6 +5,8 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -25,12 +27,15 @@ import id.snr.pakar.ui.components.ItemNavigasi
 import id.snr.pakar.ui.components.LebarMaksIsi
 import id.snr.pakar.ui.components.LocalRuangBawah
 import id.snr.pakar.ui.components.PAKARBottomBar
+import id.snr.pakar.ui.components.TekanLagiUntukKeluar
 import id.snr.pakar.ui.components.TinggiNavigasiBawah
 import id.snr.pakar.ui.screens.home.GuideScreen
 import id.snr.pakar.ui.screens.home.HomeScreen
 import id.snr.pakar.ui.screens.learn.MaterialDetailScreen
 import id.snr.pakar.ui.screens.learn.MaterialListScreen
 import id.snr.pakar.ui.screens.profile.AboutScreen
+import id.snr.pakar.ui.screens.profile.GantiSandiScreen
+import id.snr.pakar.ui.screens.profile.UbahNamaScreen
 import id.snr.pakar.ui.screens.profile.ProfileScreen
 import id.snr.pakar.ui.screens.profile.ProgressScreen
 import id.snr.pakar.ui.screens.profile.SourcesScreen
@@ -95,6 +100,8 @@ fun PAKARNavHost(
         }
     }
     val bukaModul = { id: Int -> navController.navigate(Route.MaterialDetail.buka(id)) }
+    val bukaGantiSandi = { navController.navigate(Route.ChangePassword.pola) { launchSingleTop = true } }
+    val rute = entri?.destination?.route
 
     Box(modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalRuangBawah provides if (tabAktif >= 0) TinggiNavigasiBawah else 0.dp) {
@@ -172,6 +179,7 @@ fun PAKARNavHost(
                     QuizScreen(
                         onSelesai = { navController.navigate(Route.QuizResult.pola) { launchSingleTop = true } },
                         onRiwayat = { navController.navigate(Route.QuizHistory.pola) { launchSingleTop = true } },
+                        onTinggalkan = { navController.popBackStack() },
                     )
                 }
                 composable(Route.QuizResult.pola) {
@@ -197,15 +205,20 @@ fun PAKARNavHost(
                         onRiwayat = { navController.navigate(Route.QuizHistory.pola) { launchSingleTop = true } },
                         onTentang = { navController.navigate(Route.About.pola) { launchSingleTop = true } },
                         onSumber = { navController.navigate(Route.Sources.pola) { launchSingleTop = true } },
+                        onUbahNama = { navController.navigate(Route.EditName.pola) { launchSingleTop = true } },
+                        onGantiSandi = bukaGantiSandi,
                         onKeluar = keLogin,
                     )
                 }
+                composable(Route.EditName.pola) { UbahNamaScreen(onKembali = { navController.popBackStack() }) }
+                composable(Route.ChangePassword.pola) { GantiSandiScreen(onKembali = { navController.popBackStack() }) }
                 composable(Route.Progress.pola) { ProgressScreen(onKembali = { navController.popBackStack() }) }
                 composable(Route.About.pola) { AboutScreen(onKembali = { navController.popBackStack() }) }
                 composable(Route.Sources.pola) { SourcesScreen(onKembali = { navController.popBackStack() }) }
                 composable(Route.AdminDashboard.pola) {
                     AdminDashboardScreen(
                         onBukaPasien = { id -> navController.navigate(Route.AdminPatientDetail.buka(id)) },
+                        onGantiSandi = bukaGantiSandi,
                         onKeluar = keLogin,
                     )
                 }
@@ -235,6 +248,15 @@ fun PAKARNavHost(
                 onPilih = { bukaTab(TabPasien[it]) },
             )
         }
+
+        // Didaftarkan setelah NavHost agar didahulukan; hanya aktif di layar utama.
+        TekanLagiUntukKeluar(
+            aktif = rute == Route.Home.pola || rute == Route.AdminDashboard.pola,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(bottom = if (tabAktif >= 0) TinggiNavigasiBawah else 24.dp),
+        )
     }
 }
 

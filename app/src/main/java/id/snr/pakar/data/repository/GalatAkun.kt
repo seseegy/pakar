@@ -48,6 +48,8 @@ sealed class GalatAkun(val pesan: String) : Exception(pesan) {
                     Ditolak("Email belum dikonfirmasi. Cek kotak masuk emailmu.")
                 kode == "user_already_exists" || kode == "email_exists" || "already registered" in pesan ->
                     Ditolak("Email ini sudah terdaftar. Silakan masuk.")
+                kode == "same_password" ->
+                    Ditolak("Kata sandi baru harus berbeda dari kata sandi saat ini.")
                 kode == "weak_password" ->
                     Ditolak("Kata sandi terlalu lemah. Gunakan minimal 6 karakter.")
                 kode == "email_address_invalid" || kode == "validation_failed" ->

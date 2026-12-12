@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.PersonSearch
 import androidx.compose.material.icons.rounded.Quiz
@@ -191,7 +192,7 @@ class AdminDashboardViewModel(private val c: AppContainer) : ViewModel() {
 
 /** Dashboard admin (plan.md 4.6 dan 6.2). */
 @Composable
-fun AdminDashboardScreen(onBukaPasien: (String) -> Unit, onKeluar: () -> Unit) {
+fun AdminDashboardScreen(onBukaPasien: (String) -> Unit, onGantiSandi: () -> Unit, onKeluar: () -> Unit) {
     val vm = pakarViewModel { AdminDashboardViewModel(it) }
     val konteks = LocalContext.current
     var tanyaKeluar by rememberSaveable { mutableStateOf(false) }
@@ -219,6 +220,7 @@ fun AdminDashboardScreen(onBukaPasien: (String) -> Unit, onKeluar: () -> Unit) {
         onCobaLagi = { vm.muat() },
         onEkspor = vm::ekspor,
         onBukaPasien = onBukaPasien,
+        onGantiSandi = onGantiSandi,
         onKeluar = { tanyaKeluar = true },
     )
     if (tanyaKeluar) {
@@ -249,6 +251,7 @@ fun AdminDashboardKonten(
     onCobaLagi: () -> Unit,
     onEkspor: () -> Unit,
     onBukaPasien: (String) -> Unit,
+    onGantiSandi: () -> Unit,
     onKeluar: () -> Unit,
     modifier: Modifier = Modifier,
     daftar: LazyListState = rememberLazyListState(),
@@ -259,7 +262,10 @@ fun AdminDashboardKonten(
             PAKARTopBar(
                 title = "Dashboard admin",
                 terguling = terguling,
-                actions = { TombolAksiBundar(Icons.AutoMirrored.Rounded.Logout, "Keluar", onKeluar) },
+                actions = {
+                    TombolAksiBundar(Icons.Rounded.Key, "Ganti kata sandi", onGantiSandi)
+                    TombolAksiBundar(Icons.AutoMirrored.Rounded.Logout, "Keluar", onKeluar)
+                },
             )
             PullToRefreshBox(isRefreshing = menyegarkan, onRefresh = onSegarkan, modifier = Modifier.weight(1f)) {
                 LazyColumn(

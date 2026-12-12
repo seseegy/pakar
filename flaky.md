@@ -448,6 +448,15 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   menghapus `profiles`, `learning_progress`, dan `quiz_attempts` miliknya (on delete
   cascade). Akun admin peneliti jangan ikut dihapus.
 
+### 49. Ganti kata sandi dan sesi di HP lain — Info (Tahap 9)
+
+- Setelah kata sandi diganti, HP lain yang sudah masuk ke akun yang sama kemungkinan tetap
+  masuk sampai sesinya berakhir; aplikasi tidak memaksa keluar perangkat lain. Belum diuji
+  dengan dua HP. Bila perlu, peneliti dapat mengakhiri semua sesi akun lewat dashboard
+  Supabase (Authentication → Users → akun → Sign out / hapus sesi).
+- Mengubah nama tidak mengubah `user_metadata.full_name` di Auth (hanya
+  `profiles.full_name`, yang dipakai aplikasi, view admin, dan CSV).
+
 ## Info (tidak perlu jawaban)
 
 - Password minimal di project Supabase masih 6 karakter (bawaan). Untuk akun

@@ -1,5 +1,6 @@
 package id.snr.pakar.ui.screens.quiz
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -36,6 +39,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
@@ -48,6 +52,7 @@ import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.BenarSalahPill
 import id.snr.pakar.ui.components.BilahProgres
 import id.snr.pakar.ui.components.InfoNote
+import id.snr.pakar.ui.components.LembarKonfirmasi
 import id.snr.pakar.ui.components.LocalRuangBawah
 import id.snr.pakar.ui.components.PAKARBackground
 import id.snr.pakar.ui.components.PAKARButton
@@ -56,7 +61,7 @@ import id.snr.pakar.ui.components.SectionCard
 import id.snr.pakar.ui.components.TombolAksiBundar
 import id.snr.pakar.ui.components.munculBerurutan
 import id.snr.pakar.ui.screens.learn.LencanaNomor
-import id.snr.pakar.ui.screens.pakarViewModel
+import id.snr.pakar.ui.screens.pakarViewModelTersimpan
 import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.BayanganKartu
 import id.snr.pakar.ui.theme.CokelatTua
@@ -64,9 +69,12 @@ import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PutihKrem
 import kotlinx.coroutines.launch
 
-class QuizViewModel(private val repo: LearningRepository) : ViewModel() {
-    /** Nomor soal → jawaban pasien (true = "Benar"). */
-    val jawaban = mutableStateMapOf<Int, Boolean>()
+class QuizViewModel(
+    private val repo: LearningRepository,
+    private val simpanan: SavedStateHandle,
+) : ViewModel() {
+    /** Nomor soal → jawaban pasien (true = "Benar"). Dipulihkan bila Android sempat menutup aplikasi. */
+    val jawaban = mutableStateMapOf<Int, Boolean>().apply { putAll(bacaJawaban(simpanan[KUNCI_JAWABAN])) }
     val modulSelesai = repo.selesai
     var memuat by mutableStateOf(false)
         private set
@@ -76,7 +84,12 @@ class QuizViewModel(private val repo: LearningRepository) : ViewModel() {
         private set
 
     /** Dibuat saat pertama dikirim dan dipakai ulang saat "Coba lagi" agar tidak tercatat dua kali. */
-    private var idPengerjaan: String? = null
+    private var idPengerjaan: String?
+        get() = simpanan[KUNCI_ID]
+        set(v) { simpanan[KUNCI_ID] = v }
+
+    /** Ada jawaban yang belum dikirim: keluar dari layar perlu dikonfirmasi. */
+    val adaJawabanBelumTerkirim: Boolean get() = jawaban.isNotEmpty() && !terkirim
 
     init {
         if (repo.selesai.value == null) viewModelScope.launch { repo.muat() }
@@ -86,6 +99,7 @@ class QuizViewModel(private val repo: LearningRepository) : ViewModel() {
         if (memuat) return
         jawaban[nomor] = benar
         galat = null
+        simpanan[KUNCI_JAWABAN] = tulisJawaban(jawaban)
     }
 
     fun kirim() {
@@ -105,16 +119,34 @@ class QuizViewModel(private val repo: LearningRepository) : ViewModel() {
     /** Setelah pindah ke layar hasil: kuis siap dikerjakan lagi dari awal. */
     fun mulaiUlang() {
         jawaban.clear()
+        simpanan.remove<IntArray>(KUNCI_JAWABAN)
         idPengerjaan = null
         terkirim = false
+    }
+
+    internal companion object {
+        const val KUNCI_JAWABAN = "jawaban_kuis"
+        const val KUNCI_ID = "id_pengerjaan"
+
+        /** Jawaban disimpan sebagai larik: indeks = nomor − 1; 0 belum, 1 Benar, 2 Salah. */
+        fun tulisJawaban(j: Map<Int, Boolean>): IntArray =
+            IntArray(BankSoal.JUMLAH) { i -> when (j[i + 1]) { true -> 1; false -> 2; null -> 0 } }
+
+        fun bacaJawaban(larik: IntArray?): Map<Int, Boolean> = buildMap {
+            larik?.forEachIndexed { i, v -> if (v == 1 || v == 2) put(i + 1, v == 1) }
+        }
     }
 }
 
 /** Kuis (plan.md 4.6): 14 pernyataan Benar/Salah, catatan, tombol Selesai aktif bila semua terjawab. */
 @Composable
-fun QuizScreen(onSelesai: () -> Unit, onRiwayat: () -> Unit) {
-    val vm = pakarViewModel { QuizViewModel(it.learningRepository) }
+fun QuizScreen(onSelesai: () -> Unit, onRiwayat: () -> Unit, onTinggalkan: () -> Unit) {
+    val vm = pakarViewModelTersimpan { c, simpanan -> QuizViewModel(c.learningRepository, simpanan) }
     val modul by vm.modulSelesai.collectAsStateWithLifecycle()
+    var tanyaTinggalkan by rememberSaveable { mutableStateOf(false) }
+    // Tombol kembali saat kuis belum dikirim: tanya dulu agar jawaban tidak hilang tanpa sengaja.
+    // Pindah tab lewat navigasi bawah tidak perlu ditanya: keadaan kuis disimpan dan dipulihkan.
+    BackHandler(enabled = vm.adaJawabanBelumTerkirim) { tanyaTinggalkan = true }
     LaunchedEffect(vm.terkirim) {
         if (vm.terkirim) {
             onSelesai()
@@ -130,7 +162,26 @@ fun QuizScreen(onSelesai: () -> Unit, onRiwayat: () -> Unit) {
         onKirim = vm::kirim,
         onRiwayat = onRiwayat,
     )
+    if (tanyaTinggalkan) {
+        val n = vm.jawaban.size
+        LembarKonfirmasi(
+            ikon = Icons.Rounded.Quiz,
+            judul = "Tinggalkan kuis?",
+            keterangan = teksTinggalkanKuis(n),
+            labelSetuju = "Tinggalkan kuis",
+            onSetuju = {
+                tanyaTinggalkan = false
+                onTinggalkan()
+            },
+            onBatal = { tanyaTinggalkan = false },
+            labelBatal = "Lanjutkan mengerjakan",
+        )
+    }
 }
+
+/** Keterangan lembar "Tinggalkan kuis?". */
+internal fun teksTinggalkanKuis(terjawab: Int): String =
+    "Kuis belum dikirim. Jika keluar sekarang, $terjawab jawaban yang sudah kamu pilih akan hilang."
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable

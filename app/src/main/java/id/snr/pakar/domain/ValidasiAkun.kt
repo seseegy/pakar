@@ -33,4 +33,14 @@ object ValidasiAkun {
         nilai.length < PANJANG_SANDI_MIN -> "Kata sandi minimal $PANJANG_SANDI_MIN karakter."
         else -> null
     }
+
+    /** Kata sandi baru: aturan panjang sama, dan harus berbeda dari kata sandi saat ini. */
+    fun kataSandiBaru(baru: String, lama: String): String? =
+        kataSandi(baru) ?: if (lama.isNotEmpty() && baru == lama) "Kata sandi baru harus berbeda dari kata sandi saat ini." else null
+
+    fun ulangiKataSandi(ulang: String, baru: String): String? = when {
+        ulang.isEmpty() -> "Ulangi kata sandi baru."
+        ulang != baru -> "Kata sandi tidak sama dengan kata sandi baru."
+        else -> null
+    }
 }

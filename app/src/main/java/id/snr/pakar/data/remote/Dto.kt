@@ -31,6 +31,10 @@ data class RefreshGrantRequest(@SerialName("refresh_token") val refreshToken: St
 @Serializable
 data class RecoverRequest(val email: String)
 
+/** Isi PUT /auth/v1/user untuk mengganti kata sandi pengguna yang sedang masuk. */
+@Serializable
+data class UpdatePasswordRequest(val password: String)
+
 /**
  * Jawaban /token dan /signup. Saat konfirmasi email dimatikan, /signup juga
  * mengembalikan sesi; bila tidak, hanya data pengguna (token kosong).
@@ -87,6 +91,10 @@ data class ProfileInsertDto(
 
 @Serializable
 data class ProfileUpdateDto(@SerialName("onboarding_completed") val onboardingCompleted: Boolean)
+
+/** Mengubah nama lengkap sendiri (kolom full_name boleh diubah pasien: lihat migration). */
+@Serializable
+data class ProfileNameUpdateDto(@SerialName("full_name") val fullName: String)
 
 @Serializable
 data class LearningProgressDto(

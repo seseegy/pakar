@@ -38,6 +38,16 @@ class RestApi(private val http: HttpClient) {
         }.pastikanBerhasil()
     }
 
+    /** Mengubah nama lengkap sendiri; baris yang diubah dikembalikan untuk memastikan RLS mengizinkan. */
+    suspend fun ubahNama(accessToken: String, userId: String, nama: String): ProfileDto? =
+        http.patch("rest/v1/profiles") {
+            bearerAuth(accessToken)
+            parameter("id", "eq.$userId")
+            parameter("select", KOLOM_PROFIL)
+            header("Prefer", "return=representation")
+            setBody(ProfileNameUpdateDto(nama))
+        }.pastikanBerhasil().body<List<ProfileDto>>().firstOrNull()
+
     suspend fun ambilProgres(accessToken: String, userId: String): List<LearningProgressDto> =
         http.get("rest/v1/learning_progress") {
             bearerAuth(accessToken)

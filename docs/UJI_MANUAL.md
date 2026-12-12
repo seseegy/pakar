@@ -91,6 +91,30 @@ peneliti/admin, akses dashboard Supabase.
 - [ ] G3. Ukuran font HP diperbesar: tidak ada teks terpotong atau bertumpuk.
 - [ ] G4. Tidak ada layar yang terasa patah-patah saat digulir (Materi 2, Kuis, Dashboard).
 
+## I. Fitur akun dan tombol kembali (Tahap 9)
+
+- [ ] I1. Profil → Ubah nama → ganti nama → Simpan → "Nama tersimpan". Beranda menyapa
+      dengan nama baru; di Supabase `profiles.full_name` ikut berubah; dashboard admin dan
+      CSV memakai nama baru.
+- [ ] I2. Ubah nama: tombol Simpan abu-abu selama nama belum diubah; nama kosong → pesan
+      "Nama lengkap wajib diisi."
+- [ ] I3. Profil → Ganti kata sandi dengan kata sandi saat ini salah → "Kata sandi saat
+      ini salah." di bawah kolom pertama; kata sandi tidak berubah.
+- [ ] I4. Ganti kata sandi dengan benar → "Kata sandi diganti" → Keluar → masuk dengan
+      kata sandi **lama** ditolak, dengan kata sandi **baru** berhasil.
+- [ ] I5. Masuk sebagai admin → tombol kunci di kanan atas dashboard → ganti kata sandi
+      admin (disarankan, karena kata sandi admin pernah ditulis di chat).
+- [ ] I6. Kuis: jawab beberapa pernyataan → tombol kembali HP → lembar "Tinggalkan kuis?"
+      → "Lanjutkan mengerjakan" menutup lembar dan jawaban tetap; "Tinggalkan kuis" kembali
+      ke Beranda dan jawaban hilang.
+- [ ] I7. Kuis tanpa jawaban → tombol kembali langsung ke Beranda tanpa pertanyaan.
+- [ ] I8. Kuis setengah terisi → pindah tab Materi lalu kembali ke tab Kuis: jawaban masih ada.
+- [ ] I9. (Opsional) Opsi pengembang → "Jangan simpan aktivitas" aktif → isi kuis
+      setengah → tombol Home → buka lagi PAKAR: jawaban masih ada.
+- [ ] I10. Beranda → tombol kembali → pil "Tekan sekali lagi untuk keluar" → tekan lagi
+      dalam 2 detik → aplikasi tertutup. Tunggu lebih dari 2 detik → pil hilang dan tekan
+      berikutnya memunculkan pil lagi. Sama di Dashboard admin.
+
 ## H. Setelah uji
 
 - [ ] H1. Hapus akun-akun uji dari Supabase (Authentication → Users) sebelum responden

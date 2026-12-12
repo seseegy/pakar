@@ -4,6 +4,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.post
+import io.ktor.client.request.put
 import io.ktor.client.request.setBody
 
 /** Pemanggilan Supabase Auth (plan.md 3.4). */
@@ -24,6 +25,14 @@ class AuthApi(private val http: HttpClient) {
 
     suspend fun keluar(accessToken: String) {
         http.post("auth/v1/logout") { bearerAuth(accessToken) }.pastikanBerhasil()
+    }
+
+    /** Mengganti kata sandi pengguna pemilik [accessToken]. */
+    suspend fun gantiKataSandi(accessToken: String, kataSandiBaru: String) {
+        http.put("auth/v1/user") {
+            bearerAuth(accessToken)
+            setBody(UpdatePasswordRequest(kataSandiBaru))
+        }.pastikanBerhasil()
     }
 
     suspend fun pulihkan(email: String) {

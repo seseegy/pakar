@@ -16,10 +16,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.MaterialTheme
@@ -135,13 +137,15 @@ class ProfileViewModel(private val c: AppContainer) : ViewModel() {
     }
 }
 
-/** Profil (plan.md 4.6): data diri, riwayat pembelajaran, bantuan, tentang aplikasi, keluar, ekspor PDF. */
+/** Profil (plan.md 4.6): data diri, akun (ubah nama, ganti kata sandi), riwayat pembelajaran, bantuan, tentang aplikasi, keluar, ekspor PDF. */
 @Composable
 fun ProfileScreen(
     onProgress: () -> Unit,
     onRiwayat: () -> Unit,
     onTentang: () -> Unit,
     onSumber: () -> Unit,
+    onUbahNama: () -> Unit,
+    onGantiSandi: () -> Unit,
     onKeluar: () -> Unit,
 ) {
     val vm = pakarViewModel { ProfileViewModel(it) }
@@ -166,6 +170,8 @@ fun ProfileScreen(
         onEkspor = vm::ekspor,
         onTentang = onTentang,
         onSumber = onSumber,
+        onUbahNama = onUbahNama,
+        onGantiSandi = onGantiSandi,
         onKeluar = { tanyaKeluar = true },
     )
     if (tanyaKeluar) {
@@ -191,6 +197,8 @@ fun ProfileKonten(
     onEkspor: () -> Unit,
     onTentang: () -> Unit,
     onSumber: () -> Unit,
+    onUbahNama: () -> Unit,
+    onGantiSandi: () -> Unit,
     onKeluar: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -222,7 +230,12 @@ fun ProfileKonten(
                     }
                 }
 
-                SectionCard(overline = "Riwayat pembelajaran", modifier = Modifier.munculBerurutan(1)) {
+                SectionCard(overline = "Akun", modifier = Modifier.munculBerurutan(1)) {
+                    BarisMenu(Icons.Rounded.Badge, "Ubah nama", onUbahNama, keterangan = "Perbaiki nama lengkapmu")
+                    BarisMenu(Icons.Rounded.Key, "Ganti kata sandi", onGantiSandi, keterangan = "Buat kata sandi baru untuk masuk")
+                }
+
+                SectionCard(overline = "Riwayat pembelajaran", modifier = Modifier.munculBerurutan(2)) {
                     BarisMenu(Icons.Rounded.TrendingUp, "Progress belajar", onProgress, keterangan = "Materi dan kuis yang sudah selesai")
                     BarisMenu(Icons.Rounded.History, "Riwayat kuis", onRiwayat, keterangan = "Tanggal, skor, dan kategori")
                     BarisMenu(
@@ -235,7 +248,7 @@ fun ProfileKonten(
                 }
                 BannerGalat(galat)
 
-                SectionCard(overline = "Bantuan", modifier = Modifier.munculBerurutan(2)) {
+                SectionCard(overline = "Bantuan", modifier = Modifier.munculBerurutan(3)) {
                     BarisMenu(
                         Icons.AutoMirrored.Rounded.MenuBook,
                         "Tata cara penggunaan",
@@ -258,12 +271,12 @@ fun ProfileKonten(
                     )
                 }
 
-                SectionCard(overline = "Tentang", modifier = Modifier.munculBerurutan(3)) {
+                SectionCard(overline = "Tentang", modifier = Modifier.munculBerurutan(4)) {
                     BarisMenu(Icons.Rounded.Info, "Tentang aplikasi", onTentang, keterangan = "Tujuan, versi, dan disclaimer")
                     BarisMenu(Icons.Rounded.Bookmarks, "Sumber", onSumber, keterangan = "8 rujukan materi dan kuis")
                 }
 
-                PAKARSecondaryButton(text = "Keluar", onClick = onKeluar, modifier = Modifier.munculBerurutan(4))
+                PAKARSecondaryButton(text = "Keluar", onClick = onKeluar, modifier = Modifier.munculBerurutan(5))
                 Text(
                     TEKS_KELUAR,
                     style = MaterialTheme.typography.bodySmall,

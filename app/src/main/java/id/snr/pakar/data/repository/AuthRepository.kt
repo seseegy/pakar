@@ -96,6 +96,43 @@ class AuthRepository(
         penyimpanan.ambil()?.let { penyimpanan.simpan(it.copy(onboardingCompleted = true)) }
     }
 
+    /**
+     * Mengubah nama lengkap sendiri (profiles.full_name). Nama di sesi ikut diperbarui
+     * sehingga Beranda, Profil, dan PDF langsung memakai nama baru.
+     */
+    suspend fun ubahNama(namaBaru: String): Result<String> = jalankan {
+        val nama = namaBaru.trim()
+        val dto = denganToken { token ->
+            val s = penyimpanan.ambil() ?: throw GalatAkun.SesiBerakhir()
+            restApi.ubahNama(token, s.userId, nama)
+        } ?: throw GalatAkun.Server() // Tidak ada baris yang berubah: profil tidak ditemukan.
+        penyimpanan.ambil()?.let { penyimpanan.simpan(it.copy(fullName = dto.fullName)) }
+        dto.fullName
+    }
+
+    /**
+     * Mengganti kata sandi. Kata sandi saat ini diperiksa dulu dengan masuk ulang, agar
+     * orang lain yang memegang HP yang sudah masuk tidak bisa menggantinya. Sesi baru dari
+     * pemeriksaan itu disimpan, lalu kata sandi baru dikirim ke PUT /auth/v1/user.
+     */
+    suspend fun gantiKataSandi(kataSandiLama: String, kataSandiBaru: String): Result<Unit> = jalankan {
+        val lama = penyimpanan.ambil() ?: throw GalatAkun.SesiBerakhir()
+        val email = lama.email ?: throw GalatAkun.SesiBerakhir()
+        val baru = try {
+            sesiDari(authApi.masuk(email, kataSandiLama))
+        } catch (e: ApiException) {
+            if (e.kode == "invalid_credentials" || e.kode == "invalid_grant") {
+                throw GalatAkun.Ditolak("Kata sandi saat ini salah.")
+            }
+            throw e
+        }
+        if (baru.userId != lama.userId) throw GalatAkun.SesiBerakhir()
+        penyimpanan.simpan(
+            baru.copy(fullName = lama.fullName, peran = lama.peran, onboardingCompleted = lama.onboardingCompleted),
+        )
+        authApi.gantiKataSandi(baru.accessToken, kataSandiBaru)
+    }
+
     /** Id pengguna yang sedang masuk, atau galat bila belum masuk. */
     internal suspend fun idPengguna(): String = penyimpanan.ambil()?.userId ?: throw GalatAkun.SesiBerakhir()
 

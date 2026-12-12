@@ -28,6 +28,10 @@ sealed class Route(val pola: String, val judul: String) {
     data object Profile : Route("profile", "Profil")
     data object About : Route("about", "Tentang aplikasi")
     data object Sources : Route("sources", "Sumber")
+    data object EditName : Route("profile/name", "Ubah nama")
+
+    // Akun (pasien dan admin)
+    data object ChangePassword : Route("account/password", "Ganti kata sandi")
 
     // Admin
     data object AdminDashboard : Route("admin", "Dashboard admin")
@@ -55,7 +59,7 @@ sealed class Route(val pola: String, val judul: String) {
                 Splash, Login, Register, ForgotPassword,
                 Guide, Home, MaterialList, MaterialDetail,
                 Quiz, QuizResult, QuizHistory,
-                Progress, Profile, About, Sources,
+                Progress, Profile, About, Sources, EditName, ChangePassword,
                 AdminDashboard, AdminPatientDetail,
             )
         }

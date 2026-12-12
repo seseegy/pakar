@@ -43,6 +43,7 @@ fun LembarKonfirmasi(
     onSetuju: () -> Unit,
     onBatal: () -> Unit,
     memuat: Boolean = false,
+    labelBatal: String = "Batal",
 ) {
     ModalBottomSheet(
         onDismissRequest = { if (!memuat) onBatal() },
@@ -60,7 +61,7 @@ fun LembarKonfirmasi(
             )
         },
     ) {
-        LembarKonfirmasiKonten(ikon, judul, keterangan, labelSetuju, onSetuju, onBatal, memuat = memuat)
+        LembarKonfirmasiKonten(ikon, judul, keterangan, labelSetuju, onSetuju, onBatal, memuat = memuat, labelBatal = labelBatal)
     }
 }
 
@@ -74,6 +75,7 @@ fun LembarKonfirmasiKonten(
     onBatal: () -> Unit,
     modifier: Modifier = Modifier,
     memuat: Boolean = false,
+    labelBatal: String = "Batal",
 ) {
     Column(
         modifier = modifier
@@ -101,6 +103,6 @@ fun LembarKonfirmasiKonten(
         )
         Text(keterangan, style = MaterialTheme.typography.bodyLarge, color = AbuHangat, textAlign = TextAlign.Center)
         PAKARButton(text = labelSetuju, onClick = onSetuju, memuat = memuat, getar = true, modifier = Modifier.padding(top = 8.dp))
-        PAKARTextButton(text = "Batal", onClick = { if (!memuat) onBatal() })
+        PAKARTextButton(text = labelBatal, onClick = { if (!memuat) onBatal() })
     }
 }

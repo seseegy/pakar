@@ -90,7 +90,7 @@ class KurangiGerakLayarTest {
         sama(gambarAwalDanAkhir(true) {
             AdminDashboardKonten(
                 KeadaanDashboard.Ada(DataDashboard(AdminOverview(5, 4, 1, 62.0, 1, 2, 1), (1..4).map { AdminModul(it, 3, 5) }, emptyList())),
-                "", FilterPasien.SEMUA, false, false, null, {}, {}, {}, {}, {}, {}, {},
+                "", FilterPasien.SEMUA, false, false, null, {}, {}, {}, {}, {}, {}, {}, {},
             )
         }),
     )

@@ -31,4 +31,18 @@ class ValidasiAkunTest {
         assertNotNull(ValidasiAkun.kataSandi("12345"))
         assertNull(ValidasiAkun.kataSandi("123456"))
     }
+
+    @Test
+    fun kataSandiBaruHarusBerbedaDanCukupPanjang() {
+        assertEquals("Kata sandi minimal 6 karakter.", ValidasiAkun.kataSandiBaru("abc", "lama123"))
+        assertEquals("Kata sandi baru harus berbeda dari kata sandi saat ini.", ValidasiAkun.kataSandiBaru("lama123", "lama123"))
+        assertNull(ValidasiAkun.kataSandiBaru("baru456", "lama123"))
+    }
+
+    @Test
+    fun ulangiKataSandiHarusSama() {
+        assertEquals("Ulangi kata sandi baru.", ValidasiAkun.ulangiKataSandi("", "baru456"))
+        assertEquals("Kata sandi tidak sama dengan kata sandi baru.", ValidasiAkun.ulangiKataSandi("baru45", "baru456"))
+        assertNull(ValidasiAkun.ulangiKataSandi("baru456", "baru456"))
+    }
 }
