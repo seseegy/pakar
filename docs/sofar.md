@@ -3,6 +3,12 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Golden halaman Sumber direkam ulang
+
+- CI verifikasi gagal hanya pada golden sources setelah daftar sumber
+  final diterapkan. Release sukses, APK bertanda tangan 2.079.490 byte.
+- Record golden diulang, lalu CI verifikasi diulang.
+
 ## 2026-12-12 — Daftar sumber final diterapkan ke aplikasi
 
 - Atas keputusan pemilik, 13 sumber final APA 7 masuk PakarContent:
