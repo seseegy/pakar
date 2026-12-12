@@ -13,7 +13,9 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
   Record pertama 48903729529 gagal Maven Central 429, bukan kode.
   CI verifikasi 48905175868 gagal hanya golden `quizResult` yang flaky
   lagi (komposisi Lottie async, flaky butir 14); `PakarLottie` kini
-  memuat aset sinkron dan push perbaikan ini memicu verifikasi ulang.
+  memuat aset sinkron, Record Goldens 48906901099 merekam ulang golden
+  hasil kuis dengan titik perayaan tampil penuh (head fa189b4), dan
+  push catatan ini memicu CI verifikasi ulang.
 - Render splash, PDF hasil halaman 1-2, beranda, hub materi, dan
   navigasi bawah diperiksa visual: splash gradasi lembut logo-ilustrasi-
   judul-tagline-tombol-footer rapi di tengah, PDF berpita gradasi merek
