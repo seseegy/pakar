@@ -32,8 +32,9 @@ import id.snr.pakar.ui.components.TransisiLayar
 import id.snr.pakar.ui.components.TinggiNavigasiBawah
 import id.snr.pakar.ui.screens.home.GuideScreen
 import id.snr.pakar.ui.screens.home.HomeScreen
-import id.snr.pakar.ui.screens.learn.MaterialDetailScreen
 import id.snr.pakar.ui.screens.learn.MaterialListScreen
+import id.snr.pakar.ui.screens.learn.MaterialOverviewScreen
+import id.snr.pakar.ui.screens.learn.MaterialSectionScreen
 import id.snr.pakar.ui.screens.profile.AboutScreen
 import id.snr.pakar.ui.screens.profile.GantiSandiScreen
 import id.snr.pakar.ui.screens.profile.UbahNamaScreen
@@ -47,6 +48,9 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -56,10 +60,13 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import id.snr.pakar.ui.screens.admin.AdminDashboardScreen
 import id.snr.pakar.ui.screens.admin.AdminPatientDetailScreen
+import id.snr.pakar.ui.screens.auth.ConsentScreen
 import id.snr.pakar.ui.screens.auth.ForgotPasswordScreen
 import id.snr.pakar.ui.screens.auth.LoginScreen
 import id.snr.pakar.ui.screens.auth.RegisterScreen
+import id.snr.pakar.ui.screens.auth.ResetPasswordScreen
 import id.snr.pakar.ui.screens.auth.SplashScreen
+import id.snr.pakar.ui.auth.AuthDeepLink
 import id.snr.pakar.ui.theme.LocalKurangiGerak
 import id.snr.pakar.ui.theme.PAKARMotion
 
@@ -98,6 +105,13 @@ fun PAKARNavHost(
 ) {
     val kurangiGerak = LocalKurangiGerak.current
     val keLogin = { navController.bukaBersih(Route.Login.pola) }
+    val tautan by AuthDeepLink.tautan.collectAsState()
+    LaunchedEffect(tautan) {
+        val t = tautan ?: return@LaunchedEffect
+        if (t.type == "recovery" || t.pesanGalat != null) {
+            navController.navigate(Route.ResetPassword.pola) { launchSingleTop = true }
+        }
+    }
     val entri by navController.currentBackStackEntryAsState()
     val tabAktif = TabPasien.indexOfFirst { it.pola == entri?.destination?.route }
     val bukaTab = { route: Route ->
@@ -107,7 +121,7 @@ fun PAKARNavHost(
             restoreState = true
         }
     }
-    val bukaModul = { id: Int -> navController.navigate(Route.MaterialDetail.buka(id)) }
+    val bukaOverview = { id: Int -> navController.navigate(Route.MaterialOverview.buka(id)) }
     val bukaGantiSandi = { navController.navigate(Route.ChangePassword.pola) { launchSingleTop = true } }
     val rute = entri?.destination?.route
 
@@ -150,12 +164,36 @@ fun PAKARNavHost(
                 },
             ) {
                 composable(Route.Splash.pola) {
-                    SplashScreen(onSelesai = { navController.bukaBersih(it.pola) })
+                    SplashScreen(
+                        onSelesai = { tujuan ->
+                            // Tautan pemulihan harus menang atas pengarahan Splash.
+                            if (AuthDeepLink.ambil() == null) navController.bukaBersih(tujuan.pola)
+                        },
+                    )
                 }
                 composable(Route.Login.pola) {
                     LoginScreen(
                         onBerhasil = { navController.bukaBersih(it.pola) },
                         onDaftar = { navController.navigate(Route.Register.pola) { launchSingleTop = true } },
+                        onLupaSandi = { navController.navigate(Route.ForgotPassword.pola) { launchSingleTop = true } },
+                    )
+                }
+                composable(Route.Consent.pola) {
+                    ConsentScreen(
+                        onSelesai = { navController.bukaBersih(Route.Guide.pola) },
+                        onBatal = keLogin,
+                    )
+                }
+                composable(Route.ResetPassword.pola) {
+                    ResetPasswordScreen(
+                        onSelesai = {
+                            AuthDeepLink.bersihkan()
+                            keLogin()
+                        },
+                        onBatal = {
+                            AuthDeepLink.bersihkan()
+                            keLogin()
+                        },
                     )
                 }
                 composable(Route.Register.pola) {
@@ -176,24 +214,46 @@ fun PAKARNavHost(
                     GuideScreen(onSelesai = { navController.bukaBersih(Route.Home.pola) })
                 }
                 composable(Route.Home.pola) {
-                    HomeScreen(onBukaModul = bukaModul, onDaftarMateri = { bukaTab(Route.MaterialList) })
+                    HomeScreen(onBukaModul = bukaOverview, onDaftarMateri = { bukaTab(Route.MaterialList) })
                 }
                 composable(Route.MaterialList.pola) {
-                    MaterialListScreen(onBukaModul = bukaModul)
+                    MaterialListScreen(onBukaModul = bukaOverview)
                 }
                 composable(
-                    route = Route.MaterialDetail.pola,
+                    route = Route.MaterialOverview.pola,
                     arguments = listOf(navArgument(Route.ARG_MODUL) { type = NavType.IntType }),
                 ) { e ->
-                    MaterialDetailScreen(
-                        modulId = e.arguments?.getInt(Route.ARG_MODUL) ?: 1,
+                    val id = e.arguments?.getInt(Route.ARG_MODUL) ?: 1
+                    MaterialOverviewScreen(
+                        modulId = id,
                         onKembali = { navController.popBackStack() },
-                        onBukaModul = { id ->
-                            navController.navigate(Route.MaterialDetail.buka(id)) {
-                                popUpTo(Route.MaterialDetail.pola) { inclusive = true }
-                            }
+                        onBukaBagian = { i ->
+                            navController.navigate(Route.MaterialSection.buka(id, i))
                         },
+                    )
+                }
+                composable(
+                    route = Route.MaterialSection.pola,
+                    arguments = listOf(
+                        navArgument(Route.ARG_MODUL) { type = NavType.IntType },
+                        navArgument(Route.ARG_BAGIAN) { type = NavType.IntType },
+                    ),
+                ) { e ->
+                    val id = e.arguments?.getInt(Route.ARG_MODUL) ?: 1
+                    val bagian = e.arguments?.getInt(Route.ARG_BAGIAN) ?: 0
+                    val pindahBagian = { i: Int ->
+                        navController.navigate(Route.MaterialSection.buka(id, i)) {
+                            popUpTo(Route.MaterialSection.pola) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                    MaterialSectionScreen(
+                        modulId = id,
+                        indeks = bagian,
+                        onKembali = { navController.popBackStack() },
+                        onBukaBagian = pindahBagian,
                         onKeKuis = { bukaTab(Route.Quiz) },
+                        onKeDaftarMateri = { bukaTab(Route.MaterialList) },
                     )
                 }
                 composable(Route.Quiz.pola) {
@@ -212,6 +272,7 @@ fun PAKARNavHost(
                             }
                         },
                         onBeranda = { bukaTab(Route.Home) },
+                        onUlangi = { bukaTab(Route.Quiz) },
                     )
                 }
                 composable(Route.QuizHistory.pola) {

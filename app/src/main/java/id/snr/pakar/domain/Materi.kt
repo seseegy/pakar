@@ -35,7 +35,24 @@ sealed interface Blok {
 
     /** Baris sumber di akhir modul. */
     data class Sumber(val teks: String) : Blok
+
+    /** Tombol yang membuka lembar info gen BRCA1, BRCA2, dan TP53. */
+    data class TombolGen(val info: InfoGen) : Blok
+
+    /** Akordeon tanda dan gejala; tiap butir bisa dibuka. */
+    data class AkordeonGejala(val butir: List<ButirGejala>) : Blok
 }
+
+/** Isi lembar info gen. */
+data class InfoGen(
+    val judul: String,
+    val butir: List<String>,
+    val catatan: String,
+    val sumber: List<String>,
+)
+
+/** Satu tanda/gejala yang bisa dibuka. */
+data class ButirGejala(val judul: String, val keterangan: String)
 
 /** Satu bagian materi: judul opsional dan isinya. */
 data class Bagian(val judul: String?, val isi: List<Blok>)
@@ -44,38 +61,114 @@ data class Bagian(val judul: String?, val isi: List<Blok>)
 data class Modul(
     val id: Int,
     val judul: String,
+    /** Ringkasan singkat untuk layar gambaran modul. */
+    val ringkasan: String,
     @DrawableRes val ilustrasi: Int,
     val keteranganIlustrasi: String,
     val bagian: List<Bagian>,
 )
+
+/** Id bagian yang stabil di database, mis. `m1_p2` (modul 1 bagian 2). */
+fun Modul.idBagian(indeks: Int): String = "m${id}_p${indeks + 1}"
 
 object Materi {
 
     /** Teks pop-up di akhir setiap modul (dokumen: "Materi sudah selesai dibaca"). */
     const val POPUP_SELESAI = "Materi sudah selesai dibaca"
 
+    /** Lembar info gen, dipakai tombol pada materi Kenali Kanker Payudara. */
+    val infoGen = InfoGen(
+        judul = "Mengenal Gen BRCA1, BRCA2, dan TP53",
+        butir = listOf(
+            "Gen adalah petunjuk kerja di dalam sel tubuh.",
+            "BRCA1 dan BRCA2 membantu memperbaiki DNA (pembawa informasi gen) yang rusak " +
+                "(National Cancer Institute, 2024).",
+            "TP53 ibarat penjaga sel. Gen ini membantu mencegah sel membelah tanpa kendali. Bila DNA " +
+                "rusak, sel diarahkan untuk diperbaiki atau dihancurkan (MedlinePlus, 2020).",
+            "Bila gen-gen ini mengalami mutasi (perubahan yang merugikan), risiko kanker payudara meningkat.",
+            "Perubahan gen dapat diwariskan dari orang tua. Pada TP53, perubahan lebih sering muncul " +
+                "selama hidup.",
+        ),
+        catatan = "Tidak semua orang yang mewarisi perubahan gen BRCA1 atau BRCA2 akan terkena kanker.",
+        sumber = listOf("National Cancer Institute (2024)", "MedlinePlus (2020)"),
+    )
+
+    /** Tujuh tanda dan gejala pada payudara/ketiak, ditampilkan sebagai akordeon. */
+    val gejalaPayudara = listOf(
+        ButirGejala("Benjolan", "Benjolan: dapat teraba keras dengan batas tidak tegas."),
+        ButirGejala("Bentuk dan ukuran", "Bentuk dan ukuran: payudara membengkak atau tidak simetris."),
+        ButirGejala("Puting dan areola", "Puting dan areola: puting tertarik ke dalam, berubah bentuk, atau berkerak."),
+        ButirGejala("Cairan dari puting", "Cairan dari puting: bening, bercampur darah, atau bernanah dan berbau."),
+        ButirGejala("Kulit", "Kulit: memerah, berkerut, menebal, atau seperti kulit jeruk."),
+        ButirGejala("Nyeri", "Nyeri: nyeri menetap atau terasa tertarik."),
+        ButirGejala(
+            "Luka dan benjolan ketiak",
+            "Luka dan benjolan ketiak: luka tidak kunjung sembuh atau ada benjolan di ketiak.",
+        ),
+    )
+
     val KenaliKankerPayudara = Modul(
         id = 1,
         judul = "Kenali Kanker Payudara",
+        ringkasan = "Pelajari pengertian, alasan pentingnya deteksi dini, proses terjadinya, " +
+            "dan dampaknya terhadap kualitas hidup.",
         ilustrasi = R.drawable.img_medical_anatomy,
         keteranganIlustrasi = "Ilustrasi penampang jaringan payudara dan sel",
         bagian = listOf(
             Bagian(
                 judul = "Apa itu kanker payudara?",
                 isi = listOf(
-                    Blok.Paragraf(
-                        "Kanker payudara merupakan keganasan yang berasal dari jaringan payudara, " +
-                            "terutama epitel duktus dan lobulus. Kondisi ini terjadi akibat mutasi genetik " +
-                            "yang menyebabkan sel tumbuh abnormal secara cepat dan tidak terkendali. Sel " +
-                            "abnormal tersebut membentuk massa tumor, menginvasi jaringan sekitar, serta " +
-                            "menyebar ke organ lain melalui pembuluh limfe dan darah (metastasis).",
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Kanker payudara adalah keganasan pada jaringan payudara, terutama saluran " +
+                                "susu (duktus) dan kelenjar susu (lobulus).",
+                            "Terjadi karena mutasi gen, sehingga sel tumbuh tidak normal dan tidak terkendali.",
+                            "Dipengaruhi faktor genetik (BRCA1, BRCA2, TP53), lingkungan, dan pola makan " +
+                                "(Khaerunnisa et al., 2023).",
+                            "Kanker yang paling sering dialami perempuan (Samad et al., 2025).",
+                        ),
                     ),
-                    Blok.Paragraf(
-                        "Kanker payudara merupakan penyakit multifaktorial yang dipengaruhi faktor " +
-                            "genetik, seperti mutasi gen BRCA1, BRCA2, dan TP53, faktor lingkungan, serta " +
-                            "pola makan. Kanker payudara juga merupakan kanker yang paling sering dialami " +
-                            "perempuan dan menjadi salah satu penyebab utama kematian akibat kanker di dunia",
+                    Blok.TombolGen(infoGen),
+                    Blok.Sumber("Sitasi: Khaerunnisa et al. (2023); Samad et al. (2025)"),
+                ),
+            ),
+            Bagian(
+                judul = "Kenali Kondisimu",
+                isi = listOf(
+                    Blok.Paragraf("Pahami faktor risiko, tanda dini, dan pentingnya pemeriksaan rutin."),
+                    Blok.Ilustrasi(
+                        R.drawable.img_clay_kenali_kondisi,
+                        "Perempuan berhijab membaca lembar informasi kesehatan",
                     ),
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Salah satu penyebab utama kematian akibat kanker di dunia (Samad et al., 2025).",
+                            "Kanker yang ditemukan pada stadium awal lebih mudah diobati.",
+                            "SADARI membantu menemukan perubahan lebih awal (Susanti et al., 2024).",
+                            "Pengetahuan yang baik membantu pasien patuh dan terarah dalam pengobatan " +
+                                "(Xiong et al., 2025).",
+                        ),
+                    ),
+                    Blok.Sumber("Sitasi: Samad et al. (2025); Susanti et al. (2024); Xiong et al. (2025)"),
+                ),
+            ),
+            Bagian(
+                judul = "Proses terjadinya",
+                isi = listOf(
+                    Blok.Ilustrasi(
+                        R.drawable.img_medical_anatomy,
+                        "Anatomi payudara (duktus & lobulus), sel normal, dan pertumbuhan sel abnormal",
+                    ),
+                    Blok.Langkah(
+                        listOf(
+                            "Sel normal pada saluran atau kelenjar susu mengalami mutasi.",
+                            "Sel tumbuh tidak terkendali dan membentuk tumor di tempat asal (in situ).",
+                            "Sel menembus jaringan sekitar (invasif).",
+                            "Sel dapat menyebar ke kelenjar getah bening, tulang, paru, hati, dan otak.",
+                        ),
+                    ),
+                    Blok.Catatan("Tingkat penyakit disebut stadium, dari 0 sampai IV (Winarti et al., 2026)."),
+                    Blok.Sumber("Sitasi: Winarti et al. (2026)"),
                 ),
             ),
             Bagian(
@@ -98,6 +191,8 @@ object Materi {
     val KenaliKondisimu = Modul(
         id = 2,
         judul = "Kenali Kondisimu",
+        ringkasan = "Pahami faktor risiko, tanda dan gejala, langkah pemeriksaan payudara sendiri " +
+            "(SADARI), serta kapan perlu berkonsultasi.",
         ilustrasi = R.drawable.img_clay_kenali_kondisi,
         keteranganIlustrasi = "Perempuan berhijab membaca lembar informasi kesehatan",
         bagian = listOf(
@@ -158,17 +253,7 @@ object Materi {
             Bagian(
                 judul = "Tanda dan gejala",
                 isi = listOf(
-                    Blok.Daftar(
-                        judul = "Perubahan payudara yang perlu diperhatikan:",
-                        butir = listOf(
-                            "Benjolan pada payudara",
-                            "Ukuran, bentuk atau kesimetrisan berubah",
-                            "Puting tertarik ke dalam",
-                            "Cairan keluar dari puting",
-                            "Kulit memerah, berkerut, atau seperti kulit jeruk",
-                            "Nyeri pada payudara.",
-                        ),
-                    ),
+                    Blok.AkordeonGejala(gejalaPayudara),
                     Blok.Catatan(
                         "Tidak semua benjolan pasti kanker. Bila menemukan perubahan, luka yang tidak " +
                             "sembuh, atau cairan dari putting, segera konsultasi dengan tenaga Kesehatan.",
@@ -223,6 +308,8 @@ object Materi {
     val PerawatanDanDukungan = Modul(
         id = 3,
         judul = "Perawatan dan Dukungan",
+        ringkasan = "Kenali jenis pengobatan kanker payudara serta cara menjalani jadwal, kontrol, " +
+            "dan komunikasi dengan tenaga kesehatan.",
         ilustrasi = R.drawable.img_care_consultation,
         keteranganIlustrasi = "Tenaga kesehatan berkonsultasi dengan pasien",
         bagian = listOf(
@@ -279,6 +366,8 @@ object Materi {
     val GayaHidup = Modul(
         id = 4,
         judul = "Gaya Hidup dan Kesejahteraan",
+        ringkasan = "Jaga pola makan, aktivitas fisik, kelola stres, dan istirahat cukup " +
+            "untuk mendukung kualitas hidup.",
         ilustrasi = R.drawable.img_clay_lifestyle_nutrition,
         keteranganIlustrasi = "Semangkuk sayur, buah, dan biji-bijian dengan segelas air",
         bagian = listOf(

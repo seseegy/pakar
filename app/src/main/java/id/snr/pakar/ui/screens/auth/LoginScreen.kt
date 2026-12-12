@@ -1,5 +1,6 @@
 package id.snr.pakar.ui.screens.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,11 +21,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -32,6 +35,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.data.repository.GalatAkun
+import id.snr.pakar.data.repository.HasilGoogle
 import id.snr.pakar.domain.ValidasiAkun
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.JenisIsian
@@ -40,11 +44,17 @@ import id.snr.pakar.ui.components.PAKARButton
 import id.snr.pakar.ui.components.PAKARTextButton
 import id.snr.pakar.ui.components.PAKARTextField
 import id.snr.pakar.ui.components.SectionCard
+import id.snr.pakar.ui.components.PAKARTextButton
 import id.snr.pakar.ui.components.munculBerurutan
 import id.snr.pakar.ui.navigation.Route
 import id.snr.pakar.ui.screens.pakarViewModel
 import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.PAKARDimens
+import id.snr.pakar.ui.theme.PutihKrem
+import id.snr.pakar.ui.theme.Beige
+import id.snr.pakar.ui.auth.GoogleAuthHelper
+import id.snr.pakar.ui.auth.cariActivity
+import id.snr.pakar.ui.screens.auth.TombolGoogle
 import kotlinx.coroutines.launch
 
 data class KeadaanLogin(
@@ -63,6 +73,34 @@ class LoginViewModel(private val repo: AuthRepository) : ViewModel() {
 
     fun ubahEmail(v: String) { keadaan = keadaan.copy(email = v, galatEmail = null, galat = null) }
     fun ubahSandi(v: String) { keadaan = keadaan.copy(kataSandi = v, galatSandi = null, galat = null) }
+
+    fun masukGoogle(idToken: String) {
+        if (keadaan.memuat) return
+        keadaan = keadaan.copy(memuat = true, galat = null)
+        viewModelScope.launch {
+            repo.masukGoogle(idToken).fold(
+                onSuccess = { hasil ->
+                    keadaan = keadaan.copy(
+                        memuat = false,
+                        tujuan = when (hasil) {
+                            is HasilGoogle.ProfilSiap -> Route.tujuanSetelahMasuk(hasil.profil)
+                            is HasilGoogle.PerluPersetujuan -> Route.Consent
+                        },
+                    )
+                },
+                onFailure = {
+                    keadaan = keadaan.copy(
+                        memuat = false,
+                        galat = (it as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan,
+                    )
+                },
+            )
+        }
+    }
+
+    fun galatGoogle(pesan: String) {
+        keadaan = keadaan.copy(memuat = false, galat = pesan)
+    }
 
     fun masuk() {
         if (keadaan.memuat) return
@@ -87,6 +125,7 @@ class LoginViewModel(private val repo: AuthRepository) : ViewModel() {
 fun LoginScreen(
     onBerhasil: (Route) -> Unit,
     onDaftar: () -> Unit,
+    onLupaSandi: () -> Unit = {},
 ) {
     val vm = pakarViewModel { LoginViewModel(it.authRepository) }
     LaunchedEffect(vm.keadaan.tujuan) { vm.keadaan.tujuan?.let(onBerhasil) }
@@ -96,6 +135,9 @@ fun LoginScreen(
         onSandi = vm::ubahSandi,
         onMasuk = vm::masuk,
         onDaftar = onDaftar,
+        onLupaSandi = onLupaSandi,
+        onGoogle = { token -> vm.masukGoogle(token) },
+        onGalatGoogle = vm::galatGoogle,
     )
 }
 
@@ -107,8 +149,13 @@ fun LoginKonten(
     onMasuk: () -> Unit,
     onDaftar: () -> Unit,
     modifier: Modifier = Modifier,
+    onLupaSandi: () -> Unit = {},
+    onGoogle: (String) -> Unit = {},
+    onGalatGoogle: (String) -> Unit = {},
 ) {
     val fokus = LocalFocusManager.current
+    val konteks = LocalContext.current
+    val scope = rememberCoroutineScope()
     PAKARBackground(modifier) {
         Column(
             modifier = Modifier
@@ -154,13 +201,10 @@ fun LoginKonten(
                         onMasuk()
                     },
                 )
-                // Keputusan pemilik 2026-12-11: "Lupa kata sandi" disembunyikan; pemulihan
-                // dilakukan peneliti lewat dashboard Supabase (flaky.md butir 22).
-                Text(
-                    text = "Lupa kata sandi? Hubungi peneliti untuk mengatur ulang.",
-                    modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AbuHangat,
+                PAKARTextButton(
+                    text = "Lupa kata sandi?",
+                    onClick = onLupaSandi,
+                    modifier = Modifier.padding(top = 2.dp),
                 )
             }
             Spacer(Modifier.height(16.dp))
@@ -187,6 +231,41 @@ fun LoginKonten(
                     Text("Belum punya akun?", style = MaterialTheme.typography.bodyMedium, color = AbuHangat)
                     PAKARTextButton(text = "Daftar", onClick = onDaftar, modifier = Modifier.padding(start = 2.dp))
                 }
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.weight(1f).height(1.dp).background(Beige),
+                    )
+                    Text("atau", style = MaterialTheme.typography.bodySmall, color = AbuHangat)
+                    androidx.compose.foundation.layout.Box(
+                        Modifier.weight(1f).height(1.dp).background(Beige),
+                    )
+                }
+                TombolGoogle(
+                    onClick = {
+                        val activity = konteks.cariActivity()
+                        if (activity == null) {
+                            onGalatGoogle("Tidak dapat membuka dialog Google Sign-In.")
+                        } else {
+                            scope.launch {
+                                GoogleAuthHelper.idToken(activity).fold(
+                                    onSuccess = onGoogle,
+                                    onFailure = { e ->
+                                        if (e !is GoogleAuthHelper.Dibatalkan) {
+                                            onGalatGoogle(
+                                                e.localizedMessage ?: "Gagal masuk dengan Google. Coba lagi.",
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    },
+                    memuat = keadaan.memuat,
+                )
             }
             Spacer(Modifier.height(PAKARDimens.AntarBagian))
             LogoUmpku(

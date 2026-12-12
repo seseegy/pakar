@@ -38,15 +38,22 @@ Aturan main:
 | Data yang dikumpulkan | Nama, email, persetujuan, waktu selesai modul, jawaban dan skor kuis |
 | Login | Email dan kata sandi saja untuk saat ini |
 | Tata cara penggunaan | 4 langkah; langkah ke-4 "Pantau progress — Lihat materi dan kuis yang sudah kamu selesaikan di menu Profil." ditambahkan pemilik karena dokumen hanya memuat 3 (keputusan 2026-12-12) |
-| Lupa kata sandi | Disembunyikan dari layar Masuk; pasien menghubungi peneliti, peneliti mengatur ulang di dashboard Supabase (keputusan 2026-12-11) |
+| Lupa kata sandi | Mandiri: tautan email Supabase membuka aplikasi lewat `pakar://auth-callback` ke layar kata sandi baru (revisi 2026-12-12). Email bawaan Supabase dibatasi 2/jam sampai SMTP diisi |
+| Google Sign-In | Aktif di layar Masuk memakai Credential Manager native + Supabase `id_token`; SHA-1 rilis sudah terdaftar di Android OAuth client. Akun Google tetap melewati persetujuan data dan panduan |
+| Progres materi | Per bagian (14 bagian + kuis), disimpan di `learning_progress.section_id` + `last_read_at`; modul selesai bila semua bagiannya selesai |
+| Rujukan | 13 rujukan seperti APK lama, dengan pencarian penulis/tahun |
+| Kontak peneliti | Dihapus dari layar Masuk, menu Bantuan, layar Ganti kata sandi, dan teks persetujuan |
+| Bagikan aplikasi | Menu di Profil: bagikan APK, simpan ke Drive/folder, simpan ke Unduhan (Android 10+), bagikan pesan teks |
+| PDF hasil kuis | A4 dua halaman: pernyataan, jawaban, kunci, nilai; tersimpan ke Downloads/PAKAR (Android 10+) dan bisa dibagikan |
+| Riwayat pembelajaran | Status tiap bagian + waktu terakhir dibaca, serta riwayat kuis dengan unduh PDF per pengerjaan |
 | Ilustrasi | Memakai gambar lama di `app/src/main/res/drawable/` |
 | Hak cipta | Atas nama pemilik (SNR), diurus pihak lain |
 | Pengujian | Tampilan diperiksa lewat gambar di mesin pengembang; sisanya diuji pemilik di HP |
 
 Ditunda, tidak menghambat (tercatat di `flaky.md`):
 
-- Google Sign-In.
-- Nama dan kontak peneliti pada teks persetujuan.
+- SMTP kustom untuk email reset (email bawaan Supabase dibatasi 2/jam).
+- Pendaftaran SHA-1 debug di Google Cloud (build rilis CI sudah terdaftar).
 - Cara rekrut responden.
 
 ---
@@ -595,6 +602,19 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 - [ ] 8.4 Bahan hak cipta: potongan kode, tangkapan layar, manual pemakaian.
       (Draf siap di `docs/hak-cipta/`; menunggu nama pencipta/pemegang dan tangkapan
       layar dari HP, lalu PDF dibuat ulang dengan skripnya.)
+
+### Tahap 10 — Revisi besar 2026-12-12 (keputusan pemilik)
+
+- [x] 10.1 Materi per bagian: gambaran modul, layar bagian, "Bagian x dari y", Selesai & Lanjut, pilihan bagian lain, pop-up akhir.
+- [x] 10.2 Kuis satu pernyataan per layar: strip 1–14, Sebelumnya/Selanjutnya, peringatan belum dijawab, konfirmasi selesai.
+- [x] 10.3 Google Sign-In native + persetujuan data untuk akun Google.
+- [x] 10.4 Lupa kata sandi mandiri lewat deep link + layar kata sandi baru.
+- [x] 10.5 Progres per bagian (skema, repository, Progress, dashboard admin, CSV).
+- [x] 10.6 13 rujukan + pencarian, lembar info gen, akordeon 7 gejala.
+- [x] 10.7 Bagikan aplikasi (APK/Drive/Unduhan/pesan) dan PDF dua halaman per pengerjaan.
+- [x] 10.8 Hapus "Hubungi peneliti" dari semua layar.
+- [x] 10.10 Revisi teks modul 1 (4 bagian: Apa itu, Kenali Kondisimu, Proses terjadinya, Dampak) + sitasi; katalog database menjadi 16 bagian.
+- [ ] 10.9 Uji di HP: Google, reset email, simpan/bagikan APK, PDF, dashboard per bagian.
 
 ### Tahap 9 — Fitur dasar tambahan (keputusan pemilik, 2026-12-12)
 

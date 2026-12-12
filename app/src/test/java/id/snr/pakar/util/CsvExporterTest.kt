@@ -26,6 +26,8 @@ class CsvExporterTest {
         skorTerakhir = if (kuis) 79 else null,
         kategoriTerakhir = if (kuis) Kategori.BAIK else null,
         kuisTerakhirPada = if (kuis) 1_800_090_000_000 else null,
+        bagianSelesai = if (kuis) 10 else 4,
+        terakhirDibaca = 1_800_000_000_000,
     )
 
     @Test
@@ -35,16 +37,17 @@ class CsvExporterTest {
         val baris = csv.removePrefix("\uFEFF").split("\r\n").filter { it.isNotEmpty() }
         assertEquals(3, baris.size)
         assertEquals(
-            "id_pasien,nama,tanggal_daftar,waktu_persetujuan,panduan_dilihat,modul_selesai,jumlah_pengerjaan_kuis," +
-                "skor_pertama,kategori_pertama,waktu_kuis_pertama,skor_terakhir,kategori_terakhir,waktu_kuis_terakhir,zona_waktu",
+            "id_pasien,nama,tanggal_daftar,waktu_persetujuan,panduan_dilihat,modul_selesai,bagian_selesai,terakhir_dibaca," +
+                "jumlah_pengerjaan_kuis,skor_pertama,kategori_pertama,waktu_kuis_pertama,skor_terakhir,kategori_terakhir," +
+                "waktu_kuis_terakhir,zona_waktu",
             baris[0],
         )
         assertEquals(
-            "u-Siti,Siti,2027-01-15 15:00,2027-01-15 15:00,ya,3,2,57,Cukup,2027-01-15 16:00,79,Baik,2027-01-16 16:00,Asia/Jakarta",
+            "u-Siti,Siti,2027-01-15 15:00,2027-01-15 15:00,ya,3,10,2027-01-15 15:00,2,57,Cukup,2027-01-15 16:00,79,Baik,2027-01-16 16:00,Asia/Jakarta",
             baris[1],
         )
-        assertEquals("u-Rina,Rina,2027-01-15 15:00,2027-01-15 15:00,ya,3,0,,,,,,,Asia/Jakarta", baris[2])
-        baris.forEach { assertEquals(14, it.split(",").size) }
+        assertEquals("u-Rina,Rina,2027-01-15 15:00,2027-01-15 15:00,ya,3,4,2027-01-15 15:00,0,,,,,,,Asia/Jakarta", baris[2])
+        baris.forEach { assertEquals(16, it.split(",").size) }
     }
 
     @Test

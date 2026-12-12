@@ -25,6 +25,12 @@ import kotlinx.serialization.json.contentOrNull
  *
  * [jamMillis] dapat diganti di unit test.
  */
+/** Hasil masuk Google: profil siap, atau akun baru yang masih perlu persetujuan data. */
+sealed interface HasilGoogle {
+    data class ProfilSiap(val profil: Profile) : HasilGoogle
+    data class PerluPersetujuan(val nama: String?, val email: String?) : HasilGoogle
+}
+
 class AuthRepository(
     private val authApi: AuthApi,
     private val restApi: RestApi,
@@ -85,7 +91,48 @@ class AuthRepository(
         }
         val s = penyimpanan.ambil() ?: throw GalatAkun.SesiBerakhir()
         simpanProfil(s, profil)
-    }.onFailure { if (it is GalatAkun.SesiBerakhir || it is GalatAkun.ProfilTidakLengkap) penyimpanan.hapus() }
+    }.onFailure { if (it is GalatAkun.SesiBerakhir) penyimpanan.hapus() }
+
+    /**
+     * Masuk dengan ID token Google. Bila akun belum punya baris profil, sesi tetap disimpan
+     * dan hasilnya [HasilGoogle.PerluPersetujuan]; layar persetujuan yang akan membuat profil.
+     */
+    suspend fun masukGoogle(idToken: String): Result<HasilGoogle> = jalankan {
+        val sesiBaru = sesiDari(authApi.masukGoogle(idToken))
+        penyimpanan.simpan(sesiBaru)
+        val profil = restApi.ambilProfil(sesiBaru.accessToken, sesiBaru.userId)
+        if (profil == null) {
+            val meta = metadataTerakhir
+            // Simpan nama Google di sesi agar layar persetujuan tetap terisi bila
+            // aplikasi ditutup sistem sebelum profil dibuat.
+            if (!meta?.nama.isNullOrBlank()) {
+                penyimpanan.simpan(sesiBaru.copy(fullName = meta?.nama))
+            }
+            HasilGoogle.PerluPersetujuan(nama = meta?.nama, email = sesiBaru.email)
+        } else {
+            HasilGoogle.ProfilSiap(simpanProfil(sesiBaru, profil))
+        }
+    }
+
+    /**
+     * Melengkapi profil akun Google setelah pasien menyetujui penggunaan data. Waktu
+     * persetujuan dicatat di consent_given_at; panduan tetap diminta sekali setelahnya.
+     */
+    suspend fun lengkapiProfilGoogle(namaLengkap: String): Result<Profile> = jalankan {
+        val nama = namaLengkap.trim()
+        val s = penyimpanan.ambil() ?: throw GalatAkun.SesiBerakhir()
+        val waktuSetuju = Formatters.isoUtc(jamMillis())
+        val profil = runCatching {
+            restApi.buatProfil(s.accessToken, ProfileInsertDto(s.userId, nama, waktuSetuju))
+        }.getOrElse { e ->
+            if (e is ApiException && e.status == 409) {
+                restApi.ambilProfil(s.accessToken, s.userId) ?: throw e
+            } else {
+                throw e
+            }
+        }
+        simpanProfil(s, profil)
+    }
 
     /** Menandai panduan sudah dilihat agar tidak tampil lagi (profiles.onboarding_completed). */
     suspend fun selesaikanPanduan(): Result<Unit> = jalankan {
@@ -139,9 +186,14 @@ class AuthRepository(
     /** Menjalankan [blok] dan membungkus galat menjadi [GalatAkun] (dipakai repository lain). */
     internal suspend fun <T> jalankanAman(blok: suspend () -> T): Result<T> = jalankan(blok)
 
-    /** Mengirim tautan pemulihan kata sandi ke email. */
+    /** Mengirim tautan pemulihan kata sandi ke email; tautan kembali ke aplikasi lewat deep link. */
     suspend fun pulihkanKataSandi(email: String): Result<Unit> = jalankan {
-        authApi.pulihkan(email.trim())
+        authApi.pulihkan(email.trim(), REDIRECT_PEMULIHAN)
+    }
+
+    /** Mengganti kata sandi dari tautan pemulihan (tanpa sesi tersimpan). */
+    suspend fun resetKataSandi(accessToken: String, kataSandiBaru: String): Result<Unit> = jalankan {
+        authApi.gantiKataSandiDenganToken(accessToken, kataSandiBaru)
     }
 
     /**
@@ -247,6 +299,11 @@ class AuthRepository(
     }
 
     private fun detikSekarang(): Long = jamMillis() / 1000
+
+    companion object {
+        /** Harus sama dengan site_url/redirect yang diizinkan di Supabase Auth. */
+        const val REDIRECT_PEMULIHAN = "pakar://auth-callback"
+    }
 
     private suspend fun <T> jalankan(blok: suspend () -> T): Result<T> {
         if (!terkonfigurasi) return Result.failure(GalatAkun.BelumDikonfigurasi())

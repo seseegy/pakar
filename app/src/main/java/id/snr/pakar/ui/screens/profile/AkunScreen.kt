@@ -308,7 +308,7 @@ fun GantiSandiKonten(
             }
         }
         Spacer(Modifier.height(16.dp))
-        InfoNote(text = "Lupa kata sandi saat ini? Hubungi peneliti.", modifier = Modifier.munculBerurutan(3))
+        InfoNote(text = "Lupa kata sandi saat ini? Keluar dari akun, lalu pilih Lupa kata sandi di layar Masuk.", modifier = Modifier.munculBerurutan(3))
         Spacer(Modifier.height(16.dp))
         BannerGalat(keadaan.galat)
         Spacer(Modifier.height(16.dp))

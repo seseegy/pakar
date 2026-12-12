@@ -1,7 +1,9 @@
 package id.snr.pakar.util
 
+import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.LinearGradient
@@ -10,12 +12,15 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
-import androidx.core.graphics.withTranslation
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.withTranslation
 import id.snr.pakar.R
 import id.snr.pakar.data.repository.HasilKuis
 import id.snr.pakar.domain.BankSoal
@@ -28,23 +33,21 @@ data class LaporanKuis(
     val nama: String,
     val email: String?,
     val diekspor: Long,
-    /** Hasil kuis, terbaru dulu (urutan dari riwayat). */
+    /** Pengerjaan yang dilaporkan; yang pertama dipakai (riwayat terbaru dulu). */
     val hasil: List<HasilKuis>,
 )
 
 /**
- * Membuat PDF hasil kuis dengan [PdfDocument] bawaan Android dan membagikannya lewat
- * share sheet. Tampilan mengikuti palet PAKAR: pita kepala bergradasi anggur, logo UM PKU,
- * data diri, ringkasan pengerjaan pertama, tabel semua pengerjaan, catatan rumus dan
- * disclaimer. PDF polos tanpa stempel resmi (flaky.md butir 9).
+ * PDF hasil kuis seperti versi lama: A4 dua halaman, tabel 14 pernyataan
+ * (pernyataan, jawaban, kunci, nilai), ringkasan skor, catatan penelitian, dan logo.
+ * Halaman 1 berisi soal 1–7; halaman 2 soal 8–14 dan catatan.
  */
 object PdfExporter {
     /** Ukuran A4 dalam poin PDF. */
     const val LEBAR = 595
     const val TINGGI = 842
-    private const val TEPI = 44f
-    private const val BARIS_PER_HALAMAN_PERTAMA = 14
-    private const val BARIS_PER_HALAMAN = 24
+    private const val TEPI = 36f
+    private const val SOAL_PER_HALAMAN = 7
 
     private const val ANGGUR = 0xFFB91F55.toInt()
     private const val ANGGUR_TUA = 0xFF8E173F.toInt()
@@ -54,28 +57,25 @@ object PdfExporter {
     private const val KREM = 0xFFF7F1EB.toInt()
     private const val MERAH_MUDA = 0xFFF9DDE9.toInt()
     private const val PUTIH = 0xFFFFFFFF.toInt()
+    private const val HIJAU = 0xFF2E7D4F.toInt()
+    private const val KUNING = 0xFF8A5A12.toInt()
 
-    /** Membagi baris tabel ke halaman-halaman. */
+    /** Baris soal yang masuk tiap halaman: 0–6 dan 7–13. */
     fun bagiHalaman(jumlah: Int): List<IntRange> {
-        if (jumlah == 0) return listOf(IntRange.EMPTY)
-        val hasil = mutableListOf(0 until minOf(jumlah, BARIS_PER_HALAMAN_PERTAMA))
-        var mulai = BARIS_PER_HALAMAN_PERTAMA
-        while (mulai < jumlah) {
-            hasil += mulai until minOf(jumlah, mulai + BARIS_PER_HALAMAN)
-            mulai += BARIS_PER_HALAMAN
+        if (jumlah <= 0) return listOf(0 until SOAL_PER_HALAMAN)
+        return (0 until jumlah step SOAL_PER_HALAMAN).map { awal ->
+            awal until minOf(jumlah, awal + SOAL_PER_HALAMAN)
         }
-        return hasil
     }
 
     /** Menulis PDF ke [berkas]. Dijalankan di luar thread utama. */
     fun tulis(context: Context, laporan: LaporanKuis, berkas: File, zona: TimeZone = TimeZone.getDefault()) {
         val dok = PdfDocument()
         try {
-            val halaman = bagiHalaman(laporan.hasil.size)
-            halaman.forEachIndexed { i, baris ->
-                val info = PdfDocument.PageInfo.Builder(LEBAR, TINGGI, i + 1).create()
+            repeat(2) { halaman ->
+                val info = PdfDocument.PageInfo.Builder(LEBAR, TINGGI, halaman + 1).create()
                 val page = dok.startPage(info)
-                gambarHalaman(context, page.canvas, laporan, i, halaman.size, baris, zona)
+                gambarHalaman(context, page.canvas, laporan, halaman, 2, bagiHalaman(BankSoal.JUMLAH)[halaman], zona)
                 dok.finishPage(page)
             }
             berkas.parentFile?.mkdirs()
@@ -86,7 +86,8 @@ object PdfExporter {
     }
 
     /** Berkas tujuan di cache aplikasi, folder yang dibagikan lewat FileProvider. */
-    fun berkasEkspor(context: Context): File = File(File(context.cacheDir, "ekspor"), "hasil_kuis_pakar.pdf")
+    fun berkasEkspor(context: Context, nama: String = "hasil_kuis_pakar.pdf"): File =
+        File(File(context.cacheDir, "ekspor"), nama)
 
     /** Membuka share sheet Android untuk berkas PDF. */
     fun bagikan(context: Context, berkas: File) {
@@ -103,8 +104,38 @@ object PdfExporter {
     }
 
     /**
-     * Menggambar satu halaman di [canvas] berukuran [LEBAR]×[TINGGI]. Dipisah dari
-     * [tulis] agar bisa digambar ke Bitmap untuk pemeriksaan tampilan di unit test.
+     * Menyimpan PDF ke folder Downloads/PAKAR (Android 10+). Pada Android 9 ke bawah
+     * mengembalikan kegagalan agar pemanggil memakai share sheet/SAF.
+     */
+    fun simpanKeUnduhan(context: Context, berkas: File, nama: String): Result<String> = runCatching {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            error("Simpan ke Unduhan otomatis hanya tersedia di Android 10 ke atas.")
+        }
+        val nilai = ContentValues().apply {
+            put(MediaStore.Downloads.DISPLAY_NAME, nama)
+            put(MediaStore.Downloads.MIME_TYPE, "application/pdf")
+            put(MediaStore.Downloads.RELATIVE_PATH, "${Environment.DIRECTORY_DOWNLOADS}/PAKAR")
+            put(MediaStore.Downloads.IS_PENDING, 1)
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, nilai)
+            ?: error("Tidak dapat membuat berkas di folder Unduhan.")
+        try {
+            resolver.openOutputStream(uri)?.use { keluaran ->
+                berkas.inputStream().use { it.copyTo(keluaran) }
+                keluaran.flush()
+            } ?: error("Tidak dapat menulis berkas PDF.")
+            resolver.update(uri, ContentValues().apply { put(MediaStore.Downloads.IS_PENDING, 0) }, null, null)
+        } catch (e: Exception) {
+            resolver.delete(uri, null, null)
+            throw e
+        }
+        "PDF tersimpan di Downloads/PAKAR/$nama"
+    }
+
+    /**
+     * Menggambar satu halaman. Dipisah dari [tulis] agar bisa digambar ke Bitmap untuk
+     * pemeriksaan tampilan di unit test. [baris] menentukan nomor soal yang digambar.
      */
     fun gambarHalaman(
         context: Context,
@@ -120,133 +151,190 @@ object PdfExporter {
         val tebal = font(context, R.font.plus_jakarta_sans_bold, Typeface.DEFAULT_BOLD)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         fun teks(ukuran: Float, warna: Int, tf: Typeface) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            textSize = ukuran; color = warna; typeface = tf
+            textSize = ukuran
+            color = warna
+            typeface = tf
         }
 
         canvas.drawColor(KREM)
+        val percobaan = laporan.hasil.firstOrNull()
         var y: Float
+
         if (indeksHalaman == 0) {
-            // Pita kepala bergradasi anggur.
-            p.shader = LinearGradient(0f, 0f, LEBAR.toFloat(), 150f, ANGGUR, ANGGUR_TUA, Shader.TileMode.CLAMP)
-            canvas.drawRect(0f, 0f, LEBAR.toFloat(), 150f, p)
+            p.shader = LinearGradient(0f, 0f, LEBAR.toFloat(), 128f, ANGGUR, ANGGUR_TUA, Shader.TileMode.CLAMP)
+            canvas.drawRect(0f, 0f, LEBAR.toFloat(), 128f, p)
             p.shader = null
             p.color = 0x14FFFFFF
-            canvas.drawCircle(LEBAR - 20f, -10f, 120f, p)
-            canvas.drawText("PAKAR", TEPI, 74f, teks(34f, PUTIH, serif))
-            canvas.drawText("Laporan hasil kuis pengetahuan kanker payudara", TEPI, 102f, teks(12f, PUTIH, biasa))
-            canvas.drawText("Platform Aplikasi Kanker", TEPI, 122f, teks(10f, 0xDDFFFFFF.toInt(), biasa))
-            gambarLogo(context, canvas, RectF(LEBAR - TEPI - 150f, 42f, LEBAR - TEPI, 104f))
-            y = 186f
+            canvas.drawCircle(LEBAR - 16f, -8f, 104f, p)
+            canvas.drawText("PAKAR", TEPI, 62f, teks(32f, PUTIH, serif))
+            canvas.drawText("Laporan Hasil Kuis Pengetahuan Kanker Payudara", TEPI, 88f, teks(11.5f, PUTIH, biasa))
+            canvas.drawText("Platform Aplikasi Kanker", TEPI, 106f, teks(9.5f, 0xDDFFFFFF.toInt(), biasa))
+            gambarLogo(context, canvas, RectF(LEBAR - TEPI - 140f, 34f, LEBAR - TEPI, 92f))
+            y = 158f
 
-            // Data diri.
-            canvas.drawText("DATA DIRI", TEPI, y, teks(9f, ABU, tebal)); y += 20f
-            canvas.drawText(laporan.nama, TEPI, y, teks(17f, COKELAT, serif)); y += 18f
-            laporan.email?.let { canvas.drawText(it, TEPI, y, teks(11f, ABU, biasa)); y += 16f }
-            canvas.drawText("Diekspor: ${Formatters.tanggalJam(laporan.diekspor, zona)}", TEPI, y, teks(11f, ABU, biasa))
-            y += 26f
+            canvas.drawText("DATA DIRI", TEPI, y, teks(8.5f, ABU, tebal)); y += 18f
+            canvas.drawText(laporan.nama, TEPI, y, teks(17f, COKELAT, serif)); y += 16f
+            laporan.email?.let { canvas.drawText(it, TEPI, y, teks(10.5f, ABU, biasa)); y += 14f }
+            canvas.drawText("Diekspor: ${Formatters.tanggalJam(laporan.diekspor, zona)}", TEPI, y, teks(10.5f, ABU, biasa))
+            y += 22f
 
-            // Ringkasan pengerjaan pertama (dipakai untuk analisis penelitian).
-            val pertama = laporan.hasil.lastOrNull()
-            val kotak = RectF(TEPI, y, LEBAR - TEPI, y + 92f)
+            val kotak = RectF(TEPI, y, LEBAR - TEPI, y + 82f)
             kartu(canvas, kotak, p)
-            if (pertama == null) {
-                canvas.drawText("Belum ada hasil kuis.", kotak.left + 18f, kotak.top + 52f, teks(13f, COKELAT, biasa))
+            if (percobaan == null) {
+                canvas.drawText("Belum ada hasil kuis.", kotak.left + 16f, kotak.top + 46f, teks(12f, COKELAT, biasa))
             } else {
-                canvas.drawText("PENGERJAAN PERTAMA", kotak.left + 18f, kotak.top + 26f, teks(9f, ABU, tebal))
-                canvas.drawText("${pertama.nilai.skor}%", kotak.left + 18f, kotak.top + 70f, teks(34f, ANGGUR, serif))
-                val kanan = kotak.left + 150f
-                canvas.drawText("Kategori: ${pertama.nilai.kategori.label}", kanan, kotak.top + 44f, teks(13f, COKELAT, tebal))
+                canvas.drawText("HASIL PENGERJAAN", kotak.left + 16f, kotak.top + 22f, teks(8.5f, ABU, tebal))
+                canvas.drawText("${percobaan.nilai.skor}%", kotak.left + 16f, kotak.top + 64f, teks(32f, ANGGUR, serif))
+                val kanan = kotak.left + 142f
                 canvas.drawText(
-                    "${pertama.nilai.benar} dari ${BankSoal.JUMLAH} jawaban benar · " +
-                        (pertama.selesaiPada?.let { Formatters.tanggalJam(it, zona) } ?: "waktu tidak diketahui"),
-                    kanan, kotak.top + 64f, teks(10.5f, ABU, biasa),
+                    "Kategori: ${percobaan.nilai.kategori.label}",
+                    kanan, kotak.top + 40f, teks(12.5f, COKELAT, tebal),
+                )
+                canvas.drawText(
+                    "${percobaan.nilai.benar} benar · ${percobaan.nilai.salah} salah · " +
+                        (percobaan.selesaiPada?.let { Formatters.tanggalJam(it, zona) } ?: "waktu tidak diketahui"),
+                    kanan, kotak.top + 60f, teks(10f, ABU, biasa),
                 )
             }
-            y = kotak.bottom + 34f
-            canvas.drawText("Semua pengerjaan (${laporan.hasil.size})", TEPI, y, teks(15f, ANGGUR, serif))
-            y += 16f
+            y = kotak.bottom + 24f
+            canvas.drawText("Tabel Jawaban", TEPI, y, teks(14f, ANGGUR, serif))
+            y += 10f
         } else {
-            canvas.drawText("PAKAR · Laporan hasil kuis (lanjutan)", TEPI, 56f, teks(11f, ABU, tebal))
-            y = 78f
+            canvas.drawText("PAKAR · Laporan hasil kuis (lanjutan)", TEPI, 46f, teks(10.5f, ABU, tebal))
+            canvas.drawText(
+                "Nama: ${laporan.nama} · ${percobaan?.nilai?.skor?.let { "$it%" } ?: "-"}",
+                TEPI, 64f, teks(9.5f, ABU, biasa),
+            )
+            y = 82f
         }
 
-        // Tabel.
-        if (!baris.isEmpty()) {
-            val kolom = floatArrayOf(TEPI + 14f, TEPI + 100f, TEPI + 290f, TEPI + 360f, TEPI + 430f)
-            val judul = listOf("Ke-", "Tanggal", "Benar", "Skor", "Kategori")
-            val tinggiBaris = 24f
-            val kepala = RectF(TEPI, y, LEBAR - TEPI, y + tinggiBaris)
-            p.color = MERAH_MUDA
-            canvas.drawRoundRect(kepala, 8f, 8f, p)
-            judul.forEachIndexed { i, j -> canvas.drawText(j, kolom[i], kepala.top + 16f, teks(9.5f, ANGGUR_TUA, tebal)) }
-            y = kepala.bottom
-            for (i in baris) {
-                val h = laporan.hasil[i]
-                val ke = laporan.hasil.size - i
-                val r = RectF(TEPI, y, LEBAR - TEPI, y + tinggiBaris)
-                if ((i - baris.first) % 2 == 1) {
-                    p.color = 0xFFFFF9F5.toInt()
-                    canvas.drawRect(r, p)
-                }
-                val isi = listOf(
-                    if (ke == 1) "1 (pertama)" else "$ke",
-                    h.selesaiPada?.let { Formatters.tanggalJam(it, zona) } ?: "-",
-                    "${h.nilai.benar}/${BankSoal.JUMLAH}",
-                    "${h.nilai.skor}%",
-                    h.nilai.kategori.label,
-                )
-                isi.forEachIndexed { k, t ->
-                    val gaya = if (k == 4) teks(10f, warnaKategori(h.nilai.kategori), tebal) else teks(10f, COKELAT, biasa)
-                    canvas.drawText(t, kolom[k], r.top + 16f, gaya)
-                }
-                p.color = BEIGE
-                canvas.drawLine(TEPI, r.bottom, LEBAR - TEPI, r.bottom, p)
-                y = r.bottom
-            }
-        }
-
-        // Catatan dan nomor halaman di kaki halaman.
+        y = gambarTabel(canvas, percobaan, baris, y, tebal, biasa)
         if (indeksHalaman == jumlahHalaman - 1) {
-            val catatan = "Skor = (jumlah jawaban benar ÷ ${BankSoal.JUMLAH}) × 100. Kategori: Baik (76–100%), " +
-                "Cukup (56–75%), Kurang (<56%). ${BankSoal.SUMBER} Kuis 14 pernyataan merupakan alat ukur " +
-                "pengetahuan dalam penelitian ini, bukan alat diagnosis."
-            val tp = teks(9f, ABU, biasa)
-            val lebar = (LEBAR - 2 * TEPI).toInt()
-            val tata = StaticLayout.Builder.obtain(catatan, 0, catatan.length, tp, lebar)
-                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-                .setLineSpacing(2f, 1f)
-                .build()
-            canvas.withTranslation(TEPI, TINGGI - 70f - tata.height) { tata.draw(this) }
+            catatan(canvas, y + 12f, tebal, biasa)
         }
-        p.color = BEIGE
-        canvas.drawLine(TEPI, TINGGI - 44f, LEBAR - TEPI, TINGGI - 44f, p)
-        canvas.drawText("PAKAR · Universitas Muhammadiyah PKU Surakarta", TEPI, TINGGI - 26f, teks(8.5f, ABU, biasa))
-        val nomor = "Halaman ${indeksHalaman + 1} dari $jumlahHalaman"
-        val tpNomor = teks(8.5f, ABU, biasa)
-        canvas.drawText(nomor, LEBAR - TEPI - tpNomor.measureText(nomor), TINGGI - 26f, tpNomor)
+        footer(canvas, indeksHalaman, jumlahHalaman, biasa)
     }
 
-    private fun warnaKategori(k: Kategori): Int = when (k) {
-        Kategori.BAIK -> 0xFF2E7D4F.toInt()
-        Kategori.CUKUP -> 0xFF8A5A12.toInt()
-        Kategori.KURANG -> ANGGUR_TUA
+    /** Menggambar tabel 7 baris dan mengembalikan posisi y akhir. */
+    private fun gambarTabel(
+        canvas: Canvas,
+        percobaan: HasilKuis?,
+        baris: IntRange,
+        mulaiY: Float,
+        tebal: Typeface,
+        biasa: Typeface,
+    ): Float {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        val no = TEPI + 8f
+        val pernyataan = TEPI + 34f
+        val lebarPernyataan = 292f
+        val jawaban = TEPI + 334f
+        val kunci = TEPI + 402f
+        val nilai = TEPI + 466f
+        val lebar = LEBAR - 2 * TEPI
+        val tinggiKepala = 24f
+        val kepala = RectF(TEPI, mulaiY, TEPI + lebar, mulaiY + tinggiKepala)
+        p.color = MERAH_MUDA
+        canvas.drawRoundRect(kepala, 6f, 6f, p)
+        fun kepalaTeks(t: String, x: Float) = canvas.drawText(
+            t, x, kepala.top + 16f,
+            TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 8.5f; color = ANGGUR_TUA; typeface = Typeface.create(tebal, Typeface.BOLD)
+            },
+        )
+        kepalaTeks("No", no)
+        kepalaTeks("Pernyataan Kuis", pernyataan)
+        kepalaTeks("Jawaban", jawaban)
+        kepalaTeks("Kunci", kunci)
+        kepalaTeks("Nilai", nilai)
+
+        var y = kepala.bottom
+        baris.forEachIndexed { i, nomor ->
+            val soal = BankSoal.semua.getOrNull(nomor) ?: return@forEachIndexed
+            val jawab = percobaan?.jawaban?.get(soal.nomor)
+            val cocok = jawab != null && jawab == soal.kunciBenar
+            val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                textSize = 8.2f; color = COKELAT; typeface = biasa
+            }
+            val tata = StaticLayout.Builder.obtain(soal.pernyataan, 0, soal.pernyataan.length, tp, lebarPernyataan.toInt())
+                .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+                .setLineSpacing(1f, 1f)
+                .build()
+            val tinggiBaris = maxOf(30f, tata.height + 14f)
+            val rect = RectF(TEPI, y, TEPI + lebar, y + tinggiBaris)
+            if (i % 2 == 1) {
+                p.color = 0xFFFFF9F5.toInt()
+                canvas.drawRect(rect, p)
+            }
+            p.color = BEIGE
+            canvas.drawLine(TEPI, rect.bottom, TEPI + lebar, rect.bottom, p)
+            canvas.drawText("${soal.nomor}", no, y + tinggiBaris / 2 + 3f, tp)
+            canvas.withTranslation(pernyataan, y + 7f) { tata.draw(this) }
+
+            val jawabTeks = jawab?.let { if (it) "Benar" else "Salah" } ?: "-"
+            val kunciTeks = if (soal.kunciBenar) "Benar" else "Salah"
+            canvas.drawText(jawabTeks, jawaban + 6f, y + tinggiBaris / 2 + 3f, tp)
+            canvas.drawText(kunciTeks, kunci + 8f, y + tinggiBaris / 2 + 3f, tp)
+            val nilaiTeks = if (cocok) "1" else "0"
+            val warna = if (cocok) HIJAU else ANGGUR_TUA
+            canvas.drawText(
+                nilaiTeks, nilai + 10f, y + tinggiBaris / 2 + 3f,
+                TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                    textSize = 9f; color = warna; typeface = Typeface.create(biasa, Typeface.BOLD)
+                },
+            )
+            y = rect.bottom
+        }
+        return y
+    }
+
+    private fun catatan(canvas: Canvas, y: Float, tebal: Typeface, biasa: Typeface) {
+        val kotak = RectF(TEPI, y, LEBAR - TEPI, minOf(TINGGI - 70f, y + 108f))
+        val p = Paint(Paint.ANTI_ALIAS_FLAG)
+        kartu(canvas, kotak, p)
+        canvas.drawText("CATATAN PENELITIAN & SUMBER SOAL", kotak.left + 12f, kotak.top + 18f, teks(8.5f, ANGGUR, tebal))
+        val isi = "Skor = (jumlah jawaban benar ÷ ${BankSoal.JUMLAH}) × 100. Kategori: Baik (76–100%), Cukup (56–75%), " +
+            "Kurang (<56%). ${BankSoal.SUMBER} Kuis 14 pernyataan merupakan alat ukur pengetahuan dalam penelitian " +
+            "ini, bukan alat diagnosis."
+        val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8.5f; color = COKELAT; typeface = biasa }
+        val tata = StaticLayout.Builder.obtain(isi, 0, isi.length, tp, (LEBAR - 2 * TEPI - 24f).toInt())
+            .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+            .setLineSpacing(2f, 1f)
+            .build()
+        canvas.withTranslation(kotak.left + 12f, kotak.top + 28f) { tata.draw(this) }
+    }
+
+    private fun footer(canvas: Canvas, halaman: Int, jumlah: Int, biasa: Typeface) {
+        val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = BEIGE }
+        canvas.drawLine(TEPI, TINGGI - 38f, LEBAR - TEPI, TINGGI - 38f, p)
+        canvas.drawText(
+            "PAKAR · Universitas Muhammadiyah PKU Surakarta", TEPI, TINGGI - 22f,
+            TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8f; color = ABU; typeface = biasa },
+        )
+        val nomor = "Halaman ${halaman + 1} dari $jumlah"
+        val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = 8f; color = ABU; typeface = biasa }
+        canvas.drawText(nomor, LEBAR - TEPI - tp.measureText(nomor), TINGGI - 22f, tp)
+    }
+
+    private fun teks(ukuran: Float, warna: Int, tf: Typeface) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = ukuran; color = warna; typeface = tf
     }
 
     private fun kartu(canvas: Canvas, r: RectF, p: Paint) {
         p.color = PUTIH
-        canvas.drawRoundRect(r, 16f, 16f, p)
+        canvas.drawRoundRect(r, 14f, 14f, p)
         p.style = Paint.Style.STROKE
         p.strokeWidth = 1f
         p.color = BEIGE
-        canvas.drawRoundRect(r, 16f, 16f, p)
+        canvas.drawRoundRect(r, 14f, 14f, p)
         p.style = Paint.Style.FILL
     }
 
     private fun gambarLogo(context: Context, canvas: Canvas, kotak: RectF) {
         val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = PUTIH }
-        canvas.drawRoundRect(kotak, 14f, 14f, p)
+        canvas.drawRoundRect(kotak, 12f, 12f, p)
         val logo = BitmapFactory.decodeResource(context.resources, R.drawable.logo_umpku_official) ?: return
-        val ruang = RectF(kotak.left + 10f, kotak.top + 8f, kotak.right - 10f, kotak.bottom - 8f)
+        val ruang = RectF(kotak.left + 8f, kotak.top + 6f, kotak.right - 8f, kotak.bottom - 6f)
         val skala = minOf(ruang.width() / logo.width, ruang.height() / logo.height)
         val w = logo.width * skala
         val h = logo.height * skala

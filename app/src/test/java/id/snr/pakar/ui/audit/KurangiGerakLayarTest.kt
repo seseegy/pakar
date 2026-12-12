@@ -20,7 +20,7 @@ import id.snr.pakar.ui.screens.admin.AdminDashboardKonten
 import id.snr.pakar.ui.screens.admin.FilterPasien
 import id.snr.pakar.ui.screens.admin.KeadaanDashboard
 import id.snr.pakar.ui.screens.home.HomeKonten
-import id.snr.pakar.ui.screens.learn.MaterialDetailKonten
+import id.snr.pakar.ui.screens.learn.MaterialSectionKonten
 import id.snr.pakar.ui.screens.quiz.QuizResultKonten
 import id.snr.pakar.ui.theme.PAKARTheme
 import org.junit.Assert.assertFalse
@@ -78,7 +78,7 @@ class KurangiGerakLayarTest {
     @Test
     fun detailMateriTanpaAnimasi() = assertTrue(
         sama(gambarAwalDanAkhir(true) {
-            MaterialDetailKonten(Materi.semua[1], true, rememberScrollState(), {}, {}, {}, "Lanjut ke Materi 3")
+            MaterialSectionKonten(Materi.semua[1], 0, true, false, null, {}, {}, {}, {})
         }),
     )
 

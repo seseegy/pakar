@@ -89,7 +89,7 @@ class TombolKembaliTest {
         rule.setContent { PAKARTheme(kurangiGerak = true) { QuizScreen({}, {}, onTinggalkan = { ditinggalkan++ }) } }
         rule.onAllNodesWithText("Benar").onFirst().performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("1/14 terjawab").assertExists()
+        rule.onNodeWithText("Soal 1 dari 14 · 1 terjawab").assertExists()
 
         tekanKembali()
         // Lembar bawah baru tersusun setelah animasi munculnya berjalan.

@@ -27,7 +27,6 @@ object TeksPersetujuan {
             "sampaikan ke peneliti bila kamu ingin data kamu dihapus.",
         "Yang tidak dikumpulkan" to "aplikasi tidak meminta diagnosis, riwayat penyakit, " +
             "usia, alamat, atau nomor telepon.",
-        "Kontak peneliti" to "[nama peneliti, nomor yang dapat dihubungi]",
     )
 
     const val PENUTUP = "Dengan mencentang kotak ini, kamu menyetujui hal-hal di atas."

@@ -61,7 +61,21 @@ class KuisScreenshotTest {
 
     @Composable
     private fun Kuis(jawaban: Map<Int, Boolean>, galat: String? = null, memuat: Boolean = false) =
-        QuizKonten(jawaban, modulSelesai = 2, memuat = memuat, galat = galat, onJawab = { _, _ -> }, onKirim = {}, onRiwayat = {})
+        QuizKonten(
+            jawaban = jawaban,
+            indeks = 0,
+            jumlahTerjawab = jawaban.size,
+            modulSelesai = 2,
+            memuat = memuat,
+            galat = galat,
+            peringatan = false,
+            onJawab = { _, _ -> },
+            onKe = {},
+            onSebelumnya = {},
+            onSelanjutnya = {},
+            onSelesai = {},
+            onRiwayat = {},
+        )
 
     @Test
     fun kuisAwal() = ambil("kuis_awal") { Kuis(emptyMap()) }

@@ -76,7 +76,7 @@ class ProfilScreenshotTest {
 
     @Test
     fun progres() = ambil("profil_progress") {
-        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 2), kuisDikerjakan = true)), {}, {})
+        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1_p1", "m1_p2", "m2_p1"), kuisDikerjakan = true)), {}, {})
     }
 
     @Test
@@ -85,7 +85,7 @@ class ProfilScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h1500dp-xxhdpi")
     fun progresFontBesar() = ambil("profil_progress_font_besar", skalaFont = 1.3f) {
-        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 2, 3, 4), kuisDikerjakan = false)), {}, {})
+        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1_p1", "m1_p2", "m2_p1", "m2_p2"), kuisDikerjakan = false)), {}, {})
     }
 
     @Test

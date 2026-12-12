@@ -21,11 +21,11 @@ di HP; rinciannya di [`sofar.md`](sofar.md) dan [`flaky.md`](flaky.md).
 |---|---|
 | Rencana kerja | `plan.md`, `sofar.md`, `flaky.md` |
 | Skema database Supabase | Terpasang dan pembatas aksesnya sudah diuji |
-| Akun (daftar, masuk, keluar) | Dibangun; menunggu uji HP |
-| Materi 4 modul, Panduan, Beranda | Dibangun; menunggu uji HP untuk pencatatan progres |
+| Akun (daftar, masuk, keluar, Google, reset) | Dibangun; menunggu uji HP |
+| Materi per bagian, Panduan, Beranda | Dibangun; menunggu uji HP untuk pencatatan progres |
 | Kuis, hasil, riwayat | Dibangun; menunggu uji HP |
 | Profil, Progress, Tentang, Sumber, ekspor PDF | Dibangun; ekspor PDF menunggu uji HP |
-| Dashboard admin dan ekspor CSV | Dibangun; menunggu uji HP dengan akun admin |
+| Dashboard admin (per bagian) dan ekspor CSV | Dibangun; menunggu uji HP dengan akun admin |
 | APK rilis | Konfigurasi siap; butuh keystore pemilik (`docs/RILIS.md`) |
 | Uji manual di HP | Daftar periksa di `docs/UJI_MANUAL.md` |
 | Bahan hak cipta | Draf di `docs/hak-cipta/` |
@@ -50,7 +50,7 @@ pakar/
 ├── PROJECT.md                    ringkasan proyek
 ├── docs/                         dokumen sumber dan analisis
 ├── supabase/migrations/          skema database
-└── app/                          aplikasi Android (saat ini baru berisi gambar)
+└── app/                          aplikasi Android (Kotlin + Compose)
 ```
 
 Rincian struktur proyek yang akan datang ada di [`plan.md`](plan.md) bagian 2.

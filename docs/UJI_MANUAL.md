@@ -116,6 +116,39 @@ peneliti/admin, akses dashboard Supabase.
       dalam 2 detik → aplikasi tertutup. Tunggu lebih dari 2 detik → pil hilang dan tekan
       berikutnya memunculkan pil lagi. Sama di Dashboard admin.
 
+## J. Revisi 2026-12-12 (materi per bagian, kuis per layar, Google, PDF, APK)
+
+- [ ] J1. Materi: buka salah satu modul → layar gambaran modul dengan "x dari y bagian
+      selesai" → Mulai/Lanjut Membaca membuka satu bagian. Judul atas "Bagian x dari y".
+- [ ] J2. Di bagian non-terakhir: "Selesai & Lanjut" menandai bagian selesai dan pindah ke
+      bagian berikutnya. Di bagian terakhir: "Selesai" memunculkan pop-up "Materi sudah
+      selesai dibaca"; "Kerjakan kuis" membuka tab Kuis.
+- [ ] J3. Kembali dari satu bagian ke gambaran modul; waktu "Terakhir dibaca" muncul dan
+      tersimpan setelah aplikasi dibuka ulang. Di Supabase, `learning_progress` punya baris
+      per `section_id` dan `completed_at` hanya terisi sekali.
+- [ ] J4. Kuis: satu pernyataan per layar; strip nomor 1–14 bisa diketuk; Sebelumnya/
+      Selanjutnya bekerja; jawaban bertahan saat pindah tab.
+- [ ] J5. Tekan Selesai saat masih ada yang belum dijawab → peringatan dan lompat ke soal
+      pertama yang kosong. Saat semua terjawab → lembar "Selesaikan kuis?" → kirim.
+- [ ] J6. Hasil: "Lihat Jawaban Saya" menampilkan 14 pernyataan, jawaban, kunci, dan
+      benar/salah. "Ulangi Kuis" membuka kuis kosong. "Unduh PDF" menyimpan PDF dua halaman
+      di Downloads/PAKAR (Android 10+) atau membuka share sheet.
+- [ ] J7. Riwayat kuis: setiap pengerjaan punya tombol "Unduh PDF"; isinya sesuai pengerjaan
+      itu (bukan selalu yang pertama).
+- [ ] J8. Login Google di APK rilis: pilih akun Google → jika akun baru, layar persetujuan
+      data muncul (nama terisi) → centang setuju → panduan → Beranda. Jika akun sudah punya
+      profil, langsung ke Beranda/Dashboard.
+- [ ] J9. Akun Google dengan email yang sama dengan akun email/password tidak menjadi dua
+      baris pasien di dashboard (lihat flaky butir 56).
+- [ ] J10. Lupa kata sandi: Masuk → "Lupa kata sandi?" → isi email → cek email → tautan
+      membuka aplikasi ke layar "Kata sandi baru" → simpan → masuk dengan sandi baru.
+- [ ] J11. Profil → Bagikan aplikasi: bagikan APK, simpan ke Drive/folder, simpan ke
+      Unduhan (Android 10+), dan bagikan pesan teks.
+- [ ] J12. Sumber: 13 rujukan; cari "2025" menampilkan 4 hasil; cari nama penulis bekerja.
+- [ ] J13. Materi 1: tombol info gen membuka lembar BRCA1/BRCA2/TP53. Materi 2: akordeon
+      7 tanda/gejala bisa dibuka-tutup.
+- [ ] J14. Tidak ada lagi teks "Hubungi peneliti" di Masuk, Profil, atau Ganti kata sandi.
+
 ## H. Setelah uji
 
 - [ ] H1. Hapus akun-akun uji dari Supabase (Authentication → Users) sebelum responden

@@ -21,7 +21,9 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.repository.LearningRepository
+import id.snr.pakar.data.repository.ProgresBagian
 import id.snr.pakar.domain.Materi
+import id.snr.pakar.domain.idBagian
 import id.snr.pakar.ui.components.tergulirLebihDari
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.BilahProgres
@@ -39,6 +41,7 @@ import kotlinx.coroutines.launch
 /** Memuat progres materi dan menyimpan pesan galatnya (dipakai Daftar Materi dan Beranda). */
 class ProgresViewModel(private val repo: LearningRepository) : ViewModel() {
     val selesai = repo.selesai
+    val bagian = repo.bagian
     var galat by mutableStateOf<String?>(null)
         private set
 
@@ -57,7 +60,14 @@ class ProgresViewModel(private val repo: LearningRepository) : ViewModel() {
 fun MaterialListScreen(onBukaModul: (Int) -> Unit) {
     val vm = pakarViewModel { ProgresViewModel(it.learningRepository) }
     val selesai by vm.selesai.collectAsStateWithLifecycle()
-    MaterialListKonten(selesai = selesai, galat = vm.galat, onCobaLagi = vm::muat, onBukaModul = onBukaModul)
+    val bagian by vm.bagian.collectAsStateWithLifecycle()
+    MaterialListKonten(
+        selesai = selesai,
+        bagian = bagian,
+        galat = vm.galat,
+        onCobaLagi = vm::muat,
+        onBukaModul = onBukaModul,
+    )
 }
 
 @Composable
@@ -67,6 +77,7 @@ fun MaterialListKonten(
     onCobaLagi: () -> Unit,
     onBukaModul: (Int) -> Unit,
     modifier: Modifier = Modifier,
+    bagian: Map<String, ProgresBagian>? = null,
 ) {
     val gulir = rememberScrollState()
     PAKARBackground(modifier) {
@@ -80,20 +91,23 @@ fun MaterialListKonten(
                     .padding(top = 8.dp, bottom = PAKARDimens.AntarBagian + LocalRuangBawah.current),
                 verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarKartu + 4.dp),
             ) {
-                val jumlah = selesai?.size
+                val totalBagian = Materi.semua.sumOf { it.bagian.size }
+                val jumlahBagian = Materi.semua.sumOf { m ->
+                    m.bagian.indices.count { bagian?.get(m.idBagian(it))?.selesaiPada != null }
+                }
                 SectionCard(overline = "Progres materi", modifier = Modifier.munculBerurutan(0)) {
                     Text(
                         text = when {
-                            jumlah != null -> "$jumlah dari ${Materi.semua.size} materi selesai dibaca"
+                            bagian != null -> "$jumlahBagian dari $totalBagian bagian selesai dibaca"
                             galat != null -> "Progres belum bisa dimuat"
                             else -> "Memuat progres…"
                         },
                         style = MaterialTheme.typography.titleMedium,
                     )
                     Spacer(Modifier.height(4.dp))
-                    BilahProgres(nilai = (jumlah ?: 0) / Materi.semua.size.toFloat())
+                    BilahProgres(nilai = if (totalBagian == 0) 0f else jumlahBagian / totalBagian.toFloat())
                     Text(
-                        text = "Baca tiap materi sampai selesai. Kamu boleh membacanya berulang kali.",
+                        text = "Baca tiap bagian sampai selesai. Kamu boleh membacanya berulang kali.",
                         style = MaterialTheme.typography.bodyMedium,
                         color = AbuHangat,
                     )

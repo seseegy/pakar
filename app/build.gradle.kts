@@ -108,6 +108,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services)
+    implementation(libs.googleid)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
     // Mesin HTTP OkHttp: mendukung PATCH di semua platform (HttpURLConnection di JVM tidak).

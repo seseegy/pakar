@@ -29,7 +29,17 @@ data class PasswordGrantRequest(val email: String, val password: String)
 data class RefreshGrantRequest(@SerialName("refresh_token") val refreshToken: String)
 
 @Serializable
-data class RecoverRequest(val email: String)
+data class RecoverRequest(
+    val email: String,
+    @SerialName("redirect_to") val redirectTo: String? = null,
+)
+
+/** Isi POST /auth/v1/token?grant_type=id_token untuk masuk dengan Google. */
+@Serializable
+data class IdTokenRequest(
+    val provider: String = "google",
+    @SerialName("id_token") val idToken: String,
+)
 
 /** Isi PUT /auth/v1/user untuk mengganti kata sandi pengguna yang sedang masuk. */
 @Serializable
@@ -99,14 +109,29 @@ data class ProfileNameUpdateDto(@SerialName("full_name") val fullName: String)
 @Serializable
 data class LearningProgressDto(
     @SerialName("module_id") val moduleId: Int,
+    @SerialName("section_id") val sectionId: String,
     @SerialName("completed_at") val completedAt: String? = null,
+    @SerialName("last_read_at") val lastReadAt: String? = null,
 )
 
-/** Hanya user_id dan module_id; completed_at diisi server (default now()). */
+/**
+ * Satu baris progres bagian. Saat hanya membaca, [completedAt] null dan dibiarkan
+ * terlewat (explicitNulls=false); completed_at di database juga tidak punya default.
+ */
 @Serializable
 data class LearningProgressInsertDto(
     @SerialName("user_id") val userId: String,
     @SerialName("module_id") val moduleId: Int,
+    @SerialName("section_id") val sectionId: String,
+    @SerialName("completed_at") val completedAt: String? = null,
+    @SerialName("last_read_at") val lastReadAt: String? = null,
+)
+
+/** Kolom yang boleh diperbarui pasien pada baris progresnya sendiri. */
+@Serializable
+data class LearningProgressUpdateDto(
+    @SerialName("completed_at") val completedAt: String? = null,
+    @SerialName("last_read_at") val lastReadAt: String? = null,
 )
 
 /** Satu jawaban di kolom quiz_attempts.answers (jsonb, 14 item). */
@@ -155,6 +180,7 @@ data class AdminOverviewDto(
     @SerialName("first_baik") val firstBaik: Int = 0,
     @SerialName("first_cukup") val firstCukup: Int = 0,
     @SerialName("first_kurang") val firstKurang: Int = 0,
+    @SerialName("sections_completed") val sectionsCompleted: Int = 0,
 )
 
 @Serializable
@@ -165,6 +191,8 @@ data class AdminPatientDto(
     @SerialName("onboarding_completed") val onboardingCompleted: Boolean = false,
     @SerialName("consent_given_at") val consentGivenAt: String? = null,
     @SerialName("modules_completed") val modulesCompleted: Int = 0,
+    @SerialName("sections_completed") val sectionsCompleted: Int = 0,
+    @SerialName("last_read_at") val lastReadAt: String? = null,
     @SerialName("quiz_attempt_count") val quizAttemptCount: Int = 0,
     @SerialName("first_score") val firstScore: Int? = null,
     @SerialName("first_category") val firstCategory: String? = null,
@@ -177,6 +205,8 @@ data class AdminPatientDto(
 @Serializable
 data class AdminModuleProgressDto(
     @SerialName("module_id") val moduleId: Int,
+    @SerialName("sections_total") val sectionsTotal: Int = 0,
+    @SerialName("sections_completed") val sectionsCompleted: Int = 0,
     @SerialName("patients_completed") val patientsCompleted: Int = 0,
     @SerialName("total_patients") val totalPatients: Int = 0,
 )

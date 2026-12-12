@@ -52,8 +52,13 @@ class AdminScreenshotTest {
     )
 
     private val data = DataDashboard(
-        ringkasan = AdminOverview(totalPasien = 5, sudahKuis = 4, mengulang = 2, rataRataSkorPertama = 62.3, baik = 1, cukup = 2, kurang = 1),
-        modul = listOf(AdminModul(1, 5, 5), AdminModul(2, 4, 5), AdminModul(3, 3, 5), AdminModul(4, 2, 5)),
+        ringkasan = AdminOverview(totalPasien = 5, sudahKuis = 4, mengulang = 2, rataRataSkorPertama = 62.3, baik = 1, cukup = 2, kurang = 1, bagianSelesai = 42),
+        modul = listOf(
+            AdminModul(1, 5, 5, bagianSelesai = 10, totalBagian = 2),
+            AdminModul(2, 4, 5, bagianSelesai = 16, totalBagian = 4),
+            AdminModul(3, 3, 5, bagianSelesai = 12, totalBagian = 4),
+            AdminModul(4, 2, 5, bagianSelesai = 8, totalBagian = 4),
+        ),
         pasien = listOf(
             pasien("Siti Aminah", 4, 2, 57, 79),
             pasien("Dewi Lestari Kusumawardani", 4, 1, 79, 79),

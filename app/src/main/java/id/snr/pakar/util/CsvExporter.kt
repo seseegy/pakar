@@ -28,7 +28,7 @@ object CsvExporter {
 
     private val KOLOM = listOf(
         "id_pasien", "nama", "tanggal_daftar", "waktu_persetujuan", "panduan_dilihat", "modul_selesai",
-        "jumlah_pengerjaan_kuis", "skor_pertama", "kategori_pertama", "waktu_kuis_pertama",
+        "bagian_selesai", "terakhir_dibaca", "jumlah_pengerjaan_kuis", "skor_pertama", "kategori_pertama", "waktu_kuis_pertama",
         "skor_terakhir", "kategori_terakhir", "waktu_kuis_terakhir",
     )
 
@@ -46,6 +46,8 @@ object CsvExporter {
                 waktu(p.setujuPada),
                 if (p.panduanSelesai) "ya" else "tidak",
                 p.modulSelesai.toString(),
+                p.bagianSelesai.toString(),
+                waktu(p.terakhirDibaca),
                 p.jumlahKuis.toString(),
                 p.skorPertama?.toString().orEmpty(),
                 p.kategoriPertama?.label.orEmpty(),

@@ -180,6 +180,60 @@ class AuthRepositoryTest {
         assertNull(simpan.ambil())
     }
 
+
+    // ---- Google dan pemulihan kata sandi ----------------------------------------------
+
+    @Test
+    fun masukGoogleTanpaProfilMemintaPersetujuan() = runBlocking {
+        val simpan = PenyimpananSesiMemori()
+        val r = repo(simpan) { req ->
+            when (req.url.encodedPath) {
+                "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson(nama = "Siti Google"))
+                else -> jawab(HttpStatusCode.OK, "[]")
+            }
+        }
+        val hasil = r.masukGoogle("token-google").getOrThrow()
+        assertTrue(hasil is HasilGoogle.PerluPersetujuan)
+        assertEquals("Siti Google", (hasil as HasilGoogle.PerluPersetujuan).nama)
+        assertEquals("akses-1", simpan.ambil()!!.accessToken)
+        val (jalur, isi) = permintaan.first()
+        assertTrue(jalur.endsWith("grant_type=id_token"))
+        assertTrue(isi.contains("\"id_token\":\"token-google\""))
+        assertTrue(isi.contains("\"provider\":\"google\""))
+    }
+
+    @Test
+    fun lengkapiProfilGoogleMencatatPersetujuan() = runBlocking {
+        val simpan = PenyimpananSesiMemori(
+            Sesi("akses-0", "segar-0", 1_800_003_600, "u1", "siti@contoh.id", fullName = "Siti Google"),
+        )
+        val r = repo(simpan) { jawab(HttpStatusCode.Created, profilJson()) }
+        val profil = r.lengkapiProfilGoogle("  Siti Google  ").getOrThrow()
+        assertEquals("Siti", profil.fullName)
+        val (_, isi) = permintaan.single()
+        assertTrue(isi.contains("\"full_name\":\"Siti Google\""))
+        assertTrue(isi.contains("\"consent_given_at\":\"2027-01-15T08:00:00Z\""))
+        assertEquals("Siti", simpan.ambil()!!.fullName)
+    }
+
+    @Test
+    fun pulihkanMengirimRedirectDeepLink() = runBlocking {
+        val r = repo { jawab(HttpStatusCode.OK, "") }
+        assertTrue(r.pulihkanKataSandi("siti@contoh.id").isSuccess)
+        val (jalur, isi) = permintaan.single()
+        assertEquals("/auth/v1/recover", jalur)
+        assertTrue(isi.contains("\"redirect_to\":\"pakar://auth-callback\""))
+    }
+
+    @Test
+    fun resetKataSandiDariTautanMemakaiTokenItu() = runBlocking {
+        val r = repo { jawab(HttpStatusCode.OK, """{"id":"u1"}""") }
+        assertTrue(r.resetKataSandi("akses-dari-email", "baru456").isSuccess)
+        val (jalur, isi) = permintaan.single()
+        assertEquals("/auth/v1/user", jalur)
+        assertTrue(isi.contains("\"password\":\"baru456\""))
+    }
+
     @Test
     fun belumDikonfigurasi() = runBlocking {
         val http = buatHttpClient(SupabaseConfig("", ""), MockEngine { error("tidak boleh dipanggil") })

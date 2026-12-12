@@ -24,7 +24,8 @@ memerlukan validasi ulang.
 - Android: Kotlin, Jetpack Compose, Material 3, Navigation Compose, MVVM.
 - Package: `id.snr.pakar` (bisa diubah sebelum rilis/hak cipta). minSdk 24,
   targetSdk 36, compileSdk 36. Versi awal 1.0.0 (versionCode 1).
-- Lokal: Room (cache + antrean sinkronisasi offline), DataStore (sesi/preferensi).
+- Lokal: DataStore (sesi). Aplikasi online; tidak ada cache/antrean offline (keputusan
+  pemilik 2026-12-11).
 - Server: Supabase — Postgres, Auth, Row Level Security, REST. Region Tokyo
   (ap-northeast-1). Project ref: `hepumyvijtveebtxgexs`.
   Skema database disimpan sebagai migration di folder `supabase/migrations/` dan
@@ -39,7 +40,6 @@ memerlukan validasi ulang.
 ```
 Aplikasi Android (satu APK untuk pasien dan pemilik)
   UI Compose -> ViewModel -> Repository
-                              |- Room (cache lokal, offline-first)
                               '- Supabase client (Auth + Postgres REST)
                                         |
                               Supabase Postgres + RLS
@@ -47,13 +47,13 @@ Aplikasi Android (satu APK untuk pasien dan pemilik)
 Pemilik -> Dashboard admin di dalam aplikasi (peran admin)
 ```
 
-- Offline-first: materi statis di aplikasi; progress dan kuis disimpan lokal dulu,
-  diunggah saat koneksi tersedia, status sinkron ditandai per baris.
+- Online: materi statis di aplikasi; progres per bagian dan hasil kuis langsung
+  dikirim ke Supabase. Tanpa internet, layar menampilkan pesan dan tombol coba lagi.
 - Semua akun tercatat di server. Tidak ada akun lokal murni.
 - Peran: `patient` dan `admin` di tabel `profiles`. Admin ditetapkan manual oleh
   pemilik project; tidak ada pendaftaran admin dari aplikasi.
-- Login pasien: email/password dan Google Sign-In. Akun admin masuk hanya dengan
-  email/password, tanpa Google Sign-In.
+- Login pasien: email/password dan Google Sign-In (Credential Manager). Akun admin
+  masuk dengan email/password. Akun Google tetap melewati persetujuan data dan panduan.
 
 ## 3.1 Alur belajar dan kuis
 
@@ -89,9 +89,11 @@ create table public.learning_progress (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles (id) on delete cascade,
   module_id int not null check (module_id between 1 and 4),
-  completed_at timestamptz not null default now(),
+  section_id text not null references public.module_sections (module_id, section_id),
+  completed_at timestamptz,
+  last_read_at timestamptz not null default now(),
   created_at timestamptz not null default now(),
-  unique (user_id, module_id)
+  unique (user_id, module_id, section_id)
 );
 
 create table public.quiz_attempts (
@@ -126,7 +128,8 @@ View untuk dashboard admin (hanya admin):
 - `admin_overview`: jumlah pasien, jumlah yang sudah mengerjakan kuis, jumlah yang
   mengerjakan lebih dari sekali, rata-rata skor pengerjaan pertama, dan sebaran
   kategori skor pengerjaan pertama.
-- `admin_module_progress`: jumlah pasien yang menyelesaikan tiap modul.
+- `admin_module_progress`: jumlah pasien yang menyelesaikan tiap modul, jumlah bagian
+  selesai, dan total bagian per modul.
 
 ## 5. Isi aplikasi (dikunci dari dokumen revisi)
 
@@ -152,14 +155,18 @@ Layar:
 - Beranda: sapaan "Halo, {nama}", tombol Mulai Belajar, pilihan materi, teks Sumber &
   catatan versi revisi, logo UM PKU.
 - Materi (daftar 4 modul), Detail Materi (pop-up "Materi sudah selesai dibaca").
-- Kuis, Hasil Kuis, Riwayat.
-- Progress (dari 5 bagian: 4 materi + kuis), Profil, Tentang, Sumber (8 referensi),
-  ekspor hasil kuis ke PDF.
+- Persetujuan data akun Google, Kata sandi baru (dari tautan email).
+- Kuis satu pernyataan per layar, Hasil Kuis (jawaban/kunci, ulangi, PDF), Riwayat
+  (unduh PDF per pengerjaan).
+- Progress per bagian (14 bagian + kuis) dengan waktu terakhir dibaca, Profil
+  (termasuk Bagikan aplikasi), Tentang, Sumber (13 referensi + pencarian), ekspor PDF
+  dua halaman per pengerjaan ke Downloads/PAKAR.
 - Dashboard admin (lihat bagian 6).
 
-Referensi halaman Sumber: Khaerunnisa et al. (2023); Samad et al. (2025); Khayati
-et al. (2021); Xiong et al. (2025); Sofa et al. (2024); Winarti et al. (2026);
-Muna et al. (2025); Sugiharto (2014).
+Referensi halaman Sumber: 13 rujukan seperti APK lama (Futriani & Irsadi 2025;
+Galesha 2022; Khaerunnisa et al. 2023; Khayati et al. 2021; MedlinePlus 2020;
+Muna et al. 2025; National Cancer Institute 2024; Samad et al. 2025; Sofa et al.
+2024; Sugiharto 2014; Susanti et al. 2024; Winarti et al. 2026; Xiong et al. 2025).
 
 Ilustrasi: tetap memakai gambar yang sudah ada dari aplikasi lama (keputusan pemilik).
 Keempat belas berkas tersalin ke `app/src/main/res/drawable/`: ilustrasi tiap topik,
@@ -237,8 +244,11 @@ Kenali Kondisimu serta Perawatan dan Dukungan kurang sesuai; gambar itu tetap di
   Konsekuensinya, aplikasi tidak memastikan alamat email sungguhan. Untuk penelitian
   ini dapat diterima karena pasien dihubungi langsung oleh peneliti.
 - Password dipegang Supabase Auth, tidak disimpan di aplikasi. `allowBackup=false`.
-- Google Sign-In: konfigurasi OAuth client di Google Cloud atas nama pemilik, dan
-  sidang SHA-1 keystore release didaftarkan ke Google.
+- Lupa kata sandi mandiri memakai tautan email Supabase ke `pakar://auth-callback`.
+  Email bawaan Supabase dibatasi 2/jam sampai SMTP kustom diisi.
+- Google Sign-In: provider Google aktif di Supabase dan Android OAuth client untuk
+  package `id.snr.pakar` memakai SHA-1 keystore rilis CI. Build debug butuh SHA-1
+  debug terpisah bila ingin diuji di mesin pengembang.
 - Akses dashboard admin hanya pemilik. Password admin jangan dibagikan.
 
 ## 8. Hak cipta
@@ -268,16 +278,17 @@ Di mesin pengembang (otomatis):
 
 Manual di HP (oleh pemilik, dengan daftar periksa):
 
-- Daftar, masuk, keluar, pemulihan password.
+- Daftar, masuk, keluar, pemulihan password lewat email, dan masuk dengan Google.
 - Google Sign-In.
-- Alur lengkap: membaca 4 modul, kuis, hasil, riwayat, ekspor PDF.
-- Luring: memakai aplikasi tanpa internet, lalu sinkronisasi saat internet kembali.
+- Alur lengkap: membaca tiap bagian, kuis satu per satu, hasil (jawaban/kunci),
+  riwayat, PDF, bagikan APK.
 - Dashboard admin: ringkasan, daftar pasien, detail, filter, ekspor dan pembukaan CSV.
 - Uji pembatas akses: akun pasien tidak dapat membaca data pasien lain.
 
 ## 10. Tahapan dan checklist
 
-Tahap 1 — Fondasi
+Status terbaru ada di `sofar.md`; daftar di bawah adalah rencana awal dan sebagian
+sudah usang (misalnya butir "luring").
 - [x] Alat build siap di mesin pengembang (Java, Android SDK, Gradle)
 - [ ] Persetujuan lisensi Android SDK dari pemilik (belum diberikan; belum ada lisensi
       yang diterima di mesin pengembang)
@@ -292,8 +303,8 @@ Tahap 2 — Aplikasi pasien
 - [ ] Materi 4 modul + ilustrasi + penanda selesai
 - [ ] Kuis setelah membaca materi, hasil, riwayat
 - [ ] Progress, profil, tentang, sumber, ekspor PDF
-- [ ] Luring dan sinkronisasi
-- [ ] Google Sign-In
+- [x] Aplikasi online (tanpa mode luring)
+- [x] Google Sign-In (native, uji HP menunggu)
 - [ ] Render tangkapan layar semua layar diperiksa
 
 Tahap 3 — Sisi pemilik
@@ -318,7 +329,7 @@ kuis sebaiknya tidak diubah setelah pengumpulan data dimulai.
 | Skor untuk analisis | Hasil pengerjaan pertama | Pengerjaan pertama belum dipengaruhi mengetahui kunci jawaban dari hasil sebelumnya |
 | Kuis dikunci | Tidak; kuis terbuka dengan catatan untuk dikerjakan setelah membaca | Dokumen revisi tidak memerintahkan penguncian; pasien tetap dapat mencoba kuis |
 | Username | Dihapus | Sapaan memakai nama lengkap; username hanya menambah isian dan kegagalan pendaftaran |
-| Materi dianggap selesai | Saat pengguna membuka bagian akhir dan menekan tombol pada pop-up "Materi sudah selesai dibaca" | Meniru dokumen revisi; lebih jujur daripada menandai selesai begitu layar dibuka |
+| Materi dianggap selesai | Per bagian: menekan "Selesai" pada tiap bagian; modul selesai bila semua bagiannya selesai | Revisi pemilik 2026-12-12 agar waktu tiap bagian tercatat |
 | Keluar dari aplikasi | Hanya keluar dari sesi; data penelitian tetap tersimpan | Data penelitian tidak boleh hilang karena pasien keluar |
 | Ekspor admin | CSV satu baris per pasien | Bentuk ini langsung dapat dianalisis dan dibuka di Excel |
 | Konfirmasi email | Dimatikan | Pasien dapat masuk langsung tanpa membuka tautan dari email |
@@ -338,17 +349,16 @@ Keputusan pemilik (2026-12-11):
 Masih terbuka (perlu jawaban pemilik atau dosen):
 
 - Jumlah dan cara rekrut responden.
-- Nama dan kontak peneliti pada teks persetujuan (teksnya sendiri sudah ada di
-  bagian 7; cocokkan dengan formulir persetujuan di proposal).
-- Email pemilik untuk akun Supabase dan login admin.
-- Persetujuan lisensi Android SDK.
+- SMTP kustom untuk email reset (opsional; email bawaan dibatasi 2/jam).
+- Uji HP untuk Google, reset, PDF, dan bagikan APK.
 
 ## 12. Risiko
 
 - Proposal meminta pengukuran lain (misalnya sebelum dan sesudah belajar) sehingga
   skema dan alur kuis perlu diubah.
 - Project Supabase gratis tertidur di tengah penelitian.
-- Google Sign-In salah konfigurasi SHA-1 pada build release membuat login gagal.
+- Google Sign-In build debug gagal bila SHA-1 debug belum didaftarkan (build rilis
+  memakai SHA-1 yang sudah terdaftar).
 - Isi materi berubah setelah validasi ahli sehingga perlu validasi ulang.
 - Konfirmasi email dimatikan: satu orang dapat mendaftar beberapa akun dengan email
   berbeda-beda; kelola saat rekrutmen responden.

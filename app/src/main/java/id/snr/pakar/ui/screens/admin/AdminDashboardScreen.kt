@@ -322,6 +322,10 @@ private fun androidx.compose.foundation.lazy.LazyListScope.isiDashboard(
                 "${r.sudahKuis} sudah mengerjakan kuis · ${r.totalPasien - r.sudahKuis} belum",
                 style = MaterialTheme.typography.bodyMedium,
             )
+            Text(
+                "${r.bagianSelesai} bagian materi selesai",
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
     item(key = "statistik") {
@@ -355,7 +359,14 @@ private fun androidx.compose.foundation.lazy.LazyListScope.isiDashboard(
                 Column(Modifier.padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("${m.modulId}. $judul", style = MaterialTheme.typography.bodyMedium, color = CokelatTua, modifier = Modifier.weight(1f))
-                        Text("${m.selesai}/${m.totalPasien}", style = MaterialTheme.typography.titleSmall.merge(AngkaTabular), color = CokelatTua)
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text("${m.selesai}/${m.totalPasien}", style = MaterialTheme.typography.titleSmall.merge(AngkaTabular), color = CokelatTua)
+                            Text(
+                                "${m.bagianSelesai}/${m.totalBagian} bagian",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = AbuHangat,
+                            )
+                        }
                     }
                     BilahProgres(if (m.totalPasien == 0) 0f else m.selesai / m.totalPasien.toFloat(), tinggi = 8.dp)
                 }
@@ -405,8 +416,8 @@ private val formatTanggal get() = SimpleDateFormat("d MMM yyyy", Locale("id", "I
 private fun KartuPasien(p: AdminPatient, onBuka: () -> Unit) {
     SectionCard(
         modifier = Modifier.semantics(mergeDescendants = true) {
-            contentDescription = "${p.nama}, ${p.modulSelesai} dari 4 modul, ${p.jumlahKuis} kali kuis" +
-                (p.skorPertama?.let { ", skor pertama $it" } ?: "")
+            contentDescription = "${p.nama}, ${p.modulSelesai} dari 4 modul, ${p.bagianSelesai} bagian, " +
+                "${p.jumlahKuis} kali kuis" + (p.skorPertama?.let { ", skor pertama $it" } ?: "")
         },
         onClick = onBuka,
     ) {
@@ -415,7 +426,7 @@ private fun KartuPasien(p: AdminPatient, onBuka: () -> Unit) {
                 Text(p.nama, style = MaterialTheme.typography.titleMedium, color = CokelatTua)
                 Text(
                     "Terdaftar " + (p.terdaftar?.let { formatTanggal.format(Date(it)) } ?: "-") +
-                        " · Modul ${p.modulSelesai}/4 · Kuis ${p.jumlahKuis}×",
+                        " · Modul ${p.modulSelesai}/4 · ${p.bagianSelesai} bagian · Kuis ${p.jumlahKuis}×",
                     style = MaterialTheme.typography.bodySmall,
                     color = AbuHangat,
                 )

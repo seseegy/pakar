@@ -16,10 +16,12 @@ import kotlinx.coroutines.coroutineScope
 /** Detail satu pasien untuk admin. */
 data class DetailPasien(
     val pasien: AdminPatient,
-    /** module_id → waktu selesai (epoch milidetik; null bila tidak terbaca). */
+    /** module_id → waktu selesai modul (epoch milidetik; null bila tidak terbaca). */
     val modul: Map<Int, Long?>,
     /** Semua pengerjaan, pertama dulu. */
     val kuis: List<HasilKuis>,
+    /** section_id → waktu selesai bagian (epoch milidetik; null bila belum). */
+    val bagian: Map<String, Long?> = emptyMap(),
 )
 
 /**
@@ -47,8 +49,17 @@ class AdminRepository(
                         baik = r?.firstBaik ?: 0,
                         cukup = r?.firstCukup ?: 0,
                         kurang = r?.firstKurang ?: 0,
+                        bagianSelesai = r?.sectionsCompleted ?: 0,
                     ),
-                    modul = modul.await().map { AdminModul(it.moduleId, it.patientsCompleted, it.totalPatients) },
+                    modul = modul.await().map {
+                        AdminModul(
+                            modulId = it.moduleId,
+                            selesai = it.patientsCompleted,
+                            totalPasien = it.totalPatients,
+                            bagianSelesai = it.sectionsCompleted,
+                            totalBagian = it.sectionsTotal,
+                        )
+                    },
                     pasien = pasien.await().map { it.keModel() },
                 )
             }
@@ -63,10 +74,15 @@ class AdminRepository(
                 val k = async { restApi.kuisPasien(token, pasienId) }
                 val pasien = p.await().firstOrNull()?.keModel()
                     ?: throw GalatAkun.Ditolak("Data pasien tidak ditemukan atau akun ini bukan admin.")
+                val progres = m.await()
                 DetailPasien(
                     pasien = pasien,
-                    modul = m.await().associate { it.moduleId to Formatters.bacaIso(it.completedAt) },
+                    modul = progres
+                        .filter { it.completedAt != null }
+                        .groupBy { it.moduleId }
+                        .mapValues { (_, baris) -> baris.maxOfOrNull { Formatters.bacaIso(it.completedAt) ?: 0L } },
                     kuis = k.await().map { it.keHasil() },
+                    bagian = progres.associate { it.sectionId to Formatters.bacaIso(it.completedAt) },
                 )
             }
         }
@@ -79,6 +95,8 @@ class AdminRepository(
         panduanSelesai = onboardingCompleted,
         setujuPada = Formatters.bacaIso(consentGivenAt),
         modulSelesai = modulesCompleted,
+        bagianSelesai = sectionsCompleted,
+        terakhirDibaca = Formatters.bacaIso(lastReadAt),
         jumlahKuis = quizAttemptCount,
         skorPertama = firstScore,
         kategoriPertama = firstCategory?.let(Kategori::dari),

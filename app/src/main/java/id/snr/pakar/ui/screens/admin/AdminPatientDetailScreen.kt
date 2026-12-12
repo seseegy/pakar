@@ -48,6 +48,7 @@ import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.repository.HasilKuis
 import id.snr.pakar.domain.BankSoal
 import id.snr.pakar.domain.Materi
+import id.snr.pakar.domain.idBagian
 import id.snr.pakar.ui.components.AvatarInisial
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.ChipKategori
@@ -163,18 +164,37 @@ private fun IsiDetail(d: DetailPasien) {
         BarisData("Persetujuan data", if (p.setujuPada != null) waktu(p.setujuPada) else "Tidak tercatat")
         BarisData("Panduan", if (p.panduanSelesai) "Sudah dilihat" else "Belum dilihat")
         BarisData("Modul selesai", "${p.modulSelesai} dari 4")
+        BarisData("Bagian selesai", "${p.bagianSelesai}")
+        BarisData("Terakhir dibaca", waktu(p.terakhirDibaca))
         BarisData("Pengerjaan kuis", "${p.jumlahKuis} kali")
     }
 
-    SectionCard(title = "Progres modul", modifier = Modifier.munculBerurutan(1)) {
+    SectionCard(title = "Progres modul dan bagian", modifier = Modifier.munculBerurutan(1)) {
         Materi.semua.forEach { m ->
-            val selesai = d.modul.containsKey(m.id)
-            Row(Modifier.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f)) {
-                    Text("${m.id}. ${m.judul}", style = MaterialTheme.typography.bodyLarge, color = CokelatTua)
-                    if (selesai) Text(waktu(d.modul[m.id]), style = MaterialTheme.typography.bodySmall, color = AbuHangat)
+            val selesaiModul = m.bagian.indices.all { d.bagian[m.idBagian(it)] != null }
+            Text(
+                text = "${m.id}. ${m.judul}",
+                style = MaterialTheme.typography.titleSmall,
+                color = Anggur,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            m.bagian.forEachIndexed { i, b ->
+                val waktuBagian = d.bagian[m.idBagian(i)]
+                val selesai = waktuBagian != null
+                Row(
+                    Modifier.padding(start = 8.dp, top = 3.dp, bottom = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(b.judul ?: "Pengantar", style = MaterialTheme.typography.bodyMedium, color = CokelatTua)
+                        if (selesai) Text(waktu(waktuBagian), style = MaterialTheme.typography.bodySmall, color = AbuHangat)
+                    }
+                    if (selesai) ChipStatus("Selesai", HijauDaun, LatarBenar) else ChipStatus("Belum", Beige, KremHangat)
                 }
-                if (selesai) ChipStatus("Selesai", HijauDaun, LatarBenar) else ChipStatus("Belum", Beige, KremHangat)
+            }
+            if (selesaiModul) {
+                Text("Modul selesai", style = MaterialTheme.typography.labelSmall, color = HijauDaun, modifier = Modifier.padding(start = 8.dp, bottom = 4.dp))
             }
         }
     }

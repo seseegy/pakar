@@ -97,7 +97,13 @@ class SplashViewModel(
             onSuccess = { Result.success(Route.tujuanSetelahMasuk(it)) },
             onFailure = {
                 when (it) {
-                    is GalatAkun.SesiBerakhir, is GalatAkun.ProfilTidakLengkap -> Result.success(Route.Login)
+                    is GalatAkun.SesiBerakhir -> Result.success(Route.Login)
+                    is GalatAkun.ProfilTidakLengkap -> {
+                        // Akun Google/email yang sudah punya sesi tetapi belum punya profil
+                        // diarahkan ke persetujuan, bukan dipaksa masuk ulang.
+                        val sesi = repo.sesi.first()
+                        Result.success(if (sesi?.fullName != null) Route.Consent else Route.Login)
+                    }
                     else -> Result.failure(it)
                 }
             },

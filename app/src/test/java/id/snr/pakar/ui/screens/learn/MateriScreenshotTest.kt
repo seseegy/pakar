@@ -114,14 +114,16 @@ class MateriScreenshotTest {
     }
 
     @Composable
-    private fun Detail(id: Int, selesai: Boolean?) = MaterialDetailKonten(
+    private fun Detail(id: Int, selesai: Boolean?) = MaterialSectionKonten(
         modul = Materi.modul(id)!!,
-        selesai = selesai,
-        gulir = rememberScrollState(),
+        indeks = 0,
+        sudahSelesai = selesai == true,
+        memuat = false,
+        galat = null,
         onKembali = {},
         onTandai = {},
-        onLanjut = {},
-        labelLanjut = if (id < 4) "Lanjut ke Materi ${id + 1}" else "Kerjakan kuis",
+        onBukaBagian = {},
+        onBukaPopUp = {},
     )
 
     @Test

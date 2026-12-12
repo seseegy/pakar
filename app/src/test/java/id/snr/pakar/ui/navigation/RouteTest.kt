@@ -13,13 +13,15 @@ class RouteTest {
 
     @Test
     fun semuaLayarDiPlanTerdaftar() {
-        // plan.md bagian 4.6: 17 layar, ditambah Ubah nama dan Ganti kata sandi (keputusan pemilik).
-        assertEquals(19, Route.semua.size)
+        // 17 layar plan + Ubah nama, Ganti kata sandi, Persetujuan Google,
+        // Kata sandi baru, dan dua layar materi per bagian.
+        assertEquals(22, Route.semua.size)
     }
 
     @Test
     fun bukaMengisiArgumen() {
-        assertEquals("materials/3", Route.MaterialDetail.buka(3))
+        assertEquals("materials/3/overview", Route.MaterialOverview.buka(3))
+        assertEquals("materials/3/section/1", Route.MaterialSection.buka(3, 1))
         assertEquals("admin/patients/abc", Route.AdminPatientDetail.buka("abc"))
     }
 }

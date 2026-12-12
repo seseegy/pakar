@@ -13,13 +13,18 @@ sealed class Route(val pola: String, val judul: String) {
     data object Login : Route("login", "Masuk")
     data object Register : Route("register", "Daftar")
     data object ForgotPassword : Route("forgot_password", "Lupa kata sandi")
+    data object Consent : Route("consent", "Persetujuan data")
+    data object ResetPassword : Route("reset-password", "Kata sandi baru")
 
     // Pasien
     data object Guide : Route("guide", "Tata cara penggunaan")
     data object Home : Route("home", "Beranda")
     data object MaterialList : Route("materials", "Materi")
-    data object MaterialDetail : Route("materials/{$ARG_MODUL}", "Materi") {
-        fun buka(modulId: Int): String = "materials/$modulId"
+    data object MaterialOverview : Route("materials/{$ARG_MODUL}/overview", "Materi") {
+        fun buka(modulId: Int): String = "materials/$modulId/overview"
+    }
+    data object MaterialSection : Route("materials/{$ARG_MODUL}/section/{$ARG_BAGIAN}", "Materi") {
+        fun buka(modulId: Int, indeksBagian: Int): String = "materials/$modulId/section/$indeksBagian"
     }
     data object Quiz : Route("quiz", "Kuis")
     data object QuizResult : Route("quiz/result", "Hasil kuis")
@@ -41,6 +46,7 @@ sealed class Route(val pola: String, val judul: String) {
 
     companion object {
         const val ARG_MODUL = "modulId"
+        const val ARG_BAGIAN = "bagian"
         const val ARG_PASIEN = "pasienId"
 
         /**
@@ -56,8 +62,8 @@ sealed class Route(val pola: String, val judul: String) {
         /** Semua layar, untuk pendaftaran di NavHost dan pengujian. */
         val semua: List<Route> by lazy {
             listOf(
-                Splash, Login, Register, ForgotPassword,
-                Guide, Home, MaterialList, MaterialDetail,
+                Splash, Login, Register, ForgotPassword, Consent, ResetPassword,
+                Guide, Home, MaterialList, MaterialOverview, MaterialSection,
                 Quiz, QuizResult, QuizHistory,
                 Progress, Profile, About, Sources, EditName, ChangePassword,
                 AdminDashboard, AdminPatientDetail,

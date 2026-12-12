@@ -30,6 +30,7 @@ import androidx.lifecycle.viewModelScope
 import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.domain.HitungProgres
+import id.snr.pakar.domain.Materi
 import id.snr.pakar.domain.RingkasanProgres
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.BilahProgres
@@ -44,6 +45,7 @@ import id.snr.pakar.ui.components.SectionCard
 import id.snr.pakar.ui.components.kilauMemuat
 import id.snr.pakar.ui.components.munculBerurutan
 import id.snr.pakar.ui.components.tergulirLebihDari
+import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.AngkaTabular
 import id.snr.pakar.ui.theme.Beige
 import id.snr.pakar.ui.theme.CokelatTua
@@ -81,7 +83,15 @@ class ProgressViewModel(private val repo: LearningRepository) : ViewModel() {
             keadaan = if (galat != null) {
                 KeadaanProgres.Galat((galat as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan)
             } else {
-                KeadaanProgres.Ada(HitungProgres.hitung(m.getOrThrow(), kuisDikerjakan = k.getOrThrow().isNotEmpty()))
+                val peta = repo.bagian.value.orEmpty()
+                val selesaiBagian = peta.filterValues { it.selesaiPada != null }.keys
+                KeadaanProgres.Ada(
+                    HitungProgres.hitung(
+                        selesaiBagian,
+                        kuisDikerjakan = k.getOrThrow().isNotEmpty(),
+                        terakhirDibaca = peta.mapValues { it.value.terakhirDibaca },
+                    ),
+                )
             }
         }
     }
@@ -135,7 +145,7 @@ private fun IsiProgres(r: RingkasanProgres) {
     HeroCard(Modifier.munculBerurutan(0)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(
-                "PERSENTASE MATERI YANG SUDAH DIPELAJARI",
+                "PERSENTASE BAGIAN YANG SUDAH DIPELAJARI",
                 style = MaterialTheme.typography.labelMedium,
                 color = LocalContentColor.current.copy(alpha = 0.85f),
                 textAlign = TextAlign.Center,
@@ -157,7 +167,20 @@ private fun IsiProgres(r: RingkasanProgres) {
             )
         }
     }
-    SectionCard(title = "Tiap bagian", modifier = Modifier.munculBerurutan(1)) {
+    SectionCard(title = "Status modul", modifier = Modifier.munculBerurutan(1)) {
+        Materi.semua.forEach { m ->
+            val bagian = r.bagian.filter { it.modulId == m.id }
+            val selesai = bagian.count { it.selesai }
+            Column(Modifier.padding(vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(m.judul, style = MaterialTheme.typography.bodyMedium, color = CokelatTua, modifier = Modifier.weight(1f))
+                    Text("$selesai/${bagian.size} bagian", style = MaterialTheme.typography.labelMedium, color = AbuHangat)
+                }
+                BilahProgres(nilai = if (bagian.isEmpty()) 0f else selesai / bagian.size.toFloat(), tinggi = 7.dp)
+            }
+        }
+    }
+    SectionCard(title = "Tiap bagian", modifier = Modifier.munculBerurutan(2)) {
         r.bagian.forEach { b ->
             Column(
                 modifier = Modifier
@@ -171,6 +194,13 @@ private fun IsiProgres(r: RingkasanProgres) {
                     Text(b.judul, style = MaterialTheme.typography.titleMedium, color = CokelatTua, modifier = Modifier.weight(1f))
                     Text("${b.persen}%", style = MaterialTheme.typography.titleMedium.merge(AngkaTabular), color = CokelatTua)
                 }
+                b.terakhirDibaca?.let {
+                    Text(
+                        text = "Terakhir dibaca ${id.snr.pakar.util.Formatters.tanggalJam(it)}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = AbuHangat,
+                    )
+                }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BilahProgres(nilai = b.persen / 100f, modifier = Modifier.weight(1f), tinggi = 8.dp)
                     if (b.selesai) {
@@ -183,8 +213,8 @@ private fun IsiProgres(r: RingkasanProgres) {
         }
     }
     InfoNote(
-        text = "Materi dihitung selesai setelah kamu menekan \"Tandai selesai\" pada pop-up di akhir materi. " +
+        text = "Setiap bagian materi dihitung selesai setelah kamu menekan \"Selesai\" pada bagian itu. " +
             "Kuis dihitung selesai setelah dikerjakan sekali.",
-        modifier = Modifier.munculBerurutan(2),
+        modifier = Modifier.munculBerurutan(3),
     )
 }

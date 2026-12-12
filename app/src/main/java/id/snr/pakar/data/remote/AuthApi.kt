@@ -18,6 +18,12 @@ class AuthApi(private val http: HttpClient) {
             setBody(PasswordGrantRequest(email, kataSandi))
         }.pastikanBerhasil().body()
 
+    /** Menukar ID token Google menjadi sesi Supabase. */
+    suspend fun masukGoogle(idToken: String): AuthSessionDto =
+        http.post("auth/v1/token?grant_type=id_token") {
+            setBody(IdTokenRequest(idToken = idToken))
+        }.pastikanBerhasil().body()
+
     suspend fun segarkan(refreshToken: String): AuthSessionDto =
         http.post("auth/v1/token?grant_type=refresh_token") {
             setBody(RefreshGrantRequest(refreshToken))
@@ -35,7 +41,17 @@ class AuthApi(private val http: HttpClient) {
         }.pastikanBerhasil()
     }
 
-    suspend fun pulihkan(email: String) {
-        http.post("auth/v1/recover") { setBody(RecoverRequest(email)) }.pastikanBerhasil()
+    suspend fun pulihkan(email: String, redirectTo: String) {
+        http.post("auth/v1/recover") {
+            setBody(RecoverRequest(email, redirectTo))
+        }.pastikanBerhasil()
+    }
+
+    /** Mengganti kata sandi memakai access token dari tautan pemulihan email. */
+    suspend fun gantiKataSandiDenganToken(accessToken: String, kataSandiBaru: String) {
+        http.put("auth/v1/user") {
+            bearerAuth(accessToken)
+            setBody(UpdatePasswordRequest(kataSandiBaru))
+        }.pastikanBerhasil()
     }
 }

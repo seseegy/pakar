@@ -73,7 +73,8 @@ import id.snr.pakar.ui.screens.auth.RegisterKonten
 import id.snr.pakar.ui.screens.auth.SplashKonten
 import id.snr.pakar.ui.screens.home.GuideKonten
 import id.snr.pakar.ui.screens.home.HomeKonten
-import id.snr.pakar.ui.screens.learn.MaterialDetailKonten
+import id.snr.pakar.ui.screens.learn.MaterialOverviewKonten
+import id.snr.pakar.ui.screens.learn.MaterialSectionKonten
 import id.snr.pakar.ui.screens.learn.MaterialListKonten
 import id.snr.pakar.ui.screens.profile.AboutScreen
 import id.snr.pakar.ui.screens.profile.KeadaanProgres
@@ -135,8 +136,13 @@ class AuditLayarTest {
     )
 
     private val dataAdmin = DataDashboard(
-        AdminOverview(128, 97, 23, 64.8, 31, 40, 26),
-        listOf(AdminModul(1, 120, 128), AdminModul(2, 101, 128), AdminModul(3, 88, 128), AdminModul(4, 79, 128)),
+        AdminOverview(128, 97, 23, 64.8, 31, 40, 26, bagianSelesai = 482),
+        listOf(
+            AdminModul(1, 120, 128, bagianSelesai = 240, totalBagian = 2),
+            AdminModul(2, 101, 128, bagianSelesai = 410, totalBagian = 4),
+            AdminModul(3, 88, 128, bagianSelesai = 360, totalBagian = 4),
+            AdminModul(4, 79, 128, bagianSelesai = 300, totalBagian = 4),
+        ),
         listOf(pasien(namaPanjang, 4, 3, 57), pasien("Rina", 0, 0, null), pasien("Dewi Lestari", 4, 1, 100)),
     )
 
@@ -162,17 +168,54 @@ class AuditLayarTest {
         Layar("09_materi_daftar", tab = 1) { MaterialListKonten(setOf(1), null, {}, {}) },
         Layar("10_materi_daftar_galat", tab = 1) { MaterialListKonten(null, galatKoneksi, {}, {}) },
     ) + Materi.semua.map { m ->
-        Layar("1${m.id}_modul${m.id}") {
-            MaterialDetailKonten(m, selesai = m.id % 2 == 0, gulir = rememberScrollState(), onKembali = {}, onTandai = {}, onLanjut = {}, labelLanjut = "Lanjut ke Materi ${m.id + 1}")
+        Layar("1${m.id}_modul${m.id}_gambaran") {
+            MaterialOverviewKonten(
+                modul = m,
+                bagian = emptyMap(),
+                modulSelesai = m.id % 2 == 0,
+                galat = null,
+                onCobaLagi = {},
+                onKembali = {},
+                onBukaBagian = {},
+            )
+        }
+        Layar("1${m.id}_modul${m.id}_bagian") {
+            MaterialSectionKonten(
+                modul = m,
+                indeks = 0,
+                sudahSelesai = m.id % 2 == 0,
+                memuat = false,
+                galat = null,
+                onKembali = {},
+                onTandai = {},
+                onBukaBagian = {},
+                onBukaPopUp = {},
+            )
         }
     } + listOf(
         Layar("15_popup_selesai") {
             PAKARBackground { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { PopUpMateriSelesaiKonten("Gaya Hidup dan Kesejahteraan", KeadaanPopUp.Galat(galatKoneksi), "Kerjakan kuis", {}, {}, {}) } }
         },
-        Layar("16_kuis", tab = 2) { QuizKonten(BankSoal.semua.take(13).associate { it.nomor to true }, 3, false, galatKoneksi, { _, _ -> }, {}, {}) },
+        Layar("16_kuis", tab = 2) {
+            QuizKonten(
+                jawaban = BankSoal.semua.take(13).associate { it.nomor to true },
+                indeks = 2,
+                jumlahTerjawab = 13,
+                modulSelesai = 3,
+                memuat = false,
+                galat = galatKoneksi,
+                peringatan = true,
+                onJawab = { _, _ -> },
+                onKe = {},
+                onSebelumnya = {},
+                onSelanjutnya = {},
+                onSelesai = {},
+                onRiwayat = {},
+            )
+        },
         Layar("17_kuis_hasil") { QuizResultKonten(hasil(10, 1_800_000_000_000), {}, {}, {}) },
         Layar("18_kuis_riwayat") { QuizHistoryKonten(KeadaanRiwayat.Ada(listOf(hasil(14, 1_800_090_000_000), hasil(0, 1_800_000_000_000))), {}, {}, {}) },
-        Layar("19_progress") { ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf(1, 4), true)), {}, {}) },
+        Layar("19_progress") { ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1_p1", "m4_p1"), true)), {}, {}) },
         Layar("20_profil", tab = 3) { ProfileKonten(sesi, true, "Belum ada hasil kuis untuk diekspor. Kerjakan kuis lebih dulu.", {}, {}, {}, {}, {}, {}, {}, {}) },
         Layar("21_tentang") { AboutScreen({}) },
         Layar("22_sumber") { SourcesScreen({}) },
@@ -210,7 +253,18 @@ class AuditLayarTest {
         Layar("24_admin") { AdminDashboardKonten(KeadaanDashboard.Ada(dataAdmin), "", FilterPasien.SEMUA, false, false, null, {}, {}, {}, {}, {}, {}, {}, {}) },
         Layar("25_admin_detail") {
             AdminPatientDetailKonten(
-                KeadaanDetail.Ada(DetailPasien(dataAdmin.pasien[0], mapOf(1 to 1_800_000_500_000, 2 to null), listOf(hasil(8, 1_800_003_600_000), hasil(11, 1_800_090_000_000)))),
+                KeadaanDetail.Ada(
+                    DetailPasien(
+                        dataAdmin.pasien[0],
+                        mapOf(1 to 1_800_000_500_000, 2 to null),
+                        listOf(hasil(8, 1_800_003_600_000), hasil(11, 1_800_090_000_000)),
+                        bagian = mapOf(
+                            "m1_p1" to 1_800_000_500_000,
+                            "m1_p2" to 1_800_000_600_000,
+                            "m2_p1" to null,
+                        ),
+                    ),
+                ),
                 {}, {},
             )
         },

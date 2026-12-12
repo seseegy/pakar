@@ -18,8 +18,8 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.History
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.PictureAsPdf
@@ -30,16 +30,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import id.snr.pakar.AppContainer
+import id.snr.pakar.BuildConfig
 import id.snr.pakar.data.model.Peran
 import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.session.Sesi
@@ -62,6 +67,8 @@ import id.snr.pakar.ui.theme.MerahMudaLembut
 import id.snr.pakar.ui.theme.Anggur
 import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PAKARMotion
+import id.snr.pakar.util.ApkSiap
+import id.snr.pakar.util.AppFileSharer
 import id.snr.pakar.util.LaporanKuis
 import id.snr.pakar.util.PdfExporter
 import kotlinx.coroutines.Dispatchers
@@ -72,9 +79,6 @@ import java.io.File
 
 /** Teks keluar, disalin dari teks persetujuan (PROJECT.md 7). */
 const val TEKS_KELUAR = "Keluar hanya mengakhiri sesi di HP. Data yang sudah terkirim tetap tersimpan."
-
-/** Kontak peneliti masih placeholder (flaky.md butir 2). */
-const val KONTAK_PENELITI = "[nama peneliti, nomor yang dapat dihubungi]"
 
 class ProfileViewModel(private val c: AppContainer) : ViewModel() {
     val sesi = c.authRepository.sesi
@@ -106,7 +110,9 @@ class ProfileViewModel(private val c: AppContainer) : ViewModel() {
                             nama = s?.fullName ?: "Pasien PAKAR",
                             email = s?.email,
                             diekspor = System.currentTimeMillis(),
-                            hasil = daftar,
+                            // Analisis penelitian memakai pengerjaan pertama; riwayat
+                            // terbaru dulu, jadi ambil yang terakhir.
+                            hasil = listOfNotNull(daftar.lastOrNull()),
                         )
                         galat = runCatching {
                             withContext(Dispatchers.IO) {
@@ -151,7 +157,27 @@ fun ProfileScreen(
     val vm = pakarViewModel { ProfileViewModel(it) }
     val sesi by vm.sesi.collectAsStateWithLifecycle(initialValue = null)
     val konteks = LocalContext.current
+    val scope = rememberCoroutineScope()
     var tanyaKeluar by rememberSaveable { mutableStateOf(false) }
+    var bagikanTerbuka by rememberSaveable { mutableStateOf(false) }
+    var apk by remember { mutableStateOf<ApkSiap?>(null) }
+    var memuatApk by remember { mutableStateOf(false) }
+    var pesanApk by remember { mutableStateOf<String?>(null) }
+    var galatApk by remember { mutableStateOf<String?>(null) }
+
+    val pemilihLokasi = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/vnd.android.package-archive"),
+    ) { uri ->
+        val siap = apk
+        if (uri != null && siap != null) {
+            scope.launch {
+                AppFileSharer.tulisKeUri(konteks, uri, siap).fold(
+                    onSuccess = { pesanApk = it; galatApk = null },
+                    onFailure = { galatApk = it.localizedMessage ?: "APK gagal disimpan." },
+                )
+            }
+        }
+    }
 
     LaunchedEffect(vm.berkasSiap) {
         vm.berkasSiap?.let {
@@ -173,7 +199,43 @@ fun ProfileScreen(
         onUbahNama = onUbahNama,
         onGantiSandi = onGantiSandi,
         onKeluar = { tanyaKeluar = true },
+        onBagikanAplikasi = {
+            if (!memuatApk) {
+                memuatApk = true
+                galatApk = null
+                pesanApk = null
+                scope.launch {
+                    AppFileSharer.siapkan(konteks).fold(
+                        onSuccess = { apk = it; bagikanTerbuka = true },
+                        onFailure = { galatApk = it.localizedMessage ?: "APK tidak dapat disiapkan." },
+                    )
+                    memuatApk = false
+                }
+            }
+        },
     )
+    if (bagikanTerbuka) {
+        BagikanAplikasiSheet(
+            ukuranApk = apk?.ukuranMb,
+            memuat = memuatApk,
+            pesan = pesanApk,
+            galat = galatApk,
+            onBagikanFile = { apk?.let { AppFileSharer.bagikan(konteks, it) } },
+            onSimpanDrive = { pemilihLokasi.launch(AppFileSharer.NAMA_APK) },
+            onSimpanUnduhan = {
+                apk?.let { siap ->
+                    scope.launch {
+                        AppFileSharer.simpanKeUnduhan(konteks, siap).fold(
+                            onSuccess = { pesanApk = it; galatApk = null },
+                            onFailure = { galatApk = it.localizedMessage ?: "APK gagal disimpan." },
+                        )
+                    }
+                }
+            },
+            onBagikanPesan = { AppFileSharer.bagikanPesan(konteks, BuildConfig.VERSION_NAME) },
+            onTutup = { bagikanTerbuka = false },
+        )
+    }
     if (tanyaKeluar) {
         LembarKonfirmasi(
             ikon = Icons.AutoMirrored.Rounded.Logout,
@@ -201,6 +263,7 @@ fun ProfileKonten(
     onGantiSandi: () -> Unit,
     onKeluar: () -> Unit,
     modifier: Modifier = Modifier,
+    onBagikanAplikasi: () -> Unit = {},
 ) {
     val gulir = rememberScrollState()
     var bantuanTerbuka by rememberSaveable { mutableStateOf(false) }
@@ -262,13 +325,6 @@ fun ProfileKonten(
                     ) {
                         LangkahTataCara(Modifier.padding(start = 4.dp, top = 4.dp, bottom = 8.dp))
                     }
-                    BarisMenu(
-                        Icons.Rounded.HelpOutline,
-                        "Hubungi peneliti",
-                        onClick = {},
-                        keterangan = "Lupa kata sandi atau ada kendala? $KONTAK_PENELITI",
-                        panah = false,
-                    )
                 }
 
                 SectionCard(overline = "Tentang", modifier = Modifier.munculBerurutan(4)) {

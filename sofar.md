@@ -941,3 +941,59 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   dekode keystore, build rilis bertanda tangan, dan `apksigner` dijalankan persis seperti
   di workflow. Secret belum bisa diisi pengembang (API diblokir, flaky 53).
 
+
+### 2026-12-12 (sesi revisi besar)
+
+Pemilik memberikan revisi 14 poin dan kredensial Supabase/Google. Ringkasan yang
+dikerjakan di branch `opencode`:
+
+- **Database** (migration `20261212090000_section_progress.sql`, sudah diterapkan ke
+  project `hepumyvijtveebtxgexs`): tabel `module_sections` (14 bagian), kolom
+  `learning_progress.section_id` + `last_read_at`, `completed_at` boleh null,
+  trigger `keep_completed_at`, policy update sendiri, dan view admin dihitung per
+  bagian. 32 baris progres lama disalin menjadi 108 baris bagian (semua bagian modul
+  dianggap selesai) sebelum data lama dihapus. Cadangan JSON sebelum migrasi ada di
+  `/tmp/opencode/backup/` (bukan di repo).
+- **Materi**: layar gambaran modul + satu bagian per layar, penanda "Bagian x dari y",
+  tombol Selesai & Lanjut, pilihan bagian lain, pop-up akhir. Progres per bagian,
+  waktu terakhir dibaca, modul selesai bila semua bagian selesai. `GarisLangkah`
+  diperbaiki agar tidak memanjang (tinggi garis diukur dari tinggi teks).
+- **Kuis**: satu pernyataan per layar, strip 1–14, Sebelumnya/Selanjutnya, peringatan
+  soal belum dijawab, lembar konfirmasi selesai. Hasil menampilkan "Lihat Jawaban
+  Saya", "Ulangi Kuis", dan "Unduh PDF"; riwayat punya unduh PDF per pengerjaan.
+- **Auth**: Google Sign-In native (Credential Manager) memakai web client yang
+  diaktifkan di Supabase; akun Google baru diarahkan ke layar persetujuan data.
+  Lupa kata sandi mandiri lewat `pakar://auth-callback` dan layar kata sandi baru.
+  "Hubungi peneliti" dihapus dari semua layar.
+- **Konten**: 13 rujukan seperti APK lama + pencarian, lembar info gen
+  BRCA1/BRCA2/TP53, akordeon 7 tanda/gejala.
+- **Ekspor**: PDF A4 dua halaman (7+7 pernyataan, jawaban, kunci, nilai) dan simpan
+  ke Downloads/PAKAR (Android 10+). Menu "Bagikan aplikasi" (APK, Drive/folder,
+  Unduhan, pesan teks).
+- **Supabase Auth**: provider Google aktif, `site_url`/redirect `pakar://auth-callback`,
+  `external_google_skip_nonce_check=true`. Template email reset tidak bisa diubah di
+  paket gratis tanpa SMTP; email bawaan tetap berfungsi (batas 2/jam).
+- **Verifikasi**: `testDebugUnitTest` 180 test lulus; `lintDebug` 0 error (38 warning);
+  `assembleDebug` dan `assembleRelease` (unsigned) berhasil. Uji REST langsung ke
+  Supabase untuk signup, profil, progres bagian, trigger waktu selesai, dan RLS lulus.
+- **SHA-1 debug** untuk Google Sign-In: `A0:9B:BC:4C:A1:3F:DA:47:83:52:2E:7F:48:19:AA:93:78:D7:2D:DD`
+  (perlu didaftarkan sebagai Android OAuth client terpisah bila ingin menguji login
+  Google di build debug; build rilis CI memakai SHA-1 rilis yang sudah terdaftar).
+
+### 2026-12-12 (revisi teks modul 1)
+
+- Modul **Kenali Kanker Payudara** dipecah menjadi 4 bagian sesuai kiriman pemilik:
+  1. Apa itu kanker payudara? (4 butir + sitasi Khaerunnisa/Samad)
+  2. Kenali Kondisimu (4 butir + sitasi Samad/Susanti/Xiong)
+  3. Proses terjadinya (4 langkah + catatan stadium 0–IV, sitasi Winarti)
+  4. Dampak terhadap kualitas hidup (teks lama)
+- Lembar info gen tetap memakai teks pemilik; label "Sumber" diubah menjadi
+  "Sitasi" dan ditambah tombol Tutup. Beberapa salah ketik di kiriman
+  ("TP52", "kaker", "Insitute") dikoreksi mengikuti screenshot pemilik.
+- Migration `20261212103000_modul1_empat_bagian.sql` diterapkan ke Supabase:
+  katalog bagian menjadi 16, baris `m1_p2` lama (Dampak) dipindah ke `m1_p4`,
+  dan pasien yang dulu menyelesaikan modul 1 mendapat bagian baru sebagai selesai.
+  Progres sekarang 128 baris (dari 108).
+- Tampilan bagian: bilah atas dua baris ("Bagian x dari y" + judul modul) dan
+  bilah progres di bawahnya, mengikuti screenshot pemilik.
+- `testDebugUnitTest` 180 test lulus.

@@ -8,19 +8,24 @@ import id.snr.pakar.data.remote.QuizAttemptInsertDto
 import id.snr.pakar.data.remote.RestApi
 import id.snr.pakar.domain.BankSoal
 import id.snr.pakar.domain.Kategori
+import id.snr.pakar.domain.Materi
 import id.snr.pakar.domain.NilaiKuis
 import id.snr.pakar.domain.SkorKuis
+import id.snr.pakar.domain.idBagian
 import id.snr.pakar.util.Formatters
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-/**
- * Progres materi (plan.md 3.5): modul yang sudah diselesaikan pasien, dari tabel
- * learning_progress. Satu baris per modul per pasien; hasil terakhir disimpan di
- * [selesai] agar Beranda, daftar materi, dan detail menampilkan tanda yang sama.
- */
+/** Progres satu bagian materi. Waktu dalam epoch milidetik; null bila belum. */
+data class ProgresBagian(
+    /** Waktu bagian ditandai selesai; null bila baru dibaca. */
+    val selesaiPada: Long? = null,
+    /** Waktu terakhir bagian dibuka. */
+    val terakhirDibaca: Long? = null,
+)
+
 /** Satu pengerjaan kuis yang sudah tersimpan. */
 data class HasilKuis(
     val id: String,
@@ -31,6 +36,12 @@ data class HasilKuis(
     val jawaban: Map<Int, Boolean>,
 )
 
+/**
+ * Progres materi per bagian (keputusan pemilik 2026-12-12): satu baris per bagian per
+ * pasien di learning_progress. Modul dianggap selesai bila seluruh bagiannya selesai.
+ * Hasil disimpan di [bagian] dan [selesai] agar Beranda, daftar materi, dan detail
+ * menampilkan tanda yang sama.
+ */
 class LearningRepository(
     private val auth: AuthRepository,
     private val restApi: RestApi,
@@ -42,34 +53,85 @@ class LearningRepository(
     /** Hasil kuis yang baru dikirim, untuk layar Hasil Kuis. */
     val hasilTerakhir: StateFlow<HasilKuis?> = _hasilTerakhir.asStateFlow()
 
+    private val _bagian = MutableStateFlow<Map<String, ProgresBagian>?>(null)
+
+    /** Progres tiap bagian (id bagian → progres); null bila belum pernah dimuat. */
+    val bagian: StateFlow<Map<String, ProgresBagian>?> = _bagian.asStateFlow()
+
     private val _selesai = MutableStateFlow<Set<Int>?>(null)
 
-    /** Id modul yang sudah selesai; null bila belum pernah dimuat. */
+    /** Id modul yang seluruh bagiannya selesai; null bila belum pernah dimuat. */
     val selesai: StateFlow<Set<Int>?> = _selesai.asStateFlow()
 
     /** Memuat ulang progres dari server. */
     suspend fun muat(): Result<Set<Int>> = auth.jalankanAman {
         val id = auth.idPengguna()
         val hasil = auth.denganToken { token -> restApi.ambilProgres(token, id) }
-            .map { it.moduleId }
-            .toSet()
-        _selesai.value = hasil
-        hasil
+        val peta = hasil.associate { baris ->
+            baris.sectionId to ProgresBagian(
+                selesaiPada = Formatters.bacaIso(baris.completedAt),
+                terakhirDibaca = Formatters.bacaIso(baris.lastReadAt),
+            )
+        }
+        _bagian.value = peta
+        val selesai = selesaiDari(peta)
+        _selesai.value = selesai
+        selesai
     }
 
     /**
-     * Menandai modul selesai (dipanggil dari tombol pada pop-up "Materi sudah selesai
-     * dibaca"). Bila baris sudah ada (409, kunci unik user_id+module_id), dianggap berhasil.
+     * Mencatat bahwa satu bagian sudah dibaca. Tidak menandai selesai; baris baru dibuat
+     * bila belum ada (upsert), atau last_read_at diperbarui bila sudah ada.
      */
-    suspend fun tandaiSelesai(modulId: Int): Result<Unit> = auth.jalankanAman {
-        require(modulId in 1..4) { "module_id harus 1–4" }
+    suspend fun tandaiDibaca(modulId: Int, sectionId: String): Result<Unit> = auth.jalankanAman {
+        validasi(modulId, sectionId)
         val id = auth.idPengguna()
-        try {
-            auth.denganToken { token -> restApi.tambahProgres(token, LearningProgressInsertDto(id, modulId)) }
+        val baris = LearningProgressInsertDto(
+            userId = id,
+            moduleId = modulId,
+            sectionId = sectionId,
+            lastReadAt = Formatters.isoUtc(jamMillis()),
+        )
+        val tersimpan = try {
+            auth.denganToken { token -> restApi.simpanProgres(token, baris) }
         } catch (e: ApiException) {
             if (e.status != 409) throw e
+            null
         }
-        _selesai.value = (_selesai.value ?: emptySet()) + modulId
+        val waktu = tersimpan?.let { Formatters.bacaIso(it.lastReadAt) } ?: jamMillis()
+        val peta = _bagian.value.orEmpty().toMutableMap()
+        peta[sectionId] = (peta[sectionId] ?: ProgresBagian()).copy(terakhirDibaca = waktu)
+        _bagian.value = peta
+        _selesai.value = selesaiDari(peta)
+    }
+
+    /**
+     * Menandai satu bagian selesai. completed_at hanya diisi sekali di database
+     * (trigger keep_completed_at), jadi pengiriman ulang tidak mengubah waktu pertama.
+     */
+    suspend fun tandaiSelesai(modulId: Int, sectionId: String): Result<Unit> = auth.jalankanAman {
+        validasi(modulId, sectionId)
+        val id = auth.idPengguna()
+        val baris = LearningProgressInsertDto(
+            userId = id,
+            moduleId = modulId,
+            sectionId = sectionId,
+            completedAt = Formatters.isoUtc(jamMillis()),
+        )
+        val tersimpan = try {
+            auth.denganToken { token -> restApi.simpanProgres(token, baris) }
+        } catch (e: ApiException) {
+            if (e.status != 409) throw e
+            null
+        }
+        val selesaiPada = tersimpan?.let { Formatters.bacaIso(it.completedAt) } ?: jamMillis()
+        val peta = _bagian.value.orEmpty().toMutableMap()
+        peta[sectionId] = (peta[sectionId] ?: ProgresBagian()).copy(
+            selesaiPada = peta[sectionId]?.selesaiPada ?: selesaiPada,
+            terakhirDibaca = tersimpan?.let { Formatters.bacaIso(it.lastReadAt) } ?: jamMillis(),
+        )
+        _bagian.value = peta
+        _selesai.value = selesaiDari(peta)
     }
 
     /** Membuat id untuk satu pengerjaan; id yang sama dipakai ulang saat "Coba lagi". */
@@ -121,8 +183,22 @@ class LearningRepository(
         jawaban = answers.associate { it.item to (it.answer == "Benar") },
     )
 
+    private fun validasi(modulId: Int, sectionId: String) {
+        require(modulId in 1..4) { "module_id harus 1–4" }
+        require(sectionId.startsWith("m${modulId}_")) { "section_id tidak cocok dengan modul" }
+    }
+
+    /** Modul selesai bila semua bagiannya punya selesaiPada. */
+    private fun selesaiDari(peta: Map<String, ProgresBagian>): Set<Int> = Materi.semua
+        .filter { modul ->
+            modul.bagian.indices.all { i -> peta[modul.idBagian(i)]?.selesaiPada != null }
+        }
+        .map { it.id }
+        .toSet()
+
     /** Dipanggil saat keluar agar progres dan hasil akun lain tidak terbawa. */
     fun bersihkan() {
+        _bagian.value = null
         _selesai.value = null
         _hasilTerakhir.value = null
     }

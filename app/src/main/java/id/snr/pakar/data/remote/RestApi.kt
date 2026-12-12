@@ -52,16 +52,55 @@ class RestApi(private val http: HttpClient) {
         http.get("rest/v1/learning_progress") {
             bearerAuth(accessToken)
             parameter("user_id", "eq.$userId")
-            parameter("select", "module_id,completed_at")
-            parameter("order", "module_id.asc")
+            parameter("select", "module_id,section_id,completed_at,last_read_at")
+            parameter("order", "module_id.asc,section_id.asc")
         }.pastikanBerhasil().body()
 
-    suspend fun tambahProgres(accessToken: String, baris: LearningProgressInsertDto) {
-        http.post("rest/v1/learning_progress") {
-            bearerAuth(accessToken)
-            header("Prefer", "return=minimal")
-            setBody(baris)
-        }.pastikanBerhasil()
+    /**
+     * Mencatat satu bagian. Baris yang sudah ada diperbarui dengan PATCH (hanya kolom
+     * waktu yang diizinkan), baris baru dibuat dengan POST. Upsert PostgREST tidak dipakai
+     * karena menuntut hak UPDATE seluruh kolom, sedangkan pasien hanya boleh mengubah
+     * completed_at dan last_read_at.
+     */
+    suspend fun simpanProgres(accessToken: String, baris: LearningProgressInsertDto): LearningProgressDto? {
+        val patch = LearningProgressUpdateDto(
+            completedAt = baris.completedAt,
+            lastReadAt = baris.lastReadAt ?: if (baris.completedAt == null) null else baris.lastReadAt,
+        )
+        // PATCH hanya dilakukan bila ada kolom waktu yang berubah.
+        if (patch.completedAt != null || patch.lastReadAt != null) {
+            val hasil = http.patch("rest/v1/learning_progress") {
+                bearerAuth(accessToken)
+                parameter("user_id", "eq.${baris.userId}")
+                parameter("module_id", "eq.${baris.moduleId}")
+                parameter("section_id", "eq.${baris.sectionId}")
+                parameter("select", "module_id,section_id,completed_at,last_read_at")
+                header("Prefer", "return=representation")
+                setBody(patch)
+            }.pastikanBerhasil().body<List<LearningProgressDto>>()
+            if (hasil.isNotEmpty()) return hasil.first()
+        }
+        val dibuat = try {
+            http.post("rest/v1/learning_progress") {
+                bearerAuth(accessToken)
+                parameter("select", "module_id,section_id,completed_at,last_read_at")
+                header("Prefer", "return=representation")
+                setBody(baris)
+            }.pastikanBerhasil().body<List<LearningProgressDto>>().firstOrNull()
+        } catch (e: ApiException) {
+            if (e.status != 409) throw e
+            // Baris dibuat pemanggil lain di antara PATCH dan POST: ulangi PATCH.
+            http.patch("rest/v1/learning_progress") {
+                bearerAuth(accessToken)
+                parameter("user_id", "eq.${baris.userId}")
+                parameter("module_id", "eq.${baris.moduleId}")
+                parameter("section_id", "eq.${baris.sectionId}")
+                parameter("select", "module_id,section_id,completed_at,last_read_at")
+                header("Prefer", "return=representation")
+                setBody(patch)
+            }.pastikanBerhasil().body<List<LearningProgressDto>>().firstOrNull()
+        }
+        return dibuat
     }
 
     suspend fun kirimKuis(accessToken: String, hasil: QuizAttemptInsertDto) {

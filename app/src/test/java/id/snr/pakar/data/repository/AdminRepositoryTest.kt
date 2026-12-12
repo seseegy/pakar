@@ -78,7 +78,7 @@ class AdminRepositoryTest {
         val r = repo { jalur ->
             when (jalur) {
                 "/rest/v1/admin_patients" -> """[{"id":"p1","full_name":"Siti","modules_completed":1,"quiz_attempt_count":1}]"""
-                "/rest/v1/learning_progress" -> """[{"module_id":1,"completed_at":"2027-01-15T08:00:00+00:00"}]"""
+                "/rest/v1/learning_progress" -> """[{"module_id":1,"section_id":"m1_p1","completed_at":"2027-01-15T08:00:00+00:00","last_read_at":"2027-01-15T08:00:00+00:00"}]"""
                 "/rest/v1/quiz_attempts" -> """[{"id":"q1","correct_count":7,"wrong_count":7,"score_percent":50,"category":"Kurang",
                     "completed_at":"2027-01-15T09:00:00+00:00","answers":[{"item":1,"answer":"Benar","correct":true}]}]"""
                 else -> error("tak terduga $jalur")

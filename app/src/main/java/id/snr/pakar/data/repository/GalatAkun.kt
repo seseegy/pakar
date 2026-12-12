@@ -22,7 +22,7 @@ sealed class GalatAkun(val pesan: String) : Exception(pesan) {
     )
 
     /** URL atau kunci Supabase belum diisi di local.properties saat build. */
-    class BelumDikonfigurasi : GalatAkun("Aplikasi belum terhubung ke server. Hubungi peneliti.")
+    class BelumDikonfigurasi : GalatAkun("Aplikasi belum terhubung ke server. Coba lagi nanti.")
 
     /** Galat server atau galat lain yang tidak terduga. */
     class Server : GalatAkun("Server sedang bermasalah. Coba lagi beberapa saat lagi.")
@@ -55,7 +55,7 @@ sealed class GalatAkun(val pesan: String) : Exception(pesan) {
                 kode == "email_address_invalid" || kode == "validation_failed" ->
                     Ditolak("Format email tidak valid.")
                 kode == "signup_disabled" ->
-                    Ditolak("Pendaftaran sedang ditutup. Hubungi peneliti.")
+                    Ditolak("Pendaftaran sedang ditutup.")
                 e.status == 429 || kode.startsWith("over_") ->
                     Ditolak("Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.")
                 kode == "refresh_token_not_found" || kode == "session_not_found" ||

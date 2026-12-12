@@ -38,9 +38,12 @@ class PdfExporterTest {
 
     @Test
     fun pembagianHalaman() {
-        assertEquals(listOf(IntRange.EMPTY), PdfExporter.bagiHalaman(0))
+        assertEquals(listOf(0 until 7), PdfExporter.bagiHalaman(0))
         assertEquals(listOf(0 until 3), PdfExporter.bagiHalaman(3))
-        assertEquals(listOf(0 until 14, 14 until 38, 38 until 40), PdfExporter.bagiHalaman(40))
+        assertEquals(
+            listOf(0 until 7, 7 until 14, 14 until 21, 21 until 28, 28 until 35, 35 until 40),
+            PdfExporter.bagiHalaman(40),
+        )
     }
 
     @Test

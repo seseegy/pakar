@@ -25,6 +25,8 @@ import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.domain.Materi
 import id.snr.pakar.domain.SumberDanCatatan
 import id.snr.pakar.domain.TataCara
+import id.snr.pakar.domain.idBagian
+import id.snr.pakar.data.repository.ProgresBagian
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.BilahProgres
 import id.snr.pakar.ui.components.PAKARSecondaryButton
@@ -58,13 +60,17 @@ fun HomeScreen(onBukaModul: (Int) -> Unit, onDaftarMateri: () -> Unit) {
     val progresVm = pakarViewModel { ProgresViewModel(it.learningRepository) }
     val sesi by sesiVm.sesi.collectAsStateWithLifecycle(initialValue = null)
     val selesai by progresVm.selesai.collectAsStateWithLifecycle()
+    val bagian by progresVm.bagian.collectAsStateWithLifecycle()
     HomeKonten(
         nama = sesi?.fullName,
         selesai = selesai,
+        bagian = bagian,
         galat = progresVm.galat,
         onCobaLagi = progresVm::muat,
         onMulaiBelajar = {
-            val berikut = Materi.semua.firstOrNull { selesai?.contains(it.id) != true }
+            val berikut = Materi.semua.firstOrNull { m ->
+                m.bagian.indices.any { bagian?.get(m.idBagian(it))?.selesaiPada == null }
+            }
             if (berikut != null) onBukaModul(berikut.id) else onDaftarMateri()
         },
         onBukaModul = onBukaModul,
@@ -83,6 +89,7 @@ fun HomeKonten(
     modifier: Modifier = Modifier,
     galat: String? = null,
     onCobaLagi: () -> Unit = {},
+    bagian: Map<String, ProgresBagian>? = null,
 ) {
     val progresGagal = galat != null && selesai == null
     PAKARBackground(modifier) {
@@ -111,7 +118,10 @@ fun HomeKonten(
                 )
             }
 
-            val jumlah = selesai?.size ?: 0
+            val totalBagian = Materi.semua.sumOf { it.bagian.size }
+            val jumlahBagian = Materi.semua.sumOf { m ->
+                m.bagian.indices.count { bagian?.get(m.idBagian(it))?.selesaiPada != null }
+            }
             HeroCard(Modifier.munculBerurutan(2)) {
                 Text(
                     text = "PROGRES MATERI",
@@ -120,7 +130,7 @@ fun HomeKonten(
                 )
                 Text(
                     text = when {
-                        selesai != null -> "$jumlah dari ${Materi.semua.size} materi selesai"
+                        bagian != null -> "$jumlahBagian dari $totalBagian bagian selesai"
                         progresGagal -> "Progres belum bisa dimuat"
                         else -> "…"
                     },
@@ -128,7 +138,7 @@ fun HomeKonten(
                 )
                 Spacer(Modifier.height(4.dp))
                 BilahProgres(
-                    nilai = jumlah / Materi.semua.size.toFloat(),
+                    nilai = if (totalBagian == 0) 0f else jumlahBagian / totalBagian.toFloat(),
                     warnaJalur = Putih.copy(alpha = 0.25f),
                     isi = SolidColor(Putih),
                 )

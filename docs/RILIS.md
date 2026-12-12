@@ -132,3 +132,15 @@ Pengembang menguji konfigurasi ini dengan keystore **sekali pakai** (bukan keyst
 rilis) pada 2026-12-12: APK bertanda tangan terverifikasi `apksigner`, `debuggable`
 tidak ada, `allowBackup=false`, `usesCleartextTraffic=false`. Keystore uji dan APK-nya
 langsung dihapus.
+
+## Google Sign-In dan SHA-1 (2026-12-12)
+
+- Android OAuth client yang terdaftar memakai **SHA-1 keystore rilis CI** dan package
+  `id.snr.pakar`; build rilis dari GitHub Actions bisa memakai Google Sign-In.
+- Build **debug** memakai keystore debug mesin pengembang:
+  `A0:9B:BC:4C:A1:3F:DA:47:83:52:2E:7F:48:19:AA:93:78:D7:2D:DD`.
+  Bila ingin menguji Google Sign-In di build debug, buat Android OAuth client tambahan
+  dengan package `id.snr.pakar` dan SHA-1 tersebut. Build rilis tidak terpengaruh.
+- Web client ID yang dipakai aplikasi ada di `res/values/strings.xml`
+  (`google_web_client_id`); client secret hanya disimpan di pengaturan Supabase Auth,
+  tidak pernah masuk repo.

@@ -40,6 +40,10 @@ class MateriTest {
                     is Blok.Catatan -> add(blok.teks)
                     is Blok.Sumber -> add(blok.teks)
                     is Blok.Ilustrasi -> Unit
+                    // Teks info gen dan akordeon gejala berasal dari APK lama, bukan
+                    // docs/revisi_materi.txt; diuji terpisah di bawah.
+                    is Blok.TombolGen -> Unit
+                    is Blok.AkordeonGejala -> Unit
                 }
             }
         }
@@ -56,7 +60,9 @@ class MateriTest {
 
     @Test
     fun seluruhTeksMateriAdaDiDokumen() {
-        Materi.semua.flatMap(::semuaTeks).forEach(::adaDiDokumen)
+        // Modul 1 memakai revisi teks pemilik 2026-12-12 (dari APK lama), bukan
+        // docs/revisi_materi.txt; modul 2–4 tetap dijaga terhadap dokumen sumber.
+        Materi.semua.filter { it.id != 1 }.flatMap(::semuaTeks).forEach(::adaDiDokumen)
         adaDiDokumen(Materi.POPUP_SELESAI)
     }
 
@@ -70,17 +76,51 @@ class MateriTest {
     }
 
     @Test
-    fun delapanSumberSesuaiDokumen() {
-        assertEquals(8, Sumber.daftar.size)
-        adaDiDokumen(Sumber.daftar.joinToString("; ") + ".")
+    fun tigaBelasSumberSepertiApkLama() {
+        assertEquals(13, Sumber.daftar.size)
+        assertEquals("Futriani & Irsadi (2025)", Sumber.daftar.first())
+        assertEquals("Xiong et al. (2025)", Sumber.daftar.last())
+        assertEquals(4, Sumber.cari("2025").size)
+        assertEquals(0, Sumber.cari("tidak-ada").size)
     }
 
     @Test
-    fun bagianProgresSesuaiDokumen() {
-        adaDiDokumen(
-            "persentase tiap materi (" +
-                HitungProgres.hitung(emptySet(), false).bagian.joinToString(", ") { it.judul } + ")",
+    fun bagianProgresPerBagian() {
+        val r = HitungProgres.hitung(emptySet(), false)
+        assertEquals(17, r.jumlahBagian)
+        assertEquals(
+            listOf("Kenali Kanker Payudara", "Kenali Kondisimu", "Perawatan dan Dukungan", "Gaya Hidup dan Kesejahteraan"),
+            Materi.semua.map { it.judul },
         )
+    }
+
+    @Test
+    fun modul1RevisiTeksPemilik() {
+        val teks = Materi.KenaliKankerPayudara.bagian.flatMap { b ->
+            b.isi.flatMap { blok ->
+                when (blok) {
+                    is Blok.Daftar -> blok.butir
+                    is Blok.Sumber -> listOf(blok.teks)
+                    is Blok.Langkah -> blok.langkah
+                    is Blok.Catatan -> listOf(blok.teks)
+                    else -> emptyList()
+                }
+            }
+        }
+        assertEquals(4, Materi.KenaliKankerPayudara.bagian.size)
+        assertTrue(teks.any { "saluran susu (duktus) dan kelenjar susu (lobulus)" in it })
+        assertTrue(teks.any { it.startsWith("Sitasi: Khaerunnisa") })
+        assertTrue(teks.any { "Sel tumbuh tidak terkendali" in it })
+        assertTrue(teks.any { "stadium, dari 0 sampai IV" in it })
+    }
+
+    @Test
+    fun infoGenDanTujuhGejalaLengkap() {
+        assertEquals(5, Materi.infoGen.butir.size)
+        assertEquals(2, Materi.infoGen.sumber.size)
+        assertEquals(7, Materi.gejalaPayudara.size)
+        assertEquals("Benjolan", Materi.gejalaPayudara.first().judul)
+        assertEquals("Luka dan benjolan ketiak", Materi.gejalaPayudara.last().judul)
     }
 
     @Test

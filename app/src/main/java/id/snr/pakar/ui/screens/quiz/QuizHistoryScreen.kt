@@ -17,17 +17,20 @@ import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.repository.HasilKuis
 import id.snr.pakar.data.repository.LearningRepository
@@ -39,17 +42,24 @@ import id.snr.pakar.ui.components.PAKARBackground
 import id.snr.pakar.ui.components.PAKARButton
 import id.snr.pakar.ui.components.PAKARSecondaryButton
 import id.snr.pakar.ui.components.PAKARTopBar
+import id.snr.pakar.ui.components.PAKARTextButton
 import id.snr.pakar.ui.components.SectionCard
 import id.snr.pakar.ui.components.kilauMemuat
 import id.snr.pakar.ui.components.munculBerurutan
 import id.snr.pakar.ui.screens.pakarViewModel
+import id.snr.pakar.util.LaporanKuis
+import id.snr.pakar.util.PdfExporter
 import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.AngkaTabular
 import id.snr.pakar.ui.theme.Anggur
 import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PAKARShape
 import id.snr.pakar.util.Formatters
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
 
 /** Keadaan layar Riwayat Kuis (plan.md 4.7). */
 sealed interface KeadaanRiwayat {
@@ -58,8 +68,20 @@ sealed interface KeadaanRiwayat {
     data class Ada(val daftar: List<HasilKuis>) : KeadaanRiwayat
 }
 
-class RiwayatKuisViewModel(private val repo: LearningRepository) : ViewModel() {
+class RiwayatKuisViewModel(
+    private val repo: LearningRepository,
+    private val auth: AuthRepository,
+    private val konteks: android.content.Context,
+) : ViewModel() {
     var keadaan by mutableStateOf<KeadaanRiwayat>(KeadaanRiwayat.Memuat)
+        private set
+    var mengeksporId by mutableStateOf<String?>(null)
+        private set
+    var pesan by mutableStateOf<String?>(null)
+        private set
+    var galatEkspor by mutableStateOf<String?>(null)
+        private set
+    var berkasSiap by mutableStateOf<File?>(null)
         private set
 
     init { muat() }
@@ -73,13 +95,66 @@ class RiwayatKuisViewModel(private val repo: LearningRepository) : ViewModel() {
             )
         }
     }
+
+    fun ekspor(hasil: HasilKuis) {
+        if (mengeksporId != null) return
+        mengeksporId = hasil.id
+        pesan = null
+        galatEkspor = null
+        viewModelScope.launch {
+            val sesi = auth.sesi.first()
+            val laporan = LaporanKuis(
+                nama = sesi?.fullName ?: "Pasien PAKAR",
+                email = sesi?.email,
+                diekspor = System.currentTimeMillis(),
+                hasil = listOf(hasil),
+            )
+            val nama = "PAKAR_Hasil_Kuis_${hasil.id.take(8)}.pdf"
+            val berkas = PdfExporter.berkasEkspor(konteks, nama)
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    PdfExporter.tulis(konteks, laporan, berkas)
+                    berkas
+                }
+            }.fold(
+                onSuccess = {
+                    PdfExporter.simpanKeUnduhan(konteks, berkas, nama).fold(
+                        onSuccess = { pesan = it },
+                        onFailure = { berkasSiap = berkas },
+                    )
+                },
+                onFailure = { galatEkspor = "PDF belum bisa dibuat. Coba lagi." },
+            )
+            mengeksporId = null
+        }
+    }
+
+    fun sudahDibagikan() { berkasSiap = null }
 }
 
 /** Riwayat Kuis (plan.md 4.6): daftar pengerjaan dengan tanggal, skor, kategori. */
 @Composable
 fun QuizHistoryScreen(onKembali: () -> Unit, onKerjakan: () -> Unit) {
-    val vm = pakarViewModel { RiwayatKuisViewModel(it.learningRepository) }
-    QuizHistoryKonten(keadaan = vm.keadaan, onKembali = onKembali, onCobaLagi = vm::muat, onKerjakan = onKerjakan)
+    val konteks = LocalContext.current
+    val vm = pakarViewModel {
+        RiwayatKuisViewModel(it.learningRepository, it.authRepository, konteks.applicationContext)
+    }
+    LaunchedEffect(vm.berkasSiap) {
+        vm.berkasSiap?.let {
+            runCatching { PdfExporter.bagikan(konteks, it) }
+            vm.sudahDibagikan()
+        }
+    }
+    QuizHistoryKonten(
+        keadaan = vm.keadaan,
+        onKembali = onKembali,
+        onCobaLagi = vm::muat,
+        onKerjakan = onKerjakan,
+        onUnduh = vm::ekspor,
+        mengeksporId = vm.mengeksporId,
+        pesan = vm.pesan,
+        galatEkspor = vm.galatEkspor,
+    )
 }
 
 @Composable
@@ -89,6 +164,10 @@ fun QuizHistoryKonten(
     onCobaLagi: () -> Unit,
     onKerjakan: () -> Unit,
     modifier: Modifier = Modifier,
+    onUnduh: (HasilKuis) -> Unit = {},
+    mengeksporId: String? = null,
+    pesan: String? = null,
+    galatEkspor: String? = null,
 ) {
     val gulir = rememberScrollState()
     PAKARBackground(modifier) {
@@ -103,6 +182,8 @@ fun QuizHistoryKonten(
                     .padding(top = 8.dp, bottom = PAKARDimens.AntarBagian),
                 verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarKartu),
             ) {
+                pesan?.let { id.snr.pakar.ui.components.InfoNote(text = it) }
+                BannerGalat(galatEkspor)
                 when (keadaan) {
                     KeadaanRiwayat.Memuat -> repeat(3) { KartuMemuat() }
                     is KeadaanRiwayat.Galat -> {
@@ -127,6 +208,8 @@ fun QuizHistoryKonten(
                             KartuRiwayat(
                                 hasil = hasil,
                                 ke = keadaan.daftar.size - i,
+                                onUnduh = { onUnduh(hasil) },
+                                memuat = mengeksporId == hasil.id,
                                 modifier = Modifier.munculBerurutan(i + 1),
                             )
                         }
@@ -138,7 +221,13 @@ fun QuizHistoryKonten(
 }
 
 @Composable
-private fun KartuRiwayat(hasil: HasilKuis, ke: Int, modifier: Modifier = Modifier) {
+private fun KartuRiwayat(
+    hasil: HasilKuis,
+    ke: Int,
+    modifier: Modifier = Modifier,
+    onUnduh: () -> Unit = {},
+    memuat: Boolean = false,
+) {
     val tanggal = hasil.selesaiPada?.let(Formatters::tanggalJam) ?: "Waktu tidak diketahui"
     SectionCard(
         modifier = modifier.semantics(mergeDescendants = true) {
@@ -155,6 +244,7 @@ private fun KartuRiwayat(hasil: HasilKuis, ke: Int, modifier: Modifier = Modifie
                     color = AbuHangat,
                 )
                 ChipKategori(hasil.nilai.kategori)
+                PAKARTextButton(text = if (memuat) "Menyiapkan PDF…" else "Unduh PDF", onClick = onUnduh)
             }
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(

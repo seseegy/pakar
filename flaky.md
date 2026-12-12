@@ -44,12 +44,13 @@ Tingkat dampak:
   `sofar.md`; email dan id tidak dicatat di repo publik). Karena kata sandinya sempat
   ditulis di percakapan, sebaiknya diganti setelah masuk pertama kali.
 
-### 4. Google Sign-In — Lewati (tidak ada di urutan langkah)
+### 4. Google Sign-In — SELESAI (native, 2026-12-12)
 
-- **Masalah:** ditunda sesuai keputusan pemilik. Kalau nanti diaktifkan, butuh
-  akun Google Cloud atas nama pemilik dan pendaftaran SHA-1 keystore.
-- **Yang perlu dijawab:** apakah benar-benar ditinggalkan, atau diaktifkan
-  menjelang rilis.
+- **Selesai:** provider Google diaktifkan di Supabase memakai web client pemilik;
+  aplikasi memakai Credential Manager native. Android OAuth client memakai SHA-1
+  keystore rilis CI. Build debug perlu SHA-1 terpisah (butir 54).
+- **Sisa:** uji masuk Google di HP rilis dan uji akun Google dengan email yang sama
+  dengan akun email/password (butir 56).
 
 ### 5. Ilustrasi yang kurang sesuai — Lewati (langkah 3.1)
 
@@ -220,7 +221,7 @@ Tingkat dampak:
 - Bayangan berwarna anggur hanya tampil di Android 9 ke atas; di Android 7–8 bayangan
   tetap ada tetapi berwarna abu (keterbatasan sistem).
 
-### 22. "Lupa kata sandi" — SELESAI (dijawab pemilik, 2026-12-11: disembunyikan)
+### 22. "Lupa kata sandi" — SELESAI (mandiri lewat deep link, 2026-12-12)
 
 - **Temuan (dibaca dari pengaturan Auth project):** `site_url` masih
   `http://localhost:3000`, daftar URL pengalihan kosong, dan tidak ada SMTP sendiri
@@ -233,8 +234,12 @@ Tingkat dampak:
      balik ke aplikasi + layar "kata sandi baru"). Butuh langkah tambahan.
   2. Sembunyikan "Lupa kata sandi?" dan minta pasien menghubungi peneliti; peneliti
      mengatur ulang lewat dashboard Supabase. Paling sederhana.
-- **Jawaban pemilik:** pilihan 2. Tautan disembunyikan; pasien menghubungi peneliti.
-  Peneliti mengatur ulang kata sandi di dashboard Supabase (Authentication → Users).
+- **Jawaban pemilik (2026-12-12):** sekarang pilihan 1 — tautan aktif dan kembali ke
+  aplikasi lewat `pakar://auth-callback`, lalu layar "Kata sandi baru" memanggil
+  `PUT /auth/v1/user`.
+- **Catatan penting:** layanan email bawaan Supabase dibatasi 2 email/jam dan pada
+  beberapa project hanya mengirim ke anggota tim. Untuk pasien sungguhan, SMTP kustom
+  hampir pasti diperlukan. Kode tidak perlu diubah; cukup isi SMTP di dashboard.
 
 ### 23. Uji alur akun di HP (syarat selesai 2.5) — Tahan (pemilik)
 
@@ -353,7 +358,7 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   baris baru dengan `answers` 14 item. Coba juga matikan internet sebelum Selesai, lalu
   nyalakan dan tekan Selesai lagi: hanya satu baris yang tercatat.
 
-### 35. Ekspor PDF belum teruji menulis berkas — Tahan (pemilik, uji HP)
+### 35. Ekspor PDF — SELESAI (dua halaman, uji HP menunggu)
 
 - `PdfDocument` tidak berjalan di Robolectric, jadi yang teruji hanya isi halaman
   (digambar ke gambar). Mohon dicoba di HP: Profil → Ekspor hasil kuis (PDF) → share
@@ -376,7 +381,7 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   per halaman), tiap bagian bernilai 0% atau 100%. Kuis dihitung 100% setelah dikerjakan
   sekali, apa pun skornya. Bila ingin, misalnya, kuis dihitung dari skor, perlu keputusan.
 
-### 39. Kontak peneliti di Bantuan — Lewati (pemilik, sama dengan butir 2)
+### 39. Kontak peneliti di Bantuan — SELESAI (dihapus 2026-12-12)
 
 - Profil → Bantuan menampilkan "Lupa kata sandi atau ada kendala? [nama peneliti, nomor
   yang dapat dihubungi]". Diganti bersama teks persetujuan begitu kontaknya diberikan.
@@ -503,6 +508,50 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - Repo publik → halaman rilis publik; siapa pun bisa mengunduh APK dan mendaftar.
 - **Keystore wajib disimpan pemilik** (dua cadangan + pengelola kata sandi). Pengembang
   tidak menyimpan salinan setelah sesi berakhir; secret GitHub tidak bisa dibaca ulang.
+
+### 59. Teks modul 1 dari pemilik — Info
+
+- Teks bagian 1–3 modul 1 disalin dari kiriman pemilik 2026-12-12 (berasal dari APK
+  lama), bukan `docs/revisi_materi.txt`; `MateriTest` hanya menjaga modul 2–4 terhadap
+  dokumen sumber. Bila teks ini berubah lagi, perbarui test `modul1RevisiTeksPemilik`.
+- Salah ketik di kiriman (`TP52`, `kaker`, `Insitute`) dikoreksi mengikuti screenshot
+  pemilik; makna tidak berubah.
+
+### 54. SHA-1 debug untuk Google Sign-In — Tahan (pemilik, hanya untuk build debug)
+
+- Android OAuth client yang diberikan pemilik memakai SHA-1 keystore rilis CI, jadi
+  build rilis bisa masuk Google. Build debug di mesin pengembang memakai keystore
+  debug lain dan akan gagal (`DEVELOPER_ERROR`) sampai SHA-1 debug didaftarkan.
+- SHA-1 debug: `A0:9B:BC:4C:A1:3F:DA:47:83:52:2E:7F:48:19:AA:93:78:D7:2D:DD`.
+  Pemilik dapat membuat Android OAuth client tambahan dengan package `id.snr.pakar`
+  dan SHA-1 itu. Tidak perlu mengubah build rilis.
+
+### 55. Template email reset tidak bisa diubah di paket gratis — Info
+
+- Supabase menolak perubahan subjek/isi email tanpa SMTP kustom
+  (`entitlement_required`). Email reset tetap terkirim memakai template bawaan
+  (bahasa Inggris) dan tautan kembali ke aplikasi. Batas 2 email/jam.
+- Bila pemilik mengisi SMTP, template dan batas ini bisa diperbaiki tanpa perubahan
+  kode.
+
+### 56. Akun Google dan email yang sama — Tahan (uji HP)
+
+- Supabase Auth diatur dengan automatic linking (`security_manual_linking_enabled=false`).
+  Perilaku persisnya perlu diuji dengan akun Google yang emailnya sudah terdaftar
+  sebagai akun email/password. Bila Supabase menolak, opsi lanjutan adalah
+  menggabungkan identitas lewat Admin API/Edge Function, yang belum dibuat.
+
+### 57. Katalog bagian harus sama dengan aplikasi — Info
+
+- Tabel `module_sections` berisi 14 bagian. Bila `Materi.kt` menambah/menghapus bagian,
+  migration baru harus memperbarui katalog itu; kalau tidak, insert progres bagian
+  baru akan ditolak foreign key.
+
+### 58. Persetujuan akun Google setelah aplikasi ditutup — Info
+
+- Nama Google disimpan di sesi sementara agar layar persetujuan tetap terisi bila
+  aplikasi ditutup sistem. Bila nama kosong, pasien mengisi sendiri. Sesi tidak
+  dihapus sampai pasien menekan "Batalkan dan keluar".
 
 ## Info (tidak perlu jawaban)
 
