@@ -3,6 +3,31 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U7 splash, PDF, penyelarasan akhir dimulai
+
+- Bukti awal: CI run 48902499893 dan Record Goldens 48902499964 hijau
+  pada d484160 (verifikasi U6), APK release bertanda tangan terakhir
+  2.088.052 byte.
+- Splash ditulis ulang dari komponen designsystem saja: latar gradasi
+  lembut token, logo, ilustrasi membesar spring, judul, tagline, tombol
+  utama berikon panah, dan footer institusi masuk berurutan tanpa
+  menggeser layout, bisa digulir di layar kecil, reduced-motion dihormati.
+  `Button` standar terakhir di layar hilang.
+- PDF hasil kuis: warna tidak lagi salinan hex, diambil langsung dari
+  `PakarTokens`; latar halaman token Background dan pita gradasi merek
+  di tepi atas. Isi, paginasi, dan nama berkas tidak berubah.
+- Audit konsistensi: `Scaffold` standar di MainShell diganti susunan
+  Column sendiri; tidak ada komponen Material standar di luar
+  designsystem, tidak ada `Color(0x…)` di luar `Tokens.kt`, tidak ada
+  Material Icons. Ukuran berulang (lebar isi layar/auth/hero/logo, titik
+  layar lebar, lencana ikon, batang kemajuan, garis tepi) menjadi token
+  baru dengan nilai sama persis. Sisa 12 nilai dp di layar adalah ukuran
+  khusus satu komponen (avatar, cincin skor/progress, Lottie perayaan,
+  tinggi ilustrasi/kartu pilihan, titik poin materi, titik loading, jarak
+  langkah panduan), bukan nilai bersama.
+- Bukti CI, render seluruh layar, dan ukuran APK release dicatat setelah
+  run hijau.
+
 ## 2026-12-12 — Fase U6 progress, profil, info selesai
 
 - Bukti: Record Goldens run 48899835664 dan Release run 48899835812

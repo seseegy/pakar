@@ -4,7 +4,6 @@ import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.pdf.PdfDocument
@@ -12,7 +11,9 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import androidx.compose.ui.graphics.toArgb
 import androidx.core.content.FileProvider
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
 import id.ac.umpku.pakar.data.content.PakarContent
 import id.ac.umpku.pakar.data.remote.QuizAttempt
 import java.io.ByteArrayOutputStream
@@ -36,13 +37,18 @@ object QuizPdf {
     private const val TOP = 52f
     private const val BOTTOM = PAGE_HEIGHT - 52f
 
-    private val primary = Color.rgb(0xC2, 0x18, 0x5B)
-    private val textPrimary = Color.rgb(0x2D, 0x16, 0x22)
-    private val textSecondary = Color.rgb(0x6D, 0x4C, 0x5D)
-    private val success = Color.rgb(0x2E, 0x7D, 0x32)
-    private val warning = Color.rgb(0xB2, 0x6A, 0x00)
-    private val error = Color.rgb(0xB3, 0x26, 0x1E)
-    private val outline = Color.rgb(0xF3, 0xC6, 0xD8)
+    // Warna PDF diambil langsung dari token designsystem (Fase U7),
+    // bukan salinan hex terpisah, supaya PDF selalu selaras aplikasi.
+    private val primary = PakarTokens.Primary.toArgb()
+    private val primaryDark = PakarTokens.PrimaryDark.toArgb()
+    private val primarySoft = PakarTokens.PrimarySoft.toArgb()
+    private val background = PakarTokens.Background.toArgb()
+    private val textPrimary = PakarTokens.TextPrimary.toArgb()
+    private val textSecondary = PakarTokens.TextSecondary.toArgb()
+    private val success = PakarTokens.Success.toArgb()
+    private val warning = PakarTokens.Warning.toArgb()
+    private val error = PakarTokens.Error.toArgb()
+    private val outline = PakarTokens.Outline.toArgb()
 
     enum class Style(val size: Float, val bold: Boolean, val color: Int, val leading: Float) {
         BRAND(12f, true, 0, 16f),
@@ -196,7 +202,16 @@ object QuizPdf {
 
     /** Gambar satu halaman (koordinat A4) ke canvas apa pun. */
     fun drawPage(canvas: Canvas, lines: List<Line>, pageNumber: Int, pageCount: Int) {
-        canvas.drawColor(Color.WHITE)
+        canvas.drawColor(background)
+        // Pita merek gradasi token di tepi atas halaman.
+        val band = Paint().apply {
+            shader = android.graphics.LinearGradient(
+                0f, 0f, PAGE_WIDTH.toFloat(), 0f,
+                intArrayOf(primaryDark, primary, primarySoft), null,
+                android.graphics.Shader.TileMode.CLAMP,
+            )
+        }
+        canvas.drawRect(0f, 0f, PAGE_WIDTH.toFloat(), 8f, band)
         var y = TOP
         for (line in lines) {
             y += line.spaceBefore

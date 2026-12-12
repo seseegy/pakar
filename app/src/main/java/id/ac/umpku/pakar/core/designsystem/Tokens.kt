@@ -70,6 +70,12 @@ object PakarTokens {
     val ScreenPadding = 20.dp
     val ContentMaxWidth = 560.dp
     val WideMaxWidth = 720.dp
+    // Lebar isi per jenis layar dan titik layar lebar (Fase U7 audit token)
+    val AuthMaxWidth = 480.dp
+    val ScreenContentMaxWidth = 640.dp
+    val HeroContentMaxWidth = 420.dp
+    val LogoMaxWidth = 220.dp
+    val WideBreakpoint = 840.dp
 
     // Bayangan: halus berlapis ala shadcn
     val ElevationCard = 2.dp
@@ -83,6 +89,14 @@ object PakarTokens {
     val IconSize = 24.dp
     val IconSizeSmall = 20.dp
     val BottomBarHeight = 72.dp
+    // Lencana ikon satu skala di semua layar
+    val BadgeSmall = 32.dp
+    val BadgeCompact = 36.dp
+    val BadgeMedium = 40.dp
+    val BadgeLarge = 48.dp
+    val ProgressBarHeight = 8.dp
+    val BorderThin = 1.dp
+    val BorderThick = 2.dp
 
     // Gerak: durasi satu skala (ms)
     const val DurationFast = 150

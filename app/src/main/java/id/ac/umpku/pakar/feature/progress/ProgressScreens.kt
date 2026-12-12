@@ -79,7 +79,7 @@ private fun ScreenColumn(content: @Composable () -> Unit) {
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.widthIn(max = PakarTokens.ScreenContentMaxWidth).fillMaxWidth()) {
             content()
         }
     }
@@ -257,7 +257,7 @@ fun ProgressScreen(
                     Spacer(Modifier.height(PakarTokens.Space3))
                     PakarProgressBar(
                         fraction = moduleDone.toFloat() / module.sections.size,
-                        barHeight = 8.dp,
+                        barHeight = PakarTokens.ProgressBarHeight,
                     )
                     Spacer(Modifier.height(PakarTokens.Space2))
                     Text(

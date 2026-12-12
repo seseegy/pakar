@@ -5,6 +5,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,10 +14,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,13 +26,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
-import id.ac.umpku.pakar.core.designsystem.PakarIcon
 import id.ac.umpku.pakar.core.designsystem.PakarIcons
+import id.ac.umpku.pakar.core.designsystem.PakarPrimaryButton
+import id.ac.umpku.pakar.core.designsystem.PakarTokens
+import id.ac.umpku.pakar.core.designsystem.pakarImageEnter
+import id.ac.umpku.pakar.core.designsystem.pakarStaggerEnter
 import id.ac.umpku.pakar.core.designsystem.PakarImage
 import id.ac.umpku.pakar.core.designsystem.PakarTheme
 import id.ac.umpku.pakar.data.remote.AuthException
@@ -236,65 +238,82 @@ private fun PakarApp() {
 }
 
 /**
- * Layar awal. Tombol Mulai masuk ke gerbang sesi (Fase 2).
+ * Layar awal (Fase U7 plan-ui-ux.md): logo, ilustrasi, judul, tagline,
+ * tombol, dan footer institusi masuk berurutan tanpa menggeser layout,
+ * semua dari token dan komponen designsystem. Tombol Mulai masuk ke
+ * gerbang sesi (Fase 2). Reduced-motion: pudar singkat saja.
  */
 @Composable
 fun SplashScreen(onStart: () -> Unit, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier
             .fillMaxSize()
-            .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = 24.dp, vertical = 32.dp),
+            .background(PakarTokens.SoftGradient)
+            .verticalScroll(rememberScrollState())
+            .padding(
+                horizontal = PakarTokens.Space6,
+                vertical = PakarTokens.Space8,
+            ),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
         PakarImage(
             resId = R.drawable.logo_umpku_official,
             contentDescription = stringResource(R.string.institution),
-            modifier = Modifier.widthIn(max = 220.dp).fillMaxWidth(),
+            modifier = Modifier
+                .pakarStaggerEnter(0)
+                .widthIn(max = PakarTokens.LogoMaxWidth)
+                .fillMaxWidth(),
             contentScale = ContentScale.FillWidth,
         )
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(PakarTokens.Space6))
         PakarImage(
             resId = R.drawable.img_splash_welcome,
             contentDescription = null,
             modifier = Modifier
-                .widthIn(max = 420.dp)
+                .pakarStaggerEnter(1)
+                .pakarImageEnter()
+                .widthIn(max = PakarTokens.HeroContentMaxWidth)
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(24.dp)),
+                .shadow(PakarTokens.ElevationRaised, PakarTokens.ShapeLarge)
+                .clip(PakarTokens.ShapeLarge),
             contentScale = ContentScale.FillWidth,
         )
-        Spacer(Modifier.height(28.dp))
-        Text(
-            text = stringResource(R.string.app_name),
-            style = MaterialTheme.typography.displaySmall,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        Spacer(Modifier.height(8.dp))
-        Text(
-            text = stringResource(R.string.app_tagline),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(32.dp))
-        Button(
-            onClick = onStart,
-            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().height(52.dp),
-            shape = RoundedCornerShape(99.dp),
+        Spacer(Modifier.height(PakarTokens.Space6))
+        Column(
+            modifier = Modifier.pakarStaggerEnter(2),
+            horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            PakarIcon(PakarIcons.Heart, contentDescription = null)
-            Spacer(Modifier.width(10.dp))
-            Text(stringResource(R.string.splash_start))
-            Spacer(Modifier.width(10.dp))
-            PakarIcon(PakarIcons.Forward, contentDescription = null)
+            Text(
+                text = stringResource(R.string.app_name),
+                style = MaterialTheme.typography.displaySmall,
+                color = PakarTokens.Primary,
+            )
+            Spacer(Modifier.height(PakarTokens.Space2))
+            Text(
+                text = stringResource(R.string.app_tagline),
+                style = MaterialTheme.typography.bodyLarge,
+                color = PakarTokens.TextSecondary,
+                textAlign = TextAlign.Center,
+            )
         }
-        Spacer(Modifier.height(16.dp))
+        Spacer(Modifier.height(PakarTokens.Space8))
+        PakarPrimaryButton(
+            text = stringResource(R.string.splash_start),
+            onClick = onStart,
+            icon = PakarIcons.Forward,
+            iconAtEnd = true,
+            modifier = Modifier
+                .pakarStaggerEnter(3)
+                .widthIn(max = PakarTokens.HeroContentMaxWidth),
+        )
+        Spacer(Modifier.height(PakarTokens.Space4))
         Text(
             text = stringResource(R.string.institution),
             style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = PakarTokens.TextSecondary,
             textAlign = TextAlign.Center,
+            modifier = Modifier.pakarStaggerEnter(4),
         )
     }
 }

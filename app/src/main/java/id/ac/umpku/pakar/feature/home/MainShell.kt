@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -37,7 +36,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import id.ac.umpku.pakar.R
 import id.ac.umpku.pakar.core.designsystem.PakarBottomBar
 import id.ac.umpku.pakar.core.designsystem.PakarDialog
@@ -256,7 +254,7 @@ fun MainShell(
             loadError != null && progressRows == null -> Column(
                 modifier = Modifier.fillMaxSize()
                     .background(MaterialTheme.colorScheme.background)
-                    .padding(horizontal = 24.dp, vertical = 32.dp),
+                    .padding(horizontal = PakarTokens.Space6, vertical = PakarTokens.Space8),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
@@ -265,7 +263,7 @@ fun MainShell(
                     style = MaterialTheme.typography.titleLarge,
                     textAlign = TextAlign.Center,
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(PakarTokens.Space3))
                 Text(
                     loadError.orEmpty(),
                     style = MaterialTheme.typography.bodyMedium,
@@ -277,7 +275,7 @@ fun MainShell(
                     text = stringResource(R.string.retry),
                     onClick = { reloadKey++ },
                     icon = PakarIcons.Refresh,
-                    modifier = Modifier.widthIn(max = 420.dp),
+                    modifier = Modifier.widthIn(max = PakarTokens.HeroContentMaxWidth),
                 )
             }
             progressRows == null || quizAttempts == null ->
@@ -524,7 +522,7 @@ fun MainShell(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        if (maxWidth >= 840.dp) {
+        if (maxWidth >= PakarTokens.WideBreakpoint) {
             Row(modifier = Modifier.fillMaxSize()) {
                 PakarNavRail(
                     items = navItems,
@@ -535,17 +533,16 @@ fun MainShell(
                 Column(modifier = Modifier.weight(1f).fillMaxHeight()) { content() }
             }
         } else {
-            Scaffold(
-                bottomBar = {
-                    PakarBottomBar(
-                        items = navItems,
-                        selectedIndex = tab.ordinal,
-                        onSelect = selectTab,
-                        indicatorDimmed = route != Route.Root,
-                    )
-                },
-            ) { padding ->
-                Column(modifier = Modifier.fillMaxSize().padding(padding)) { content() }
+            // Susunan sendiri tanpa Scaffold standar: isi mengisi sisa
+            // ruang, navigasi bawah PAKAR menempel di bawah (Fase U7).
+            Column(modifier = Modifier.fillMaxSize()) {
+                Column(modifier = Modifier.weight(1f).fillMaxWidth()) { content() }
+                PakarBottomBar(
+                    items = navItems,
+                    selectedIndex = tab.ordinal,
+                    onSelect = selectTab,
+                    indicatorDimmed = route != Route.Root,
+                )
             }
         }
     }

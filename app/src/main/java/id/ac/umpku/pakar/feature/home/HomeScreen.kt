@@ -80,12 +80,12 @@ fun HomeScreen(
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.widthIn(max = PakarTokens.ScreenContentMaxWidth).fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth().pakarStaggerEnter(0),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PakarIconBadge(PakarIcons.Ribbon, badgeSize = 48.dp)
+                PakarIconBadge(PakarIcons.Ribbon, badgeSize = PakarTokens.BadgeLarge)
                 Spacer(Modifier.width(PakarTokens.Space3))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -315,7 +315,7 @@ fun HomeScreen(
             PakarImage(
                 resId = R.drawable.logo_umpku_official,
                 contentDescription = stringResource(R.string.institution),
-                modifier = Modifier.widthIn(max = 220.dp).fillMaxWidth()
+                modifier = Modifier.widthIn(max = PakarTokens.LogoMaxWidth).fillMaxWidth()
                     .align(Alignment.CenterHorizontally),
                 contentScale = ContentScale.FillWidth,
             )
@@ -334,14 +334,14 @@ fun HomeScreen(
 /** Lencana ikon pastel; nama lama dipertahankan untuk layar materi. */
 @Composable
 internal fun IconBadge(icon: Int) {
-    PakarIconBadge(icon, badgeSize = 40.dp)
+    PakarIconBadge(icon, badgeSize = PakarTokens.BadgeMedium)
 }
 
 /** Lencana nomor gradasi pink, angka putih di tengah. */
 @Composable
 internal fun NumberBadge(text: String) {
     Box(
-        modifier = Modifier.size(40.dp).clip(CircleShape)
+        modifier = Modifier.size(PakarTokens.BadgeMedium).clip(CircleShape)
             .background(PakarTokens.HeroGradient),
         contentAlignment = Alignment.Center,
     ) {
@@ -378,7 +378,7 @@ internal fun ModuleCard(
                     PakarIcons.Check,
                     tint = PakarTokens.Success,
                     containerColor = Color.White,
-                    badgeSize = 40.dp,
+                    badgeSize = PakarTokens.BadgeMedium,
                 )
             } else {
                 NumberBadge("${module.id}")
@@ -400,7 +400,7 @@ internal fun ModuleCard(
                 Spacer(Modifier.height(PakarTokens.Space2))
                 PakarProgressBar(
                     fraction = if (total == 0) 0f else done.toFloat() / total,
-                    barHeight = 8.dp,
+                    barHeight = PakarTokens.ProgressBarHeight,
                     trackColor = if (finished) {
                         Color.White
                     } else {

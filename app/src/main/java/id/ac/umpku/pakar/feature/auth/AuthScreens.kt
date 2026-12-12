@@ -78,7 +78,7 @@ private fun AuthScaffold(
     ) {
         Column(
             modifier = Modifier
-                .widthIn(max = 480.dp)
+                .widthIn(max = PakarTokens.AuthMaxWidth)
                 .fillMaxWidth(),
         ) {
             PakarScreenHeader(
@@ -471,7 +471,7 @@ fun GuideScreen(
                         Row(verticalAlignment = Alignment.Top) {
                             Box(
                                 modifier = Modifier
-                                    .size(36.dp)
+                                    .size(PakarTokens.BadgeCompact)
                                     .clip(CircleShape)
                                     .background(PakarTokens.HeroGradient),
                                 contentAlignment = Alignment.Center,

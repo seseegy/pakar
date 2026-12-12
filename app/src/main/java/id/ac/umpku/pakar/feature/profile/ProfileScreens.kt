@@ -60,7 +60,7 @@ private fun ScreenColumn(content: @Composable () -> Unit) {
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.widthIn(max = PakarTokens.ScreenContentMaxWidth).fillMaxWidth()) {
             content()
         }
     }
@@ -422,7 +422,7 @@ fun SourcesScreen(onBack: () -> Unit) {
                     Row(verticalAlignment = Alignment.Top) {
                         Box(
                             modifier = Modifier
-                                .size(36.dp)
+                                .size(PakarTokens.BadgeCompact)
                                 .clip(CircleShape)
                                 .background(PakarTokens.PrimaryPastel),
                             contentAlignment = Alignment.Center,

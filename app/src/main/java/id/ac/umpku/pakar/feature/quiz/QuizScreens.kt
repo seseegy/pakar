@@ -139,7 +139,7 @@ private fun ScreenColumn(content: @Composable () -> Unit) {
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.widthIn(max = PakarTokens.ScreenContentMaxWidth).fillMaxWidth()) {
             content()
         }
     }
@@ -215,7 +215,7 @@ private fun NumberChip(
             .clip(CircleShape)
             .background(container)
             .border(
-                width = if (current) 2.dp else 1.dp,
+                width = if (current) PakarTokens.BorderThick else PakarTokens.BorderThin,
                 color = if (current) PakarTokens.PrimaryDark
                 else PakarTokens.Outline,
                 shape = CircleShape,
@@ -381,7 +381,7 @@ fun QuizScreen(
                                     verticalArrangement = Arrangement.Center,
                                 ) {
                                     Box(
-                                        modifier = Modifier.size(40.dp)
+                                        modifier = Modifier.size(PakarTokens.BadgeMedium)
                                             .clip(CircleShape)
                                             .background(
                                                 if (selected) {
@@ -496,7 +496,7 @@ fun QuizScreen(
                                     .clip(CircleShape)
                                     .background(PakarTokens.PrimaryPastel)
                                     .border(
-                                        1.dp, PakarTokens.Outline, CircleShape,
+                                        PakarTokens.BorderThin, PakarTokens.Outline, CircleShape,
                                     )
                                     .pakarPressable {
                                         index = i
@@ -636,7 +636,7 @@ fun QuizResultScreen(
             modifier = Modifier.fillMaxWidth().pakarStaggerEnter(0),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PakarIconBadge(PakarIcons.Ribbon, badgeSize = 48.dp)
+            PakarIconBadge(PakarIcons.Ribbon, badgeSize = PakarTokens.BadgeLarge)
             Spacer(Modifier.width(PakarTokens.Space3))
             Text(
                 stringResource(R.string.quiz_result_title),

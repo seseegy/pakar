@@ -106,12 +106,12 @@ fun MaterialsHubScreen(completed: Set<String>, onOpenModule: (Int) -> Unit) {
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.widthIn(max = PakarTokens.ScreenContentMaxWidth).fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth().pakarStaggerEnter(0),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                PakarIconBadge(PakarIcons.Materials, badgeSize = 48.dp)
+                PakarIconBadge(PakarIcons.Materials, badgeSize = PakarTokens.BadgeLarge)
                 Spacer(Modifier.width(PakarTokens.Space3))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -180,7 +180,7 @@ private fun HubModuleCard(
                         PakarIcons.Check,
                         tint = PakarTokens.Success,
                         containerColor = Color.White,
-                        badgeSize = 40.dp,
+                        badgeSize = PakarTokens.BadgeMedium,
                     )
                 } else {
                     NumberBadge("${module.id}")
@@ -200,7 +200,7 @@ private fun HubModuleCard(
                     Spacer(Modifier.height(PakarTokens.Space2))
                     PakarProgressBar(
                         fraction = if (total == 0) 0f else done.toFloat() / total,
-                        barHeight = 8.dp,
+                        barHeight = PakarTokens.ProgressBarHeight,
                         trackColor = if (finished) {
                             Color.White
                         } else {
@@ -221,7 +221,7 @@ private fun HubModuleCard(
                 Spacer(Modifier.width(PakarTokens.Space2))
                 PakarIconBadge(
                     PakarIcons.ChevronRight,
-                    badgeSize = 36.dp,
+                    badgeSize = PakarTokens.BadgeCompact,
                     containerColor = if (finished) {
                         Color.White
                     } else {
@@ -254,7 +254,7 @@ fun ModuleOverviewScreen(
             ),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+        Column(modifier = Modifier.widthIn(max = PakarTokens.ScreenContentMaxWidth).fillMaxWidth()) {
             PakarBackButton(
                 label = stringResource(R.string.back),
                 onClick = onBack,
@@ -376,7 +376,7 @@ private fun SectionCard(
                     PakarIcons.Check,
                     tint = PakarTokens.Success,
                     containerColor = Color.White,
-                    badgeSize = 40.dp,
+                    badgeSize = PakarTokens.BadgeMedium,
                 )
             } else {
                 NumberBadge("${index + 1}")
@@ -395,7 +395,7 @@ private fun SectionCard(
             Spacer(Modifier.width(PakarTokens.Space2))
             PakarIconBadge(
                 PakarIcons.ChevronRight,
-                badgeSize = 36.dp,
+                badgeSize = PakarTokens.BadgeCompact,
                 containerColor = if (isDone) {
                     Color.White
                 } else {
@@ -499,7 +499,7 @@ fun MaterialDetailScreen(
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+            Column(modifier = Modifier.widthIn(max = PakarTokens.ScreenContentMaxWidth).fillMaxWidth()) {
                 PakarBackButton(
                     label = stringResource(R.string.back),
                     onClick = onBack,
@@ -515,7 +515,7 @@ fun MaterialDetailScreen(
                 Spacer(Modifier.height(PakarTokens.Space3))
                 PakarProgressBar(
                     fraction = (index + 1).toFloat() / module.sections.size,
-                    barHeight = 8.dp,
+                    barHeight = PakarTokens.ProgressBarHeight,
                     modifier = Modifier.pakarStaggerEnter(1),
                 )
                 Spacer(Modifier.height(PakarTokens.Space4))
@@ -613,7 +613,7 @@ fun MaterialDetailScreen(
                         containerColor = PakarTokens.PrimaryPastelSoft,
                     ) {
                         Row(verticalAlignment = Alignment.Top) {
-                            PakarIconBadge(PakarIcons.Info, badgeSize = 40.dp)
+                            PakarIconBadge(PakarIcons.Info, badgeSize = PakarTokens.BadgeMedium)
                             Spacer(Modifier.width(PakarTokens.Space3))
                             Text(
                                 section.note,
@@ -661,7 +661,7 @@ fun MaterialDetailScreen(
                 ),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Column(modifier = Modifier.widthIn(max = 640.dp).fillMaxWidth()) {
+            Column(modifier = Modifier.widthIn(max = PakarTokens.ScreenContentMaxWidth).fillMaxWidth()) {
                 if (errorMessage != null) {
                     PakarBanner(message = errorMessage)
                     Spacer(Modifier.height(PakarTokens.Space3))
@@ -669,7 +669,7 @@ fun MaterialDetailScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         PakarIconBadge(
                             PakarIcons.ChevronDown,
-                            badgeSize = 32.dp,
+                            badgeSize = PakarTokens.BadgeSmall,
                         )
                         Spacer(Modifier.width(PakarTokens.Space2))
                         Text(
@@ -712,7 +712,7 @@ fun MaterialDetailScreen(
                     ),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    PakarIconBadge(PakarIcons.Info, badgeSize = 48.dp)
+                    PakarIconBadge(PakarIcons.Info, badgeSize = PakarTokens.BadgeLarge)
                     Spacer(Modifier.width(PakarTokens.Space3))
                     Text(
                         stringResource(R.string.section_gene_title),
