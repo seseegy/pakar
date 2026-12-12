@@ -1,6 +1,9 @@
 package id.ac.umpku.pakar
 
+import android.content.Context
+import android.provider.Settings
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.core.app.ApplicationProvider
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
@@ -71,6 +74,14 @@ class QuizScreenshotTest {
 
     @Test
     fun quizResult() {
+        // Reduced-motion: Lottie langsung bingkai akhir dan gerak lain
+        // pudar singkat, supaya golden tidak bergantung waktu bingkai.
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        Settings.Global.putFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            0f,
+        )
         compose.setContent {
             PakarTheme {
                 QuizResultScreen(
