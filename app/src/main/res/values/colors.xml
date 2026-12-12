@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warna untuk XML (jendela dan ikon). Palet lengkap untuk Compose ada di ui/theme/Color.kt. -->
+    <color name="pakar_background">#FFF7F1EB</color>
+    <color name="ic_launcher_background">#FFB91F55</color>
+</resources>

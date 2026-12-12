@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Folder yang boleh dibagikan lewat FileProvider: hanya hasil ekspor PDF/CSV di cache. -->
+<paths>
+    <cache-path name="ekspor" path="ekspor/" />
+    <cache-path name="apk" path="apk/" />
+</paths>

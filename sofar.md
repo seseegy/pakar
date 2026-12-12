@@ -1,0 +1,1044 @@
+# PAKAR — Catatan kemajuan (`sofar.md`)
+
+Isi: apa saja yang sudah dikerjakan, sesuai urutan di `plan.md`.
+Setiap kali satu langkah selesai, tambahkan entri di sini dan centang di `plan.md`.
+
+Bentuk entri: tanggal, nomor langkah, apa yang dikerjakan, hasil, hal yang perlu
+diketahui pemilik.
+
+---
+
+## Sebelum `plan.md` dibuat (2026-12-11)
+
+Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
+
+### Lingkungan mesin pengembang
+
+- Java 17 (Temurin) terpasang di `/opt/jdk`.
+- Android SDK terpasang di `/opt/android-sdk`: platform android-36, build-tools
+  35.0.0 dan 36.0.0, platform-tools, cmdline-tools.
+- Gradle 8.14.3 pernah berjalan di proyek uji kecil.
+- **Lisensi Android SDK belum diterima.** Belum ada build Android yang berhasil
+  di mesin ini.
+- Emulator tidak bisa berjalan (tidak ada akselerasi hardware).
+- `dl.google.com` terblokir di jaringan ini. Sudah diatasi dengan skrip
+  `/home/rosdi/.gradle/init.d/google-maven-mirror.gradle` yang mengalihkan ke
+  `redirector.gvt1.com`. Skrip ini hanya ada di mesin ini, bukan di repo.
+
+### Supabase
+
+- Project `hepumyvijtveebtxgexs` (nama `pakar`, region Tokyo).
+- Skema database ditulis di `supabase/migrations/20261211220000_init_schema.sql`
+  dan **sudah diterapkan** ke project: 3 tabel, 3 view admin, 7 policy RLS.
+- Pembatas akses diuji 37 pemeriksaan di Postgres lokal, semua lulus. Juga diuji
+  lewat REST sungguhan dengan akun cobaan (akun itu sudah dihapus).
+- Konfirmasi email **dimatikan** lewat CLI, atas permintaan pemilik. Sudah dicek:
+  hanya pengaturan itu yang berubah. Diuji dengan daftar lalu langsung masuk.
+- Temuan: Supabase tidak membuat baris `profiles` otomatis saat daftar. Aplikasi
+  harus membuatnya sendiri (langkah 2.4).
+- Postgres 16 terpasang di mesin ini hanya untuk menguji skema (database `pakar_uji`).
+
+### Aset
+
+- 14 berkas gambar lama tersalin ke `app/src/main/res/drawable/` dari arsip
+  `pakar.zip`: 10 ilustrasi, splash, ikon aplikasi, logo UM PKU, dan 2 berkas
+  XML ikon bawaan Android Studio (`ic_launcher_background.xml`,
+  `ic_launcher_foreground.xml`). Dua berkas XML itu bukan aset PAKAR dan akan
+  diganti ikon dari `pakar_app_icon.jpg` (langkah 1.5).
+
+### Dokumen
+
+- `PROJECT.md`: ringkasan proyek, sudah memuat keputusan pemilik dan teks
+  persetujuan penggunaan data (bagian 7).
+- `plan.md`: dibuat dari nol sesuai permintaan pemilik.
+
+### Keadaan git
+
+- Repo `pakar` terhubung ke `github.com/seseegy/pakar`.
+- **Belum ada yang dikomit** sejak dokumen awal. Perubahan tertunda: `PROJECT.md`,
+  `plan.md`, folder `app/` (gambar), folder `supabase/`.
+
+---
+
+## Kemajuan per langkah
+
+| Langkah | Status | Catatan |
+|---|---|---|
+| 0.1 Simpan dokumen dan skema ke git | selesai | Semua berkas sudah terlacak git; tidak ada komit baru |
+| 0.2 `.gitignore` dan `README.md` | selesai | 2026-12-11 |
+| 0.3 Lisensi Android SDK | selesai | Disetujui pemilik; lihat log 2026-12-11 |
+| 0.4 Build aplikasi kosong pertama | selesai | `assembleDebug` berhasil, APK 16,8 MB |
+| 1.1 – 1.6 Fondasi aplikasi | selesai | 2026-12-11; 2 versi diubah (lifecycle, navigation) |
+| 1B.1 – 1B.6 Fondasi desain premium | selesai | 2026-12-11; revisi pemilik |
+| 2.1 – 2.4 Akun | selesai | 2026-12-11; serialization 1.13.0 → 1.11.0 |
+| 2.5 Pengarahan setelah masuk | kode selesai | Menunggu uji pemilik di HP (syarat selesai) |
+| 3.1 – 3.4 Materi | selesai | 2026-12-11; isi dijaga MateriTest |
+| 3.5 LearningRepository | kode selesai | Menunggu uji pemilik di HP (syarat selesai) |
+| 4.1 – 4.3 Kuis | selesai | 2026-12-12 |
+| 4.4 Kirim dan baca hasil kuis | kode selesai | Menunggu uji HP; tampil di dashboard admin setelah Tahap 6 |
+| 5.1, 5.2, 5.4 Profil dan progress | selesai | 2026-12-12 |
+| 5.3 Ekspor PDF | kode selesai | Menunggu uji HP (PdfDocument tidak bisa diuji di JVM) |
+| 6.1 – 6.3 Dashboard admin | selesai | 2026-12-12 |
+| 6.4 CsvExporter | kode selesai | Menunggu uji HP (berbagi berkas, akses admin vs pasien) |
+| 7.1 – 7.4 Penyempurnaan | selesai | 2026-12-12; audit otomatis 5 konfigurasi |
+| 7.5 Audit premium | sebagian | Diuji otomatis; rasa gerak di HP menunggu pemilik |
+| 8.1 Keystore dan konfigurasi tanda tangan | konfigurasi selesai | Keystore dibuat pemilik (`docs/RILIS.md`) |
+| 8.2 Build rilis bertanda tangan | sebagian | R8 berhasil, jalur tanda tangan teruji; menunggu keystore dan HP |
+| 8.3 Daftar periksa uji manual | selesai | `docs/UJI_MANUAL.md` |
+| 8.4 Bahan hak cipta | draf siap | Menunggu nama pencipta dan tangkapan layar HP |
+
+---
+
+## Log
+
+### 2026-12-11
+
+- Membuat `plan.md`, `sofar.md`, `flaky.md` dari nol.
+- Pemilik menjawab tujuh pertanyaan perencanaan (lihat `plan.md` bagian 1):
+  online saja; rancangan kuis cocok; data yang dikumpulkan cukup itu dulu;
+  login cukup email dan kata sandi; pengujian lewat gambar lalu manual di HP.
+
+### 2026-12-11 (sesi kerja di branch `opencode`, container cloud)
+
+Keputusan pemilik yang diterapkan sesi ini (dicatat juga di `flaky.md`):
+lisensi SDK boleh diterima; kerja satu per satu tanpa paralel; hanya di branch
+`opencode`. Sesuai perintah, **tidak ada `git commit` maupun `git push`**.
+
+Lingkungan sesi ini berbeda dari catatan sebelumnya (lihat `flaky.md` butir 11):
+repo di `/home/user/pakar`, JDK 17 dan Android SDK dipasang dulu di awal sesi.
+
+#### 0.1 Simpan dokumen dan skema ke git — selesai
+
+- `git status` di awal sesi bersih: `plan.md`, `sofar.md`, `flaky.md`,
+  `PROJECT.md`, `README.md`, `docs/`, `supabase/migrations/...init_schema.sql`, dan
+  14 gambar di `app/src/main/res/drawable/` sudah terlacak git (komit terakhir
+  `6c3ad8d`). Tidak ada komit baru.
+
+#### 0.2 `.gitignore` dan `README.md` — selesai
+
+- `.gitignore` baru: `build/`, `.gradle/`, `.kotlin/`, `.idea/`, `*.iml`,
+  `local.properties`, `*.jks`, `*.keystore`, `keystore.properties`,
+  `google-services.json`, `.env`, folder tangkapan layar (`**/screenshots/`,
+  `**/roborazzi/`). `gradle-wrapper.jar` sengaja tetap ikut git.
+- `README.md`: hanya menambah bagian "Cara membuka proyek".
+- Dicek: `git check-ignore local.properties` → diabaikan.
+
+#### 0.3 Lisensi Android SDK — selesai
+
+- JDK: `apt-get install openjdk-17-jdk-headless` (17.0.21), ditautkan
+  `ln -s /usr/lib/jvm/java-17-openjdk-amd64 /opt/jdk`.
+- cmdline-tools 24.0 diunduh dari
+  `https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip`,
+  SHA-1 `004febf4fc1c08a429c3a8bb9811ce5b48c69652` cocok dengan manifest resmi,
+  dibuka ke `/opt/android-sdk/cmdline-tools/latest`.
+- Perintah yang diminta:
+  `/opt/android-sdk/cmdline-tools/latest/bin/sdkmanager --sdk_root=/opt/android-sdk --licenses`
+  → keluar dengan `Warning: The --licenses option is no longer needed.`
+  (sdkmanager sudah diganti Android CLI `android` 1.1.17123800). Tidak ada teks
+  lisensi yang ditampilkan dan tidak ada berkas lisensi yang ditulis.
+- Teks lisensi `android-sdk-license` (16 Januari 2019, 14 pasal) dibaca utuh dari
+  manifest resmi `repository2-3.xml`. Semua paket stabil yang dipasang memakai
+  lisensi ini; lisensi `android-sdk-preview-license` tidak diperlukan karena tidak
+  ada paket pratinjau yang dipasang.
+- Pemasangan paket (alat resmi, metrik dimatikan):
+  `android --no-metrics --sdk=/opt/android-sdk sdk install platforms/android-36 build-tools/35.0.0 build-tools/36.0.0 platform-tools`
+  → keempat paket terunduh dari `dl.google.com` dan terpasang. Alat itu sendiri
+  menulis `/opt/android-sdk/licenses/android-sdk-license`
+  (isi `24333f8a63b6825ea9c5514f83c2829b004d1fee`). Tidak ada berkas lisensi yang
+  ditulis tangan.
+
+#### 0.4 Aplikasi kosong pertama — selesai
+
+- Berkas baru: `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`,
+  `gradle/libs.versions.toml`, Gradle wrapper 8.14.3 (`gradlew`, `gradlew.bat`,
+  `gradle/wrapper/gradle-wrapper.jar`, `gradle-wrapper.properties` dengan
+  `distributionSha256Sum`), `app/build.gradle.kts`, `app/proguard-rules.pro`,
+  `app/src/main/AndroidManifest.xml` (`allowBackup="false"`, satu Activity),
+  `MainActivity.kt` (layar "Halo" + "PAKAR"), `PAKARApp.kt`,
+  `res/values/strings.xml`, `colors.xml`, `themes.xml`, dan `local.properties`
+  (`sdk.dir=/opt/android-sdk`, diabaikan git).
+- Wrapper dibuat dengan Gradle 8.14.3 yang sudah ada di `/opt/gradle-8.14.3`.
+- Versi dipakai persis dari `plan.md` bagian 5: AGP 8.13.2, Kotlin 2.2.21,
+  Compose BOM 2025.10.01 (ui 1.9.4, material3 1.4.0), Activity Compose 1.13.0.
+  **Tidak ada versi yang diubah.**
+- Percobaan 1 gagal bukan karena versi: Maven Central membalas
+  `429 Too Many Requests` saat mengunduh `kotlin-compiler-embeddable:2.2.21`.
+  Percobaan 2 (diulang dengan `--max-workers=2`) berhasil.
+- Hasil: `BUILD SUCCESSFUL`, `app/build/outputs/apk/debug/app-debug.apk`
+  (16.796.880 byte). `aapt2 dump badging`: `package: name='id.snr.pakar'
+  versionCode='1' versionName='1.0.0'`, `targetSdkVersion:'36'`, label `PAKAR`.
+- `./gradlew lintDebug` → `BUILD SUCCESSFUL`, laporan: **0 errors, 32 warnings**
+  (versi lebih baru tersedia, `allowBackup` usang di Android 12+, gambar belum
+  dipakai, gambar di folder `drawable` tanpa densitas).
+- Perintah membangun ulang:
+  ```
+  cd /home/user/pakar   # atau /home/rosdi/pakar di mesin pemilik
+  export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
+  ./gradlew assembleDebug --max-workers=2
+  ./gradlew lintDebug --max-workers=2
+  ```
+
+#### 1.1 Versi pustaka dan berkas build — selesai
+
+- Ditambahkan ke `gradle/libs.versions.toml` dan `app/build.gradle.kts`:
+  Material Icons Extended 1.7.8, Lifecycle ViewModel Compose, Navigation Compose,
+  Roborazzi 1.81.0 (+ plugin Gradle), JUnit 4.13.2, Robolectric 4.16, Compose
+  `ui-test-junit4` dan `ui-test-manifest` (dari BOM).
+- `testOptions.unitTests.isIncludeAndroidResources = true` untuk Robolectric.
+- **Perubahan versi (satu per satu):**
+  1. Percobaan dengan versi `plan.md` (lifecycle 2.11.1, navigation 2.10.2) gagal di
+     `:app:checkDebugAarMetadata`: `navigation-compose-android:2.10.2`,
+     `lifecycle-runtime-compose-android:2.11.1`, dan
+     `lifecycle-viewmodel-compose-android:2.11.1` "requires ... compile against
+     version 37 or later" dan "requires Android Gradle plugin 9.1.0 or higher".
+  2. `lifecycle` 2.11.1 → **2.10.0**. Masih gagal: navigation 2.10.2 menarik
+     lifecycle 2.11.0 secara transitif (pesan sama).
+  3. `navigationCompose` 2.10.2 → **2.9.8**. `BUILD SUCCESSFUL`.
+  Kedua versi pengganti dicek di `aar-metadata.properties`: minCompileSdk 35,
+  AGP minimum 8.6.0. `plan.md` bagian 5 sudah disesuaikan.
+
+#### 1.2 Tema — selesai
+
+- `ui/theme/Color.kt` (palet 4.1 lengkap), `Type.kt` (ukuran 4.2; `bodyLarge`
+  tinggi baris 25,6 sp = 1,6), `Shape.kt` (`PAKARShape`: kartu 20 dp, tombol 16 dp,
+  chip pill; `PAKARDimens`: jarak 20/24/12/16 dp, sentuh 48 dp, tombol 52 dp),
+  `Theme.kt` (`PAKARTheme`, skema terang saja, tanpa warna dinamis).
+- `outline` = abu hangat (tepi kolom isian butuh kontras), `outlineVariant` =
+  beige (tepi kartu).
+- Rasio kontras dihitung (WCAG). Lulus ≥ 4,5:1: teks utama/sekunder di latar dan
+  kartu, putih di anggur (6,19), anggur di latar (5,53). Di bawah 4,5: lihat
+  `flaky.md` butir 14. Diuji otomatis di `PaletKontrasTest`.
+
+#### 1.3 MainActivity, PAKARApp, navigasi — selesai
+
+- `MainActivity`: `enableEdgeToEdge()`, `PAKARTheme { PAKARNavHost() }`.
+- `ui/navigation/Route.kt`: 17 layar sesuai plan 4.6, dengan argumen `modulId`
+  dan `pasienId`. `PAKARNavHost.kt`: semua layar terdaftar; isinya masih
+  `LayarSementara`, kecuali Splash yang sementara menampilkan `KerangkaScreen`.
+- `ui/screens/KerangkaScreen.kt`: layar contoh Tahap 1 (Halo, nama aplikasi,
+  ilustrasi splash, kartu, dua tombol). Akan diganti Splash sungguhan di Tahap 2.
+- `themes.xml`: `statusBarColor` dihapus (usang di API 35, diganti edge-to-edge).
+
+#### 1.4 Komponen dasar — selesai
+
+- `ui/components/`: `PAKARTopBar` (judul anggur, tombol Kembali opsional, aksi),
+  `PAKARButton` dan `PAKARSecondaryButton` (lebar penuh, min 52 dp, sudut 16 dp),
+  `SectionCard` (putih krem, garis beige 1 dp, sudut 20 dp, padding 16 dp),
+  `IllustrationCard` (rasio mengikuti ukuran asli gambar, `ContentScale.Fit`).
+
+#### 1.5 Ikon aplikasi — selesai
+
+- Dibuat dengan Python/Pillow dari `drawable/pakar_app_icon.jpg` (512×512):
+  `mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` (48–192 px),
+  `ic_launcher_round.png` (dipotong lingkaran), `ic_launcher_foreground.png`
+  (kanvas 108 dp, gambar 72 dp di tengah, latar #B91F55), dan
+  `mipmap-anydpi-v26/ic_launcher.xml` + `ic_launcher_round.xml` (ikon adaptif,
+  latar `@color/ic_launcher_background` = #B91F55).
+- Dihapus: `drawable/ic_launcher_background.xml` dan
+  `drawable/ic_launcher_foreground.xml` (ikon bawaan Android Studio).
+- Manifest: `android:icon="@mipmap/ic_launcher"`,
+  `android:roundIcon="@mipmap/ic_launcher_round"`. `aapt2 dump badging`:
+  `icon='res/mipmap-anydpi-v26/ic_launcher.xml'`.
+
+#### 1.6 Roborazzi — selesai
+
+- `app/src/test/.../ui/screens/KerangkaScreenshotTest.kt` (Robolectric, mode
+  grafis NATIVE, 411×891 dp xxhdpi): `KerangkaScreen` dan `LayarSementara`.
+  Unit test tambahan: `PaletKontrasTest` (2), `RouteTest` (3).
+- `gradle.properties`: `roborazzi.test.record=true`, sehingga
+  `testDebugUnitTest` selalu menulis gambar ke `app/build/outputs/roborazzi/`.
+- `src/test/resources/robolectric.properties`: `sdk=34` (alasan di `flaky.md`).
+- Kendala jaringan: Maven Central membalas `429 Too Many Requests` untuk
+  `nativeruntime-dist-compat-1.0.18.jar` (159 MB) dan untuk unduhan `android-all`
+  oleh Robolectric. Diatasi dengan skrip init **khusus container ini, di luar repo**:
+  `/root/.gradle/init.d/maven-central-gcs-mirror.gradle`, yang memakai mirror
+  resmi Maven Central milik Google
+  (`maven-central.storage-download.googleapis.com`). SHA-1 berkas 159 MB itu
+  dicocokkan dengan checksum Maven Central (`a966cdb1...`). Tidak ada perubahan di
+  repo untuk ini.
+- Kesalahan saya sendiri yang sudah diperbaiki: KDoc berisi `roborazzi/*.png`
+  membuka komentar bersarang Kotlin (`Unclosed comment`).
+- Hasil akhir (dijalankan ulang dengan `--no-build-cache --rerun-tasks`):
+  `assembleDebug testDebugUnitTest` → `BUILD SUCCESSFUL`; 7 uji, 0 gagal;
+  `kerangka_screen.png` dan `layar_sementara.png` (1233×2673 px) dihasilkan dan
+  sudah dilihat: palet, sudut, tombol, dan ilustrasi utuh sesuai plan.
+- `./gradlew lintDebug` → `BUILD SUCCESSFUL`, **0 errors, 39 warnings**
+  (versi lebih baru tersedia 8, sumber daya belum dipakai 11, bitmap di folder
+  tanpa densitas 12, bentuk ikon 5, ikon monokrom 2, `allowBackup` 1).
+- APK debug: 24.412.241 byte.
+- Perintah membangun ulang:
+  ```
+  export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
+  ./gradlew assembleDebug lintDebug testDebugUnitTest --max-workers=2
+  # gambar: app/build/outputs/roborazzi/*.png
+  ```
+
+Berhenti di sini sesuai perintah: Tahap 2 belum dimulai.
+
+### 2026-12-11 — Tahap 1B: revisi desain premium (permintaan pemilik)
+
+Pemilik meminta tampilan, tata letak, dan animasi dibuat lebih mewah dan halus
+secara bertahap, dan mengizinkan `plan.md` direvisi. Pekerjaan Tahap 0–1 sudah
+dikomit dan di-push ke `opencode` (`a43f394`) atas izin pemilik.
+
+#### 1B.1 Revisi panduan desain — selesai
+
+- `plan.md` bagian 4: baru 4.0 (arah desain dan hal yang dihindari), warna turunan
+  di 4.1 (gradasi anggur, latar berkabut, bayangan anggur), 4.2 tipografi baru
+  (Fraunces + Plus Jakarta Sans), bayangan dan sudut hero di 4.3, tabel komponen
+  4.4 dengan kolom "rasa premium", keadaan memuat memakai shimmer (4.7), 4.9 gerak
+  dan animasi (token durasi/easing/pegas, aturan kurangi gerak), 4.10 daftar
+  periksa premium per layar.
+- Tinggi tombol utama 52 → 56 dp. Bagian 2 (struktur), 5 (font), dan 6 (Tahap 1B,
+  langkah 7.5) disesuaikan. Bagian 1 (keputusan pemilik) dan palet asli tidak diubah.
+
+#### 1B.2 Tipografi — selesai
+
+- Font TTF statis dari Google Fonts (`fonts.googleapis.com/css2`, berkas di
+  `fonts.gstatic.com`; `github.com/google/fonts` terblokir dari container ini):
+  `res/font/fraunces_semibold.ttf` (v1.000) dan `plus_jakarta_sans_{regular,medium,
+  semibold,bold}.ttf` (v2.071), masing-masing ±64–72 KB, memuat huruf Latin termasuk
+  `é` dan tanda kutip lengkung.
+- Hak cipta dibaca dari tabel `name` font: "Copyright 2020 The Fraunces Project
+  Authors" dan "Copyright 2020 The Plus Jakarta Sans Project Authors", lisensi SIL
+  OFL 1.1, tanpa Reserved Font Name. Teks lisensi lengkap (dari paket npm
+  `@fontsource/*`) disertakan di `app/src/main/assets/licenses/OFL-*.txt` agar ikut
+  dalam APK, sesuai syarat OFL.
+- `Type.kt` ditulis ulang: skala 4.2, judul serif dengan jarak huruf −0,2 sp,
+  `LineHeightStyle` seimbang, `AngkaTabular` (`tnum`) untuk skor/statistik.
+- Diperiksa di tangkapan layar Roborazzi: kedua font tampil.
+
+#### 1B.3 Token premium — selesai
+
+- `Color.kt`: `GradasiAnggur` (#B91F55 → #8E173F diagonal), `GradasiNonaktif`,
+  `BayanganKartu` (anggur tua 10 %), `BayanganTombol` (18 %), `KilauTepi`,
+  `SemburatLatar`. Palet asli tidak diubah.
+- `Shape.kt`: `PAKARShape.Hero` 28 dp, `PAKARElevation` (kartu 10/4 dp, tombol
+  12/4 dp), `TinggiTombol` 56 dp.
+- `Motion.kt` (baru): durasi 150/300/450/700 ms, easing tegas-melambat,
+  tegas-mempercepat, standar, pegas tekan, jeda berurutan 60 ms (maks 6),
+  `LocalKurangiGerak` dan `kurangiGerakAktif()` yang membaca
+  `Settings.Global.ANIMATOR_DURATION_SCALE`. `PAKARTheme(kurangiGerak = ...)`
+  menyediakannya ke seluruh layar. Diuji `KurangiGerakTest` (2 uji).
+
+#### 1B.4 Komponen premium — selesai
+
+- `Gerak.kt`: `Modifier.tekanPegas` (mengecil 2–3 % dengan pegas) dan
+  `Modifier.munculBerurutan(urutan)` (pudar + naik 16 dp, hanya saat pertama tampil,
+  disimpan dengan `rememberSaveable`, mati bila kurangi gerak).
+- `PAKARBackground`: krem dengan semburat merah muda kanan atas dan terakota samar.
+- `PAKARTopBar` ditulis ulang tanpa `TopAppBar` Material: judul serif, tombol
+  kembali bundar, transparan → krem pekat + garis tipis saat `terguling`.
+- `PAKARButton`: gradasi anggur, bayangan anggur, tekan-pegas, ripple putih,
+  `getar` (haptic `Confirm`), `memuat` (indikator kecil, pudar-silang).
+  `PAKARSecondaryButton`: tepi anggur 1,5 dp, latar merah muda saat ditekan.
+- `SectionCard`: permukaan melayang dengan tepi berkilau, `overline`, opsional bisa
+  ditekan (bayangan turun 10 → 4 dp). `HeroCard` (baru): gradasi, sudut 28 dp, pola
+  lingkaran. `IllustrationCard`: latar dari warna sudut gambar, muncul pudar +
+  membesar 0,96 → 1. `InfoNote` (baru): garis aksen dan ikon dalam lingkaran.
+
+#### 1B.5 Transisi layar — selesai
+
+- `PAKARNavHost`: maju = geser 8 % dari kanan + pudar masuk, layar lama geser 4 %
+  ke kiri + pudar keluar; kembali = kebalikannya (`TransisiLayar`). Tanpa transisi
+  bila kurangi gerak aktif.
+
+#### 1B.6 Layar contoh dan pemeriksaan — selesai
+
+- `KerangkaScreen` memakai latar, bilah atas, kartu sorotan, ilustrasi, kartu,
+  catatan, dan tombol, semuanya muncul berurutan. `LayarSementara` memakai komponen
+  yang sama.
+- `KerangkaScreenshotTest` (5): normal 411×891 dp, layar kecil 360×640 dp, font
+  besar (skala 1,3), layar sementara, dan lembar keadaan komponen (tombol aktif,
+  memuat, nonaktif, kartu, catatan). Semua gambar diperiksa: tidak ada teks
+  terpotong, teks font besar membungkus dengan benar, keadaan nonaktif terbaca.
+- Hasil: `assembleDebug` dan `testDebugUnitTest` → `BUILD SUCCESSFUL`, 12 uji,
+  0 gagal; `lintDebug` → 0 errors, 39 warnings (kategori sama seperti Tahap 1,
+  tidak ada peringatan baru dari kode). APK debug 24.889.581 byte.
+- Perintah:
+  ```
+  export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
+  ./gradlew assembleDebug lintDebug testDebugUnitTest --max-workers=2
+  # gambar: app/build/outputs/roborazzi/
+  ```
+
+### 2026-12-11 — Tahap 2: Akun (dengan desain premium)
+
+Permintaan pemilik sebelum mulai: teks "Halo" di layar contoh dihapus (sudah; layar
+contoh itu kemudian diganti Splash sungguhan). Logo UMPKU
+(`drawable/logo_umpku_official.png`) dipasang di Splash (atas) dan di bawah layar Masuk.
+
+Akses Supabase sesi ini **hanya membaca** (tidak ada penulisan ke database maupun
+pengaturan): daftar kunci API (untuk mengisi kunci anon ke `local.properties`, yang
+diabaikan git), `GET /auth/v1/settings`, dan `GET /v1/projects/.../config/auth`.
+Token akses pemilik tidak ditulis ke berkas mana pun.
+
+#### 2.1 Klien Supabase — selesai
+
+- Pustaka: Ktor 3.6.2 (`core`, `android`, `content-negotiation`,
+  `serialization-kotlinx-json`; `mock` untuk uji), kotlinx-serialization, DataStore
+  Preferences 1.3.0, plugin `kotlin.plugin.serialization` 2.2.21.
+- **Perubahan versi:** percobaan 1 dengan kotlinx-serialization 1.13.0 gagal di
+  `compileDebugKotlin`: "Class 'kotlin.Unit' was compiled with an incompatible version
+  of Kotlin. The actual metadata version is 2.4.0, but the compiler version 2.2.0 can
+  read versions up to 2.3.0" (1.13.0 menarik kotlin-stdlib 2.4.10). Diganti
+  **1.11.0** (dibangun dengan Kotlin 2.3.20, versi yang juga dipakai Ktor 3.6.2).
+  Percobaan 2 berhasil. kotlin-stdlib terangkat ke 2.3.21 oleh Ktor; masih terbaca.
+- `ktor-client-auth` tidak dipakai: penyegaran token ditangani di repository.
+- `app/build.gradle.kts`: `BuildConfig.SUPABASE_URL` dan `SUPABASE_ANON_KEY` dari
+  `local.properties` (`supabase.url`, `supabase.anonKey`). Tanpa nilai itu aplikasi
+  tetap terbangun dan menampilkan "Aplikasi belum terhubung ke server".
+- `data/remote/`: `SupabaseConfig`, `SupabaseClient` (JSON, batas waktu 15/30 dtk,
+  header `apikey`), `AuthApi` (signup, token password/refresh, logout, recover),
+  `RestApi` (ambil/buat profil), `Dto.kt`. Izin `INTERNET` ditambahkan ke manifest.
+
+#### 2.2 SessionManager — selesai
+
+- `data/session/SessionManager.kt`: DataStore `sesi_pakar` berisi access/refresh
+  token, waktu kedaluwarsa, id, email, nama, peran, status panduan. Antarmuka
+  `PenyimpananSesi` dengan versi memori untuk uji. Kata sandi tidak disimpan.
+
+#### 2.3 Layar Login, Register, ForgotPassword — selesai
+
+- Komponen premium baru: `PAKARTextField` (label di atas, ikon dalam ubin, tepi
+  anggur 2 dp saat fokus, galat bergeser masuk, tampil/sembunyi sandi, isi otomatis),
+  `PAKARTextButton`, `KotakCentang` (gradasi + centang berpegas + getar),
+  `BannerGalat` (dibacakan pembaca layar).
+- `ui/screens/auth/`: `SplashScreen` (logo UMPKU, ilustrasi, nama aplikasi, titik
+  memuat, galat + Coba lagi), `LoginScreen`, `RegisterScreen` (teks persetujuan
+  disalin persis dari PROJECT.md 7 ke `domain/TeksPersetujuan.kt`, tombol Daftar
+  nonaktif sampai dicentang), `ForgotPasswordScreen` (form → "Cek emailmu"). Setiap
+  layar: ViewModel di berkas yang sama, konten tanpa status untuk pratinjau/uji.
+- `domain/ValidasiAkun.kt`: nama 1–80, email, kata sandi minimal 6 (sama dengan server).
+
+#### 2.4 AuthRepository — selesai
+
+- Daftar → `/signup` (dengan `full_name` dan `consent_given_at` di user_metadata
+  sebagai cadangan) → simpan sesi → buat baris `profiles` (`id`, `full_name`,
+  `consent_given_at`; `role` tidak pernah dikirim). 409 = baris sudah ada → dibaca.
+- Masuk → baca profil; bila belum ada, dibuat dari user_metadata (hanya bila ada
+  waktu persetujuan; kalau tidak, ditolak "data akun belum lengkap").
+- Token disegarkan bila sisa < 60 dtk atau saat 401; refresh ditolak → sesi dihapus.
+- Keluar selalu menghapus sesi di HP walau tanpa koneksi.
+- Galat dipetakan ke pesan Indonesia (`GalatAkun`): sandi salah, email terdaftar,
+  terlalu banyak percobaan, tanpa koneksi, sesi berakhir, server.
+- `AuthRepositoryTest` (11 uji, MockEngine, tanpa server sungguhan).
+
+#### 2.5 Pengarahan — kode selesai, menunggu uji HP
+
+- `PAKARNavHost`: Splash memeriksa sesi → Login / Panduan (pasien belum
+  `onboarding_completed`) / Beranda / Dashboard admin; setelah masuk, daftar, atau
+  keluar, tumpukan layar dibersihkan (`bukaBersih`). Layar Panduan, Beranda, dan
+  Dashboard masih `LayarAkunSementara` (nama, email, peran, tombol Keluar sementara).
+- `SplashViewModelTest` (4) dan `TujuanSetelahMasukTest` (3).
+- **Belum dicentang** di `plan.md`: syarat selesai (daftar lalu masuk di HP, baris
+  muncul di `profiles`) hanya bisa dibuktikan pemilik; saya tidak menulis ke database.
+
+#### Hasil
+
+- `assembleDebug` → `BUILD SUCCESSFUL`. `lintDebug` → 0 errors, 39 warnings
+  (versi lebih baru tersedia, sumber daya belum dipakai, ikon, `allowBackup`).
+- `testDebugUnitTest` → 40 uji, 0 gagal. Roborazzi: 12 gambar `akun_*.png` dan
+  `komponen_akun.png`, semua diperiksa (normal, layar kecil, font 1,3, galat, memuat).
+- Perintah:
+  ```
+  # local.properties: sdk.dir, supabase.url, supabase.anonKey
+  export JAVA_HOME=/opt/jdk ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk PATH=/opt/jdk/bin:$PATH
+  ./gradlew assembleDebug lintDebug testDebugUnitTest --max-workers=2
+  ```
+
+### 2026-12-11 — Tahap 3: Materi (dengan desain premium)
+
+Keputusan pemilik di awal tahap: **"Lupa kata sandi" disembunyikan.** Tautannya di
+layar Masuk diganti catatan "Lupa kata sandi? Hubungi peneliti untuk mengatur ulang.";
+layar dan kodenya tetap ada tetapi tidak terjangkau (bisa diaktifkan lagi bila SMTP
+dan halaman atur-ulang disiapkan). Dicatat di `plan.md` bagian 1 dan 4.6.
+
+Permintaan pemilik "generate gambar kalau ada yang kurang pas": di sesi ini tidak
+tersedia alat pembuat gambar raster, jadi tidak ada gambar baru yang dibuat. Ilustrasi
+yang kurang pas dan usulan prompt untuk membuatnya dicatat di `flaky.md` butir 29.
+
+#### 3.1 Materi.kt — selesai
+
+- `domain/Materi.kt`: model `Modul` → `Bagian` → `Blok` (paragraf, daftar, langkah,
+  kartu, catatan ⓘ, ilustrasi, sumber). Isi 4 modul disalin kata per kata dari
+  `docs/revisi_materi.txt`, termasuk salah ketik di dokumen (tidak diperbaiki; daftar di
+  `flaky.md` butir 28). Pengolahan bentuk saja dicatat di butir 26.
+- Pemetaan ilustrasi: modul 1 `img_medical_anatomy`; modul 2 `img_clay_kenali_kondisi`
+  dan `img_clay_sadari` (bagian SADARI); modul 3 `img_care_consultation`; modul 4
+  `img_clay_lifestyle_nutrition` (sampul + pola makan), `_activity`, `_stress`, `_rest`.
+- `TataCara` dan `SumberDanCatatan` (teks "Sumber & catatan" versi revisi) di berkas
+  yang sama.
+- `MateriTest` (4 uji) memeriksa bahwa **setiap** teks materi, tata cara, catatan, dan
+  soal ada di dokumen sumber (mengabaikan spasi dan huruf besar-kecil). Dicoba negatif:
+  mengganti "tingan" menjadi "ringan" membuat pembandingan gagal.
+
+#### 3.2 BankSoal.kt — selesai
+
+- 14 pernyataan persis dari tabel dokumen; kunci Benar untuk 1, 3, 4, 5, 6, 7, 8, 10, 11,
+  13, 14 dan Salah untuk 2, 9, 12; "Sumber soal: diadaptasi dari Sugiharto (2014)."
+  Diuji di `MateriTest`.
+
+#### 3.3 Layar Guide dan Home — selesai
+
+- Panduan: ilustrasi `img_guide_support`, "Tata Cara Penggunaan", langkah bernomor,
+  tombol "Lanjut ke Beranda" yang mengisi `profiles.onboarding_completed = true`
+  (PATCH, hanya kolom itu) lalu ke Beranda; panduan tidak tampil lagi.
+- Beranda: logo UMPKU, "Halo, {nama lengkap}", "Selamat datang di PAKAR.", kartu
+  sorotan progres materi, tata cara dengan tombol "Mulai Belajar" di bawahnya (membuka
+  materi pertama yang belum selesai), pilihan materi, kartu "Sumber & catatan".
+- Navigasi bawah pasien melayang (Beranda, Materi, Kuis, Profil) dengan penanda kapsul
+  berpegas dan tirai krem; pindah tab memakai pudar-silang. Kuis masih layar sementara
+  (Tahap 4); Profil masih layar akun sementara dengan tombol Keluar (Tahap 5).
+
+#### 3.4 MaterialList, MaterialDetail, pop-up — selesai
+
+- Daftar Materi: kartu progres (bilah gradasi bergerak naik), 4 kartu modul besar
+  dengan ilustrasi utuh dan chip "Selesai dibaca"/"Belum dibaca" (kilau saat memuat,
+  galat + "Coba lagi").
+- Detail Materi: sampul, judul serif, bagian-bagian dengan komponen premium (kartu
+  bernomor, butir berpoin, langkah SADARI bergaris waktu, catatan ⓘ, sumber miring).
+- Pop-up "Materi sudah selesai dibaca" berupa lembar bawah dengan centang yang
+  tergambar; muncul otomatis sekali saat pasien menggulir sampai akhir (bila belum
+  selesai). Modul baru tercatat setelah tombol "Tandai selesai" ditekan. Setelah
+  tersimpan: "Lanjut ke Materi n" / "Kerjakan kuis" (modul 4) atau kembali ke daftar.
+
+#### 3.5 LearningRepository — kode selesai, menunggu uji HP
+
+- `GET learning_progress?user_id=eq.<id>` dan `POST learning_progress`
+  (`{"user_id","module_id"}`; `completed_at` diisi server). 409 (sudah ada) dianggap
+  berhasil. Cache progres dibersihkan saat keluar.
+- `LearningRepositoryTest` (5 uji, MockEngine). Tidak ada penulisan ke database
+  sungguhan.
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`.
+  63 uji, 0 gagal. Lint: 0 errors, 31 warnings (versi lebih baru, ikon, bitmap di
+  folder tanpa densitas, `allowBackup`); peringatan "sumber daya tidak dipakai" hilang
+  karena semua ilustrasi kini dipakai.
+- Roborazzi: 14 gambar `materi_*.png` diperiksa (Panduan, Beranda biasa/penuh/font
+  1,3, Daftar Materi biasa/galat di layar kecil, keempat modul penuh, modul 2 font 1,3,
+  pop-up siap/galat/tersimpan). Perbaikan dari pemeriksaan: navigasi bawah dibuat
+  pekat dengan tirai krem (sebelumnya teks tembus samar); teks kartu progres saat galat.
+
+### 2026-12-12 — Tahap 4: Kuis (dengan desain premium)
+
+Lingkungan dicek ulang di awal sesi: branch `opencode` bersih di `ddd02bc`, JDK 17,
+Android SDK, skrip mirror, dan `local.properties` masih ada.
+
+#### 4.1 SkorKuis.kt — selesai
+
+- `domain/SkorKuis.kt` (Kotlin murni): `skor(benar) = (benar × 100 + 7) ÷ 14` (bilangan
+  bulat, sama dengan `round(correct_count * 100.0 / 14)` di database), `kategori(skor)`
+  Baik ≥ 76 / Cukup 56–75 / Kurang < 56, dan `nilai(jawaban)` memakai kunci di
+  `BankSoal`. Jawaban wajib lengkap 14.
+
+#### 4.2 SkorKuisTest — selesai
+
+- 8 uji sesuai daftar plan: 0 benar (0, Kurang), 11 (79, Baik), 8 (57, Cukup), 7 (50,
+  Kurang), batas 55/56/75/76, seluruh 0–14 dibandingkan dengan rumus pembulatan
+  Postgres dan tabel harapan, penilaian memakai kunci (semua "Benar" = 11 benar),
+  jawaban tidak lengkap ditolak.
+
+#### 4.3 Layar Quiz, QuizResult, QuizHistory — selesai
+
+- Komponen baru: `BenarSalahPill` (pilihan terisi gradasi dengan centang berpegas dan
+  getar; kunci tidak ditampilkan), `ProgressRing` (busur gradasi bergerak),
+  `ChipKategori` (Baik hijau, Cukup kuning madu dengan latar turunan `LatarCukup`
+  #F8ECD6, Kurang anggur), `KeadaanKosong`, `TombolAksiBundar`.
+- Kuis: judul "Kuis Kanker Payudara", "Tombol jawaban: Benar atau Salah.", catatan
+  "Kerjakan setelah membaca keempat modul." beserta jumlah materi selesai, pita progres
+  "x/14 terjawab" yang menempel saat digulir, 14 kartu pernyataan, tombol Selesai aktif
+  hanya bila semua terjawab, sumber soal Sugiharto (2014), tombol Riwayat di bilah atas.
+- Hasil: skor berhitung naik di dalam lingkar, chip kategori, rincian jumlah benar/salah,
+  rumus "Skor = (jumlah jawaban benar ÷ 14) × 100 = (n ÷ 14) × 100 = x%", daftar kategori
+  bergaya kotak centang seperti formulir di dokumen, catatan "bukan alat diagnosis".
+- Riwayat: tanggal (zona waktu HP), skor, kategori, jumlah benar; pengerjaan pertama
+  diberi label "Pengerjaan pertama". Keadaan memuat (kilau), galat + Coba lagi, kosong.
+
+#### 4.4 Kirim dan baca hasil kuis — kode selesai, menunggu uji HP
+
+- `POST quiz_attempts` berisi `id` (UUID dibuat di HP), `user_id`, `correct_count`,
+  `wrong_count`, `score_percent`, `category`, `answers`, `completed_at` (waktu HP, UTC).
+  `answers` = 14 objek `{"item", "answer": "Benar"/"Salah", "correct"}`.
+- Pengiriman ulang setelah gagal memakai id yang sama; 409 dianggap sudah tersimpan,
+  jadi satu pengerjaan tidak tercatat dua kali (diuji `QuizViewModelTest`).
+- `GET quiz_attempts?user_id=eq.<id>&order=completed_at.desc` untuk riwayat.
+- Uji: `KuisRepositoryTest` (4, termasuk isi baris lolos pemeriksaan database),
+  `FormattersTest` (3, pembaca waktu ISO Supabase), `QuizViewModelTest` (1).
+
+#### Perbaikan kehalusan gerak
+
+- Lint menandai pembacaan posisi gulir di dalam komposisi dan `offset` tanpa lambda
+  (layar digambar ulang di setiap piksel guliran). Diperbaiki dengan `derivedStateOf`
+  (fungsi bantu `ScrollState.tergulirLebihDari`) di semua layar, dan
+  `Modifier.offset { }` pada penanda navigasi bawah.
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 91 uji,
+  0 gagal. Lint: 0 errors, 30 warnings (versi lebih baru, ikon, bitmap tanpa densitas,
+  `allowBackup`; tidak ada peringatan dari kode).
+- Roborazzi: 12 gambar `kuis_*.png` diperiksa (kuis awal, sebagian, lengkap + galat,
+  layar kecil font 1,3, hasil Baik/Cukup/Kurang font 1,3, hasil tidak tersedia,
+  riwayat, kosong, memuat, galat).
+
+### 2026-12-12 — Tahap 5: Profil dan progress (dengan desain premium)
+
+#### 5.1 Layar Progress — selesai
+
+- `domain/Progres.kt`: 5 bagian dari dokumen revisi (4 materi + Kuis); materi selesai
+  bila ditandai di pop-up, kuis selesai bila sudah dikerjakan sekali; persen keseluruhan
+  dibulatkan, persen tiap bagian 0 atau 100. `ProgresTest` (4 uji); `MateriTest`
+  memastikan nama kelima bagian sama dengan dokumen.
+- Layar: kartu sorotan dengan lingkar progres ("x dari 5 sudah selesai"), daftar tiap
+  bagian dengan bilah dan chip Selesai/Belum, catatan cara penghitungan. Keadaan memuat
+  (kilau) dan galat + Coba lagi. Data dari `learning_progress` dan `quiz_attempts`.
+
+#### 5.2 Layar Profile, About, Sources — selesai
+
+- Profil: data diri (avatar inisial bergradasi, nama, email, peran), "Riwayat
+  pembelajaran" (Progress, Riwayat kuis, Ekspor PDF), "Bantuan" (tata cara yang bisa
+  dibuka-tutup, kontak peneliti), "Tentang" (Tentang aplikasi, Sumber), tombol Keluar.
+  Komponen baru `BarisMenu`, `AvatarInisial`.
+- Tentang: ikon, nama, versi (`BuildConfig.VERSION_NAME`), tujuan aplikasi (disalin dari
+  teks persetujuan), isi aplikasi, "PAKAR adalah media edukasi, bukan alat diagnosis.",
+  teks "Sumber & catatan" sebagai disclaimer, pemegang hak cipta, lisensi huruf, logo.
+- Sumber: teks "Sumber & catatan" dan 8 rujukan persis dari dokumen (`domain/Sumber.kt`,
+  dijaga `MateriTest`).
+
+#### 5.3 Ekspor PDF hasil kuis — kode selesai, menunggu uji HP
+
+- `util/PdfExporter.kt` dengan `PdfDocument` bawaan: A4, pita kepala bergradasi anggur,
+  logo UMPKU, data diri, ringkasan pengerjaan pertama, tabel semua pengerjaan (pindah
+  halaman bila panjang), rumus, sumber soal, disclaimer, nomor halaman. Huruf PAKAR
+  (Fraunces, Plus Jakarta Sans). Berkas di `cache/ekspor/`, dibagikan lewat
+  `FileProvider` (`${applicationId}.berkas`, hanya folder `ekspor/`) dan share sheet.
+- `PdfExporterTest`: pembagian halaman diuji; halaman pertama digambar ke gambar
+  `pdf_hasil_kuis_halaman1.png` dan diperiksa (perbaikan: kolom tanggal digeser karena
+  "1 (pertama)" menempel). Penulisan `PdfDocument` gagal di Robolectric ("document is
+  closed!", dokumen native tidak dibuat di JVM), sehingga berkas PDF sungguhan belum teruji.
+
+#### 5.4 Tombol Keluar — selesai
+
+- Lembar konfirmasi (bukan AlertDialog) dengan teks dari persetujuan: "Keluar hanya
+  mengakhiri sesi di HP. Data yang sudah terkirim tetap tersimpan." Keluar memanggil
+  `/auth/v1/logout` bila bisa, selalu menghapus sesi dan cache progres di HP, lalu ke
+  Masuk dengan tumpukan layar dibersihkan. Data di server tidak dihapus (diuji di
+  `AuthRepositoryTest.keluarSelaluMenghapusSesiMeskiTanpaKoneksi`).
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 109 uji,
+  0 gagal. Lint: 0 errors, 30 warnings (tidak ada dari kode; dua peringatan baru
+  `ModifierParameter` dan `UseKtx` sudah diperbaiki).
+- Roborazzi: 9 gambar `profil_*.png` dan halaman PDF diperiksa (Profil penuh, galat
+  ekspor, layar kecil font 1,3 saat mengekspor, Progress, Progress font 1,3, memuat,
+  Tentang, Sumber, konfirmasi Keluar).
+
+### 2026-12-12 — Tata cara 4 langkah dan Tahap 6: Dashboard admin
+
+#### Keputusan pemilik: tata cara 4 langkah
+
+- Langkah ke-4 "Pantau progress — Lihat materi dan kuis yang sudah kamu selesaikan di menu
+  Profil." ditambahkan ke `TataCara` (tampil di Panduan, Beranda, dan Bantuan).
+- `docs/revisi_materi.txt` **tidak** diubah (salinan dokumen tervalidasi). Tambahan dicatat
+  di `plan.md` bagian 1 dan sebagai satu-satunya pengecualian tertulis di `MateriTest`,
+  yang juga memastikan jumlah langkah = 4.
+
+#### 6.1 AdminRepository — selesai
+
+- Membaca `admin_overview`, `admin_module_progress`, `admin_patients` (bersamaan) dan, untuk
+  detail, `admin_patients?id=eq`, `learning_progress?user_id=eq`,
+  `quiz_attempts?user_id=eq&order=completed_at.asc,created_at.asc` (pertama dulu, sama
+  dengan urutan "pengerjaan pertama" di view).
+- Bila view kosong untuk detail (akun bukan admin atau pasien tidak ada): pesan "Data pasien
+  tidak ditemukan atau akun ini bukan admin."
+- `AdminRepositoryTest` (4 uji, MockEngine).
+
+#### 6.2 AdminDashboard — selesai
+
+- Kartu sorotan jumlah pasien (angka berhitung naik), 4 `StatTile` (sudah kuis, mengulang,
+  rata-rata skor pertama dengan 1 desimal, belum kuis; tinggi ubin disamakan), sebaran
+  kategori pengerjaan pertama (`BilahBertumpuk`), modul diselesaikan, tombol Ekspor CSV,
+  daftar pasien dengan `KolomCari` dan `DeretChipFilter` (Semua, Belum kuis, Baik, Cukup,
+  Kurang, Mengulang), tarik-untuk-muat-ulang, tombol Keluar (lembar konfirmasi).
+- Keadaan memuat (kilau), galat + Coba lagi, belum ada pasien, tidak ada yang cocok.
+- `SaringPasienTest` (3 uji).
+
+#### 6.3 AdminPatientDetail — selesai
+
+- Data pasien (terdaftar, waktu persetujuan, panduan, modul, jumlah kuis), progres tiap
+  modul dengan waktu selesai, semua pengerjaan kuis (pertama ditandai "untuk analisis"),
+  tiap pengerjaan bisa dibuka untuk melihat 14 jawaban, kunci, dan tanda sesuai/tidak.
+
+#### 6.4 CsvExporter — kode selesai, menunggu uji HP
+
+- Satu baris per pasien: id, nama, tanggal daftar, waktu persetujuan, panduan, modul
+  selesai, jumlah kuis, skor/kategori/waktu pertama dan terakhir, zona waktu. UTF-8 dengan
+  BOM, koma, CRLF, kutip RFC 4180, dan pencegahan formula injection (awalan `'` untuk nilai
+  yang diawali = + - @). Dibagikan lewat FileProvider yang sama dengan PDF.
+- `CsvExporterTest` (3 uji).
+- Lint sempat menemukan **1 error** `ByteOrderMark`: karakter BOM tertulis langsung di
+  kode sumber. Diganti konstanta escape `'\uFEFF'` (juga di berkas uji).
+
+#### Pembersihan
+
+- Semua 17 layar di `plan.md` 4.6 kini punya layar sungguhan; `LayarSementara`,
+  `LayarAkunSementara`, dan uji tangkapan layarnya dihapus.
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 128 uji,
+  0 gagal. Lint: 0 errors, 30 warnings (tidak ada dari kode).
+- Roborazzi: 10 gambar `admin_*.png` diperiksa (dashboard penuh/atas/disaring/memuat/
+  galat/kosong/layar kecil font 1,3, detail penuh dengan jawaban, detail belum kuis,
+  detail memuat).
+
+### 2026-12-12 — Tahap 7: Penyempurnaan
+
+#### 7.1 Tangkapan layar seluruh layar — selesai
+
+- `ui/audit/AuditLayarTest`: satu komposisi berganti ke 25 tampilan (17 layar + keadaan
+  galat, pop-up, lembar Keluar) dengan data terburuk (nama 4 kata, email panjang, pesan
+  galat). Setiap tampilan diperiksa otomatis dan uji GAGAL bila ada:
+  1. teks dipotong "…", lebih lebar, atau lebih tinggi dari wadahnya;
+  2. elemen keluar layar ke samping (kecuali di deret yang bisa digeser);
+  3. elemen yang bisa ditekan di bawah 48 × 48 dp.
+- Uji negatif `auditMendeteksiMasalahSungguhan`: teks yang sengaja dipotong dan tombol
+  30 dp benar terdeteksi, jadi hasil "0 masalah" bermakna.
+- Catatan jujur: percobaan pertama memakai `hasVisualOverflow` dan menghasilkan ratusan
+  laporan palsu (paragraf teks yang lebarnya mengikuti isi selalu ditata selebar batas).
+  Diganti pengukuran per baris. Percobaan pertama juga tertinggal satu layar karena
+  pergantian layar belum diterapkan; diperbaiki dengan `Snapshot.withMutableSnapshot`.
+
+#### 7.2 Perbaikan tampilan — selesai
+
+Dari audit dan pemeriksaan:
+- Tombol tampilkan/sembunyikan kata sandi dan tombol hapus pencarian 40 → 48 dp.
+- Tautan teks ("Batal", "Masuk", "Daftar") lebar minimum 48 dp.
+- Chip filter admin 40 → 48 dp.
+- Judul bilah atas Detail pasien: nama panjang terpotong "…" → judul "Detail pasien",
+  nama lengkap utuh di kartu data.
+- Beranda: bila progres gagal dimuat, kini tampil "Progres belum bisa dimuat", banner galat
+  dan "Coba lagi" (sebelumnya kilau memuat berputar terus). Detail Materi dan Daftar Materi:
+  status modul disembunyikan bila tidak diketahui (sebelumnya kilau terus / "Belum dibaca"
+  yang belum tentu benar).
+- Ikon status bar dan navigasi selalu gelap (`SystemBarStyle.light`), karena latar PAKAR
+  selalu krem; sebelumnya di HP mode gelap ikon bisa putih di atas krem.
+- Tablet: isi layar di tengah dengan lebar maksimum 640 dp (`PAKARBackground`,
+  navigasi bawah); HP tidak terpengaruh.
+
+#### 7.3 Dua ukuran layar dan font besar — selesai
+
+- Audit dijalankan pada: 411×891 dp, 360×640 dp, 360×640 dp font 1,3, tablet 800×1280 dp,
+  dan 360×7000 dp font 1,3 (agar semua isi daftar ikut terbentuk). Hasil: **0 masalah di
+  kelima konfigurasi**. 100 tangkapan layar di `app/build/outputs/roborazzi/audit/`
+  diperiksa lewat lembar kontak: teks panjang membungkus, nama 3 baris utuh, isian panjang
+  bergulir di dalam kolom, tablet rapi di tengah.
+
+#### 7.4 Semua keadaan di 4.7 — selesai
+
+| Layar | Memuat | Gagal / tanpa koneksi | Kosong | Berhasil |
+|---|---|---|---|---|
+| Splash | titik berdenyut | pesan + Coba lagi | – | lanjut ke layar tujuan |
+| Masuk / Daftar | tombol memuat | banner galat (pesan koneksi terpisah) | – | pindah layar |
+| Panduan | tombol memuat | banner galat | – | ke Beranda |
+| Beranda | kilau di chip | banner + Coba lagi (diperbaiki) | – | – |
+| Daftar / Detail Materi | kilau | banner + Coba lagi / status disembunyikan | – | pop-up "Tersimpan" |
+| Kuis / Hasil / Riwayat | tombol memuat / kilau | banner + Coba lagi | hasil/riwayat kosong | ke layar Hasil |
+| Progress | kilau | banner + Coba lagi | – | – |
+| Profil (ekspor PDF) | indikator di baris | banner galat | belum ada kuis | share sheet |
+| Dashboard / Detail admin | kilau | banner + Coba lagi | belum ada pasien / tidak cocok | share sheet CSV |
+
+- Pesan berhasil memakai perubahan di layar itu sendiri (pop-up tersimpan, pindah ke layar
+  hasil, share sheet), jadi Snackbar belum diperlukan.
+
+#### 7.5 Audit premium — sebagian (menunggu HP)
+
+- Daftar periksa 4.10: komponen PAKAR di semua layar, judul serif, isi muncul berurutan,
+  umpan balik tekan, keadaan 4.7, tangkapan layar 3 ukuran — terpenuhi.
+- "Hapus animasi": `KurangiGerakLayarTest` (5 uji) membandingkan gambar frame pertama dan
+  setelah 3 detik secara piksel: identik bila kurangi gerak menyala (Beranda, Detail
+  Materi, Hasil Kuis, Dashboard admin), berbeda bila animasi normal (pembanding). Catatan:
+  `captureToImage` Compose macet di Robolectric, jadi dipakai perekaman Roborazzi.
+- Kehalusan gerak (tanpa patah-patah), getar, dan bayangan hanya bisa dinilai di HP.
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 139 uji, 0 gagal.
+  Lint: 0 errors, 30 warnings (tidak ada dari kode). APK debug 28.265.298 byte.
+
+### 2026-12-12 — Tahap 8: Rilis dan serah terima
+
+#### 8.1 Konfigurasi tanda tangan — konfigurasi selesai (keystore oleh pemilik)
+
+- `app/build.gradle.kts`: `signingConfigs.release` dibaca dari variabel lingkungan
+  (`PAKAR_KEYSTORE_FILE`, `PAKAR_KEYSTORE_PASSWORD`, `PAKAR_KEY_ALIAS`, `PAKAR_KEY_PASSWORD`)
+  atau `keystore.properties` di akar repo (diabaikan git, sama seperti `*.jks`). Tanpa
+  keystore, build rilis menghasilkan APK tanpa tanda tangan.
+- `docs/RILIS.md`: membuat keystore (`keytool` atau Android Studio), menyimpan dan
+  mencadangkannya, membangun, memeriksa dengan `apksigner`, memasang, pembaruan versi.
+- Diuji dengan keystore **sekali pakai** di folder sementara (CN "UJI SEKALI PAKAI BUKAN
+  RILIS", berlaku 1 hari): `assembleRelease` → `app-release.apk` terverifikasi
+  `apksigner`. Keystore uji dan APK-nya langsung dihapus; tidak ada keystore di repo.
+
+#### 8.2 Build rilis — sebagian
+
+- `assembleRelease` dengan R8 (`isMinifyEnabled`, `isShrinkResources`) berhasil tanpa
+  kelas hilang; APK rilis ±8,0 MB (debug ±28 MB).
+- APK rilis diperiksa: `debuggable` tidak ada, `allowBackup=false`,
+  `usesCleartextTraffic=false`, `dataExtractionRules` terpasang.
+- Baru: `res/xml/data_extraction_rules.xml` dan `backup_rules.xml` (sesi/token tidak ikut
+  cadangan cloud maupun pindah perangkat). Peringatan lint `DataExtractionRules` hilang.
+- Belum bisa: build bertanda tangan keystore pemilik dan uji di HP. Perilaku R8 saat
+  berjalan (serialisasi, Ktor) hanya bisa dibuktikan di HP.
+
+#### 8.3 Daftar periksa uji manual — selesai
+
+- `docs/UJI_MANUAL.md`: 8 kelompok (pemasangan, akun, beranda/materi, kuis, profil,
+  dashboard admin dan pembatas akses, tampilan/gerak/aksesibilitas, pembersihan akun uji),
+  menggabungkan semua uji HP yang tertunda di `flaky.md`.
+
+#### 8.4 Bahan hak cipta — draf siap
+
+- `docs/hak-cipta/MANUAL_PENGGUNAAN.md`: manual pasien dan peneliti (10 bagian).
+- `docs/hak-cipta/tangkapan-layar/`: 17 tangkapan layar sementara (render Roborazzi,
+  data contoh), JPEG 720 px, total 1,6 MB. **Ganti dengan tangkapan layar HP.**
+- `docs/hak-cipta/buat_contoh_ciptaan.py`: pembuat PDF contoh ciptaan (sampul dengan logo
+  kampus dan ikon, uraian, tangkapan layar berketerangan, 110 baris kode awal dan 110 baris
+  akhir dari seluruh kode Kotlin berurutan — MainActivity di awal, SkorKuis di akhir —,
+  manual). Menolak bila PDF > 20 MB.
+- `docs/hak-cipta/contoh_ciptaan_PAKAR_DRAF.pdf`: 16 halaman A4, 2,38 MB, nama
+  pencipta/pemegang masih `[NAMA LENGKAP …]`. Diperiksa per halaman; dua cacat diperbaiki
+  (urutan berkas kode awal, baris lanjutan butir di manual).
+
+#### Hasil
+
+- `assembleDebug`, `assembleRelease`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`.
+  139 uji, 0 gagal. Lint: 0 errors, 29 warnings (versi lebih baru, ikon peluncur, bitmap
+  tanpa densitas).
+
+### 2026-12-12 — Akun admin peneliti dibuat (permintaan pemilik)
+
+Atas perintah langsung pemilik, ini satu-satunya penulisan ke database sejauh ini
+(pengecualian dari aturan awal "jangan menulis ke database"). Email, nama, id akun, dan
+kata sandi sengaja **tidak** dicatat di repo publik ini; lihat dashboard Supabase.
+
+1. Dicek dulu (baca saja): email belum terdaftar; tabel `profiles` masih kosong.
+2. Akun dibuat lewat `POST /auth/v1/signup` (kunci anon, jalur yang sama dengan aplikasi);
+   langsung terkonfirmasi.
+3. Baris `profiles` dibuat lewat SQL Management API dengan `role = admin`,
+   `onboarding_completed = true`, `consent_given_at` kosong (akun peneliti, bukan
+   responden; view admin hanya menghitung `role = patient`).
+4. Verifikasi: masuk berhasil, profil terbaca `admin`, `admin_overview` terbuka (0 pasien),
+   sesi uji diakhiri (`/auth/v1/logout` → 204).
+
+### 2026-12-12 — 10 akun pasien contoh dan data contoh (permintaan pemilik)
+
+Atas perintah langsung pemilik (penulisan database kedua). Alamat email dan kata sandi
+tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti.
+
+- 10 akun dibuat lewat `POST /auth/v1/signup` (jalur aplikasi), lalu dalam satu transaksi
+  SQL: 10 baris `profiles` (`role = patient`, tanggal daftar dan persetujuan tersebar
+  20 Nov–10 Des 2026 WIB), 28 baris `learning_progress`, 12 baris `quiz_attempts`
+  (jawaban 14 item konsisten dengan jumlah benar; skor/kategori lolos check database).
+- Skenario beragam: baru daftar tanpa panduan (1), 1 modul (1), 2 modul + kuis sebelum
+  materi selesai (2), 3 modul (1), 4 modul (5); kuis 0×, 1×, 2×, 3×; kategori pertama
+  Baik 3, Cukup 3, Kurang 2.
+- Verifikasi sebagai admin: `admin_overview` = 10 pasien, 8 sudah kuis, 3 mengulang,
+  rata-rata skor pertama 69,6, Baik/Cukup/Kurang 3/3/2; `admin_module_progress` =
+  9/8/6/5 dari 10; `admin_patients` sesuai skenario per pasien.
+- Uji pembatas akses sebagai pasien contoh 01: hanya melihat profil, 2 kuis, dan 4 progres
+  miliknya; `admin_patients` kosong dan `admin_overview` nol. (Sebagian syarat 6.4.)
+- Catatan: `auth.users.created_at` tetap waktu pembuatan sebenarnya; tanggal daftar yang
+  dipakai aplikasi dan view adalah `profiles.created_at` (dimundurkan untuk data contoh).
+
+### 2026-12-12 — Layar Tentang: kartu hak cipta dihapus (permintaan pemilik)
+
+- Kartu "Hak cipta dan lisensi" (pemegang hak cipta dan lisensi huruf) dihapus dari layar
+  Tentang. Lisensi huruf OFL tetap dipenuhi lewat `assets/licenses/` di dalam APK.
+- Audit tampilan tetap 0 masalah di kelima konfigurasi; build, uji, lint berhasil.
+
+### 2026-12-12 — Tahap 9: fitur dasar tambahan (permintaan pemilik)
+
+- **Ganti kata sandi** (`AkunScreen.kt`, rute `account/password`): pasien dari Profil →
+  Akun, admin dari tombol kunci di dashboard. Kata sandi saat ini diperiksa dulu dengan
+  masuk ulang (`grant_type=password`), sesi baru disimpan, lalu `PUT /auth/v1/user`.
+  Pesan: "Kata sandi saat ini salah." di bawah kolom pertama; `same_password` →
+  "Kata sandi baru harus berbeda…". Konfigurasi Auth project dibaca (tanpa diubah):
+  ganti kata sandi tidak mewajibkan verifikasi ulang lewat email.
+- **Ubah nama** (rute `profile/name`): `PATCH profiles.full_name` dengan
+  `return=representation`; jawaban kosong (RLS menolak diam-diam) dianggap gagal. Nama di
+  sesi diperbarui sehingga Beranda, Profil, dan PDF langsung memakai nama baru.
+- **Konfirmasi tinggalkan kuis**: `BackHandler` aktif hanya bila ada jawaban yang belum
+  dikirim → lembar "Tinggalkan kuis?" (tombol utama "Tinggalkan kuis", tombol teks
+  "Lanjutkan mengerjakan"). Jawaban dan id pengerjaan disimpan di `SavedStateHandle`
+  (helper baru `pakarViewModelTersimpan`), jadi bertahan saat Android menutup aplikasi di
+  latar belakang dan kirim ulang tetap tidak ganda. Pindah tab tidak ditanya karena
+  keadaan tab memang disimpan.
+- **Tekan sekali lagi untuk keluar** (`TekanLagiUntukKeluar.kt`): aktif di Beranda dan
+  Dashboard admin; tekan pertama memunculkan pil gelap melayang di atas navigasi bawah,
+  tekan kedua dalam 2 detik diteruskan ke sistem. Menghormati "Hapus animasi".
+- `LembarKonfirmasi` mendapat parameter `labelBatal`.
+- Atas koreksi pemilik, layar Ubah nama dan Ganti kata sandi tidak memakai judul besar:
+  judul cukup sekali di bilah atas, di bawahnya langsung keterangan.
+- Uji baru: 5 AuthRepository (ubah nama, ganti sandi benar/salah/sama), 2 validasi,
+  4 QuizViewModel (pemulihan jawaban, id pengerjaan, mulai ulang, larik), 5 tombol kembali
+  (Robolectric, termasuk lembar kuis sungguhan), 8 tangkapan layar; audit tampilan kini
+  31 layar × 5 konfigurasi, 0 masalah.
+
+### 2026-12-12 — Audit akhir menyeluruh (permintaan pemilik)
+
+- **Backend (Supabase hidup).** Kebijakan RLS, hak tabel/kolom, view `security_invoker`,
+  dan Security/Performance Advisor dibaca (baca saja). 22 uji REST lulus: anon ditolak;
+  pasien hanya melihat datanya sendiri, tidak bisa menjadikan diri admin, tidak bisa
+  menghapus kuis, tidak bisa mengubah nama orang lain; view admin kosong untuk pasien;
+  admin melihat 10 pasien dengan angka ringkasan benar; `PUT /auth/v1/user` memberi
+  `same_password`. Temuan: lihat flaky 51 dan 52.
+- **Kode aplikasi vs server sungguhan.** Repository asli (Auth, Learning, Admin)
+  dijalankan terhadap Supabase memakai akun contoh: masuk, Splash, progres, riwayat kuis
+  (skor dihitung ulang cocok), tandai panduan, ubah nama (nama sama), ganti sandi
+  (salah/sama ditolak), dashboard dan detail admin. Uji ini sementara dan tidak dikomit
+  karena butuh kredensial.
+- **Perbaikan penting:** PATCH gagal lewat mesin `ktor-client-android` di JVM → mesin
+  diganti ke OkHttp (flaky 50). Setelahnya 13/13 lulus.
+- **Tampilan.** Audit otomatis ditambah mode mendatar (891×411) dan font 200 %
+  (terbesar di Android 14). Temuan font 200 %: angka di lencana bernomor terpotong,
+  label navigasi bawah terpotong, legenda kategori di dashboard meluber. Diperbaiki:
+  lencana ikut membesar (tetap bulat), label navigasi dibatasi 130 %, legenda memakai
+  FlowRow. Kini 31 layar × 7 konfigurasi, 0 masalah.
+- **Rilis.** Peta R8 diperiksa: serializer ke-21 kelas DTO tetap ada.
+
+### 2026-12-12 — Kunci waktu persetujuan dan animasi geser (permintaan pemilik)
+
+- **Database:** migration `20261212032627_lock_consent_given_at` (via Management API,
+  tercatat di riwayat migration; berkas yang sama ada di `supabase/migrations/`).
+  Pasien tidak bisa lagi mengubah `consent_given_at`; diuji langsung (403), fitur lain
+  tetap jalan.
+- **Animasi:** keluhan pemilik "flicker / tiba-tiba ganti". Penyebab: pindah tab memakai
+  pudar keluar cepat lalu pudar masuk dengan jeda 90 ms (sesaat kosong), perpindahan
+  layar hanya geser 8 % + pudar dengan kurva yang 70 % selesai dalam 64 ms, isi layar
+  mulai dari tak terlihat, dan navigasi bawah memudar transparan di atas layar baru.
+  Perbaikan (`Transisi.kt`): geser penuh tanpa pudar (maju/kembali dengan paralaks 25 %,
+  tab seperti membalik halaman sesuai urutan), kurva geser baru (0.3, 0, 0.1, 1) 420 ms,
+  isi mulai dari 40 %, navigasi bawah turun/naik tanpa pudar, pergantian formulir →
+  berhasil ikut bergeser. "Hapus animasi" tetap dihormati.
+- Uji baru: `TransisiScreenshotTest` merekam 7 bingkai (0–480 ms) dari NavHost
+  sungguhan untuk 4 perpindahan; `ArahTabTest`.
+
+### 2026-12-12 — CI dan rilis otomatis (permintaan pemilik)
+
+- Keystore rilis dibuat (PKCS12, RSA 4096, alias `pakar`, berlaku sampai 2054, SHA-256
+  `f687a22f…1e3822`) di luar repo dan diserahkan ke pemilik beserta nilai secret.
+- `.github/workflows/ci.yml`: unit test, lint, build debug di setiap push/PR.
+- `.github/workflows/rilis.yml`: dipicu tag `vX.Y.Z` atau tombol Run workflow; menguji,
+  membangun APK bertanda tangan dari secret, memeriksa dengan `apksigner`, lalu membuat
+  GitHub Release berisi `PAKAR-vX.Y.Z.apk` + SHA-256. Versi dari tag (kode X·10000+Y·100+Z).
+- `app/build.gradle.kts` membaca `PAKAR_VERSION_NAME`/`PAKAR_VERSION_CODE`.
+- Diverifikasi lokal: `actionlint` bersih; langkah versi (termasuk masukan salah),
+  dekode keystore, build rilis bertanda tangan, dan `apksigner` dijalankan persis seperti
+  di workflow. Secret belum bisa diisi pengembang (API diblokir, flaky 53).
+
+
+### 2026-12-12 (sesi revisi besar)
+
+Pemilik memberikan revisi 14 poin dan kredensial Supabase/Google. Ringkasan yang
+dikerjakan di branch `opencode`:
+
+- **Database** (migration `20261212090000_section_progress.sql`, sudah diterapkan ke
+  project `hepumyvijtveebtxgexs`): tabel `module_sections` (14 bagian), kolom
+  `learning_progress.section_id` + `last_read_at`, `completed_at` boleh null,
+  trigger `keep_completed_at`, policy update sendiri, dan view admin dihitung per
+  bagian. 32 baris progres lama disalin menjadi 108 baris bagian (semua bagian modul
+  dianggap selesai) sebelum data lama dihapus. Cadangan JSON sebelum migrasi ada di
+  `/tmp/opencode/backup/` (bukan di repo).
+- **Materi**: layar gambaran modul + satu bagian per layar, penanda "Bagian x dari y",
+  tombol Selesai & Lanjut, pilihan bagian lain, pop-up akhir. Progres per bagian,
+  waktu terakhir dibaca, modul selesai bila semua bagian selesai. `GarisLangkah`
+  diperbaiki agar tidak memanjang (tinggi garis diukur dari tinggi teks).
+- **Kuis**: satu pernyataan per layar, strip 1–14, Sebelumnya/Selanjutnya, peringatan
+  soal belum dijawab, lembar konfirmasi selesai. Hasil menampilkan "Lihat Jawaban
+  Saya", "Ulangi Kuis", dan "Unduh PDF"; riwayat punya unduh PDF per pengerjaan.
+- **Auth**: Google Sign-In native (Credential Manager) memakai web client yang
+  diaktifkan di Supabase; akun Google baru diarahkan ke layar persetujuan data.
+  Lupa kata sandi mandiri lewat `pakar://auth-callback` dan layar kata sandi baru.
+  "Hubungi peneliti" dihapus dari semua layar.
+- **Konten**: 13 rujukan seperti APK lama + pencarian, lembar info gen
+  BRCA1/BRCA2/TP53, akordeon 7 tanda/gejala.
+- **Ekspor**: PDF A4 dua halaman (7+7 pernyataan, jawaban, kunci, nilai) dan simpan
+  ke Downloads/PAKAR (Android 10+). Menu "Bagikan aplikasi" (APK, Drive/folder,
+  Unduhan, pesan teks).
+- **Supabase Auth**: provider Google aktif, `site_url`/redirect `pakar://auth-callback`,
+  `external_google_skip_nonce_check=true`. Template email reset tidak bisa diubah di
+  paket gratis tanpa SMTP; email bawaan tetap berfungsi (batas 2/jam).
+- **Verifikasi**: `testDebugUnitTest` 180 test lulus; `lintDebug` 0 error (38 warning);
+  `assembleDebug` dan `assembleRelease` (unsigned) berhasil. Uji REST langsung ke
+  Supabase untuk signup, profil, progres bagian, trigger waktu selesai, dan RLS lulus.
+- **SHA-1 debug** untuk Google Sign-In: `A0:9B:BC:4C:A1:3F:DA:47:83:52:2E:7F:48:19:AA:93:78:D7:2D:DD`
+  (perlu didaftarkan sebagai Android OAuth client terpisah bila ingin menguji login
+  Google di build debug; build rilis CI memakai SHA-1 rilis yang sudah terdaftar).
+
+### 2026-12-12 (revisi teks modul 1)
+
+- Modul **Kenali Kanker Payudara** dipecah menjadi 4 bagian sesuai kiriman pemilik:
+  1. Apa itu kanker payudara? (4 butir + sitasi Khaerunnisa/Samad)
+  2. Kenali Kondisimu (4 butir + sitasi Samad/Susanti/Xiong)
+  3. Proses terjadinya (4 langkah + catatan stadium 0–IV, sitasi Winarti)
+  4. Dampak terhadap kualitas hidup (teks lama)
+- Lembar info gen tetap memakai teks pemilik; label "Sumber" diubah menjadi
+  "Sitasi" dan ditambah tombol Tutup. Beberapa salah ketik di kiriman
+  ("TP52", "kaker", "Insitute") dikoreksi mengikuti screenshot pemilik.
+- Migration `20261212103000_modul1_empat_bagian.sql` diterapkan ke Supabase:
+  katalog bagian menjadi 16, baris `m1_p2` lama (Dampak) dipindah ke `m1_p4`,
+  dan pasien yang dulu menyelesaikan modul 1 mendapat bagian baru sebagai selesai.
+  Progres sekarang 128 baris (dari 108).
+- Tampilan bagian: bilah atas dua baris ("Bagian x dari y" + judul modul) dan
+  bilah progres di bawahnya, mengikuti screenshot pemilik.
+- `testDebugUnitTest` 180 test lulus.
+
+### 2026-12-12 (revisi teks & struktur modul 2–4)
+
+- **Modul 2 Kenali Kondisimu** sekarang **6 bagian**: faktor risiko, riwayat medis dan
+  hormon, gaya hidup, tanda dan gejala, SADARI, kapan perlu konsultasi.
+- **Modul 3 Perawatan dan Dukungan** sekarang **3 bagian**: jenis pengobatan, jadwal
+  pengobatan dan kontrol rutin, komunikasi dengan tenaga kesehatan (bagian pengantar dihapus).
+- **Modul 4** tetap 4 bagian dengan teks baru; **modul 1** tetap 4 bagian dengan teks
+  bagian 4 diperbarui.
+- Setiap bagian kini punya kartu kepala: ilustrasi, chip label, dan keterangan singkat;
+  daftar bagian di gambaran modul menampilkan ringkasan.
+- Migration `20261212120000_modul2_6_modul3_3.sql` diterapkan: katalog 17 bagian,
+  progres 139 baris; pasien lama yang menyelesaikan modul 2 lama mendapat dua bagian
+  baru sebagai selesai, dan baris modul 3 digeser ke tiga bagian baru.
+- Total progres sekarang **18 bagian** (17 materi + kuis).
+- `testDebugUnitTest` 180 test lulus; audit tata letak tetap 0 masalah.
+
+### 2026-12-12 (P0-3 & P0-4 selesai)
+
+- **P0-3 integritas server** — migration `20261212130000_server_integrity.sql`:
+  - `profiles.consent_given_at` diisi `now()` di server saat insert.
+  - `learning_progress.completed_at` diisi `now()` saat pertama selesai; update tidak
+    boleh menimpa waktu selesai pertama; `last_read_at` selalu waktu server.
+  - `quiz_attempts` dihitung ulang di server dari `answers` (kunci 2, 9, 12 = Salah):
+    `correct_count`, `wrong_count`, `score_percent`, `category`, dan `completed_at`.
+    Uji REST: klien mengirim 14/0/100 + jawaban semua Benar → server menyimpan
+    **11/3/79**. Uji waktu: klien mengirim 2030 → server menyimpan waktu sekarang.
+  - Data lama 13 pengerjaan kuis dicek: 0 mismatch.
+- **P0-4 akun Google/email ganda** — RPC `email_sudah_dipakai(email)` (security
+  definer, hanya authenticated) dan panggilan dari `AuthRepository.masukGoogle()`:
+  bila ada user lain dengan email sama, sesi Google dibuang dan aplikasi menampilkan
+  “Email ini sudah terdaftar. Masuk dengan email dan kata sandi.” Tidak ada profil
+  pasien baru yang dibuat. Uji REST: email sendiri → false, email user lain → true.
+  Unit test untuk kasus ini ditambahkan.
+- Catatan: ini mencegah pasien ganda di rekap; bukan menggabungkan identitas Google
+  ke akun email lama. Penggabungan penuh perlu manual linking/Admin API bila nanti
+  diminta.
+
+### 2026-12-12 (perbaikan PDF)
+
+- PDF hasil kuis sebelumnya memakai font kustom Fraunces/Plus Jakarta Sans lewat
+  `PdfDocument`; di beberapa penampil PDF spasi antarkata hilang dan pengkodean teks
+  rusak (contoh "LaporanHasil", "Alig￾t Motio￾R"). PDF sekarang memakai font sistem
+  (serif/sans) agar spasi dan pengkodean teks stabil; font kustom tetap dipakai di UI.
+- `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease` lulus.

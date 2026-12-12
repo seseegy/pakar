@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PAKAR</string>
+    <string name="app_full_name">Platform Aplikasi Kanker</string>
+    <string name="google_web_client_id" translatable="false">262267053168-7mhljttt1m4hn3p5cfuv30tupuplhtfs.apps.googleusercontent.com</string>
+</resources>
