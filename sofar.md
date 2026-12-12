@@ -1090,3 +1090,14 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
 - Uji: MateriTest menjaga 18 section_id dan teks modul 1 ke dokumen
   revisi Udin, ProgresTest persen per empat, golden baru keempat bagian
   modul 1. Verifikasi CI dan pembacaan golden menyusul di run ini.
+- **Modul 1 empat bagian terverifikasi 2026-12-12:** commit `08d276b` +
+  perbaikan anotasi tes `08837c6`; CI branch `muse` run 48957828000 sukses
+  setelah satu rerun (Maven Central 429 sesaat, bukan kode). Golden dibaca
+  dan dinilai terhadap konteks tangkapan layar pemilik: keempat bagian
+  (Bagian 1–4 dari 4, judul modul, bilah progres, chip Ilustrasi Medis 3D +
+  keterangan di bagian 1 dan 3, kartu butir/langkah, pil Sitasi di dalam
+  kartu, Pilihan Lain, Kembali/Selesai & Lanjut, Selesai di bagian 4) dan
+  lembar gen (judul, butir bersitasi, kotak Catatan, pil Sitasi, Tutup
+  penuh) tampil rapi tanpa teks terpotong, konsisten desain premium.
+  Berikutnya R4 bagian kedua: login Google. Migration modul 1 dan uji HP
+  tetap penunggu (flaky butir 57).
