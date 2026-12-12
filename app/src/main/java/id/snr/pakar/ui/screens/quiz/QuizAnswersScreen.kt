@@ -2,6 +2,8 @@ package id.snr.pakar.ui.screens.quiz
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -114,6 +116,7 @@ fun QuizAnswersKonten(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun KartuJawaban(soal: Soal, jawaban: Boolean?, modifier: Modifier = Modifier) {
     val tepat = jawaban != null && jawaban == soal.kunciBenar
@@ -134,7 +137,7 @@ private fun KartuJawaban(soal: Soal, jawaban: Boolean?, modifier: Modifier = Mod
             )
             BoxTepat(tepat)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ChipStatus(
                 teks = "Jawabanmu: ${labelJawaban(jawaban)}",
                 warnaTitik = if (tepat) HijauDaun else Anggur,
