@@ -611,3 +611,15 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   bagian modul 1 contoh lama bisa tampil belum lengkap.
 - Daftar cleanup akun contoh memakai pola alias, bukan alamat persis,
   karena repo publik; alamat persis ada di dashboard Supabase.
+
+### 62. Label Latest GitHub menunjuk v1.1.3, bukan v1.2.0 — Lewati (pemilik)
+
+- v1.1.3 (branch lain, commit `ee5b6e9`) terbit 2026-12-12 19:03 WIB,
+  sesudah v1.2.0 branch `muse` (18:37 WIB), jadi endpoint rilis terbaru
+  GitHub mengembalikan v1.1.3. Siapa pun mengunduh "Latest" mendapat build
+  lama dengan server berbeda; data uji bisa terbelah bila dipasang untuk
+  pengujian revisi.
+- Run ini tidak mengubah rilis/branch lain (batas kerja). Pemilik bisa
+  menandai v1.2.0 sebagai Latest di halaman rilis, atau membiarkannya
+  selama perbandingan dua build masih berjalan, dengan catatan unduhan uji
+  revisi selalu dari tag `v1.2.0`.
