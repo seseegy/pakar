@@ -18,7 +18,6 @@ import androidx.compose.material.icons.automirrored.rounded.Logout
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Badge
 import androidx.compose.material.icons.rounded.Bookmarks
-import androidx.compose.material.icons.rounded.HelpOutline
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
@@ -72,9 +71,6 @@ import java.io.File
 
 /** Teks keluar, disalin dari teks persetujuan (PROJECT.md 7). */
 const val TEKS_KELUAR = "Keluar hanya mengakhiri sesi di HP. Data yang sudah terkirim tetap tersimpan."
-
-/** Kontak peneliti masih placeholder (flaky.md butir 2). */
-const val KONTAK_PENELITI = "[nama peneliti, nomor yang dapat dihubungi]"
 
 class ProfileViewModel(private val c: AppContainer) : ViewModel() {
     val sesi = c.authRepository.sesi
@@ -262,13 +258,6 @@ fun ProfileKonten(
                     ) {
                         LangkahTataCara(Modifier.padding(start = 4.dp, top = 4.dp, bottom = 8.dp))
                     }
-                    BarisMenu(
-                        Icons.Rounded.HelpOutline,
-                        "Hubungi peneliti",
-                        onClick = {},
-                        keterangan = "Lupa kata sandi atau ada kendala? $KONTAK_PENELITI",
-                        panah = false,
-                    )
                 }
 
                 SectionCard(overline = "Tentang", modifier = Modifier.munculBerurutan(4)) {

@@ -139,6 +139,16 @@ class AuthRepository(
     /** Menjalankan [blok] dan membungkus galat menjadi [GalatAkun] (dipakai repository lain). */
     internal suspend fun <T> jalankanAman(blok: suspend () -> T): Result<T> = jalankan(blok)
 
+    /**
+     * Menyimpan kata sandi baru memakai token tautan pemulihan email (revisi R4),
+     * lalu menghapus sesi lokal agar pengguna masuk ulang dengan kata sandi baru
+     * dan sesi akun lain di HP yang sama tidak tertukar.
+     */
+    suspend fun simpanKataSandiBaru(accessToken: String, kataSandiBaru: String): Result<Unit> = jalankan {
+        authApi.gantiKataSandi(accessToken, kataSandiBaru)
+        penyimpanan.hapus()
+    }
+
     /** Mengirim tautan pemulihan kata sandi ke email. */
     suspend fun pulihkanKataSandi(email: String): Result<Unit> = jalankan {
         authApi.pulihkan(email.trim())

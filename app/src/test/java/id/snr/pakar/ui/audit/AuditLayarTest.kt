@@ -67,6 +67,8 @@ import id.snr.pakar.ui.screens.auth.KeadaanLogin
 import id.snr.pakar.ui.screens.auth.KeadaanLupaSandi
 import id.snr.pakar.ui.screens.auth.KeadaanRegister
 import id.snr.pakar.ui.screens.auth.KeadaanSplash
+import id.snr.pakar.ui.screens.auth.KataSandiBaruKonten
+import id.snr.pakar.ui.screens.auth.KeadaanSandiBaru
 import id.snr.pakar.ui.screens.auth.LoginKonten
 import id.snr.pakar.ui.screens.auth.RegisterKonten
 import id.snr.pakar.ui.screens.auth.SplashKonten
@@ -157,6 +159,12 @@ class AuditLayarTest {
             )
         },
         Layar("05_lupa_sandi_terkirim") { ForgotPasswordKonten(KeadaanLupaSandi(email = "siti.aminah.rahmawati@contoh-universitas.ac.id", terkirim = true), {}, {}, {}) },
+        Layar("36_kata_sandi_baru_galat") {
+            KataSandiBaruKonten(
+                KeadaanSandiBaru(baru = "baru", ulang = "baru4", galatBaru = "Kata sandi minimal 6 karakter.", galatUlang = "Kata sandi tidak sama dengan kata sandi baru.", galat = galatKoneksi),
+                tautanSah = true, onBaru = {}, onUlang = {}, onSimpan = {}, onKeMasuk = {}, onLupaSandi = {},
+            )
+        },
         Layar("06_panduan_galat") { GuideKonten(memuat = false, galat = galatKoneksi, onLanjut = {}) },
         Layar("07_beranda", tab = 0) { HomeKonten(namaPanjang, setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), {}, {}) },
         Layar("08_beranda_galat", tab = 0) { HomeKonten("Siti", null, {}, {}, galat = galatKoneksi) },

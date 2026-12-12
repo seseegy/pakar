@@ -1029,3 +1029,30 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   jawaban (jawaban, kunci, Tepat). Tidak ada teks terpotong; konsisten desain
   premium. Berikutnya R4 login Google, hapus hubungi peneliti, reset kata
   sandi membuka aplikasi. Uji HP tetap penunggu pemilik.
+
+### 2026-12-12 — Revisi branch muse: R4 bagian pertama (reset kata sandi, hapus hubungi peneliti, sitasi gen)
+
+- Arahan pemilik 15:42 WIB diterapkan: teks materi tidak disempurnakan sekarang
+  (pemilik aplikasi nanti mengirim teks ringkasan; struktur `domain/Materi.kt`
+  satu tempat agar mudah diganti). Lembar info gen kini memuat baris
+  "Sitasi: National Cancer Institute (2024); MedlinePlus (2020)." dan tombol
+  Tutup seperti aplikasi lama; sitasi disimpan di `Materi.sitasiInfoGen`.
+- Semua teks "Hubungi peneliti" dihapus dari aplikasi (menu Bantuan Profil,
+  catatan Masuk, catatan Ganti kata sandi, pesan galat akun; dibuktikan
+  pencarian kode kosong). Penggantinya fungsi sungguhan: tautan "Lupa kata
+  sandi?" di layar Masuk membuka layar lupa kata sandi yang sebelumnya tidak
+  terjangkau.
+- Reset kata sandi membuka aplikasi: permintaan pemulihan memakai
+  `redirect_to=pakar://reset-password`, manifest mendaftarkan deep link
+  `pakar://reset-password` dan `pakar://auth-callback` (singleTop), parser
+  murni `bacaTautanAuth` membaca token fragment `type=recovery` dan keadaan
+  kedaluwarsa, layar kata sandi baru menyimpan lewat `PUT /auth/v1/user` lalu
+  menghapus sesi lokal agar masuk ulang. Token tautan tidak disimpan ke
+  disk/bundle; rotasi mengambil ulang dari intent.
+- Uji: TautanAuthTest (sah/kedaluwarsa/bukan), MateriTest mengunci sitasi gen,
+  RouteTest 22 route, golden kata sandi baru + kedaluwarsa, audit layar
+  ditambah kata sandi baru galat. Verifikasi CI dan pembacaan golden menyusul.
+  Berikutnya R4 bagian kedua: login Google (Credential Manager + tukar ID
+  token ke Supabase, persetujuan/panduan pasien Google baru, uji penautan
+  email sama). Uji email reset sungguhan dan login Google di HP tetap
+  penunggu pemilik.

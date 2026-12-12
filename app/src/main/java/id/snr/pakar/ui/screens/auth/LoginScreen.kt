@@ -87,6 +87,7 @@ class LoginViewModel(private val repo: AuthRepository) : ViewModel() {
 fun LoginScreen(
     onBerhasil: (Route) -> Unit,
     onDaftar: () -> Unit,
+    onLupaSandi: () -> Unit = {},
 ) {
     val vm = pakarViewModel { LoginViewModel(it.authRepository) }
     LaunchedEffect(vm.keadaan.tujuan) { vm.keadaan.tujuan?.let(onBerhasil) }
@@ -96,6 +97,7 @@ fun LoginScreen(
         onSandi = vm::ubahSandi,
         onMasuk = vm::masuk,
         onDaftar = onDaftar,
+        onLupaSandi = onLupaSandi,
     )
 }
 
@@ -107,6 +109,7 @@ fun LoginKonten(
     onMasuk: () -> Unit,
     onDaftar: () -> Unit,
     modifier: Modifier = Modifier,
+    onLupaSandi: () -> Unit = {},
 ) {
     val fokus = LocalFocusManager.current
     PAKARBackground(modifier) {
@@ -154,13 +157,12 @@ fun LoginKonten(
                         onMasuk()
                     },
                 )
-                // Keputusan pemilik 2026-12-11: "Lupa kata sandi" disembunyikan; pemulihan
-                // dilakukan peneliti lewat dashboard Supabase (flaky.md butir 22).
-                Text(
-                    text = "Lupa kata sandi? Hubungi peneliti untuk mengatur ulang.",
+                // Revisi R4: lupa kata sandi jalan sendiri lewat email; tautan di
+                // email membuka aplikasi ke layar kata sandi baru (deep link).
+                PAKARTextButton(
+                    text = "Lupa kata sandi?",
+                    onClick = onLupaSandi,
                     modifier = Modifier.padding(top = 4.dp),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = AbuHangat,
                 )
             }
             Spacer(Modifier.height(16.dp))

@@ -263,13 +263,13 @@ fun TombolInfoGen(modifier: Modifier = Modifier) {
             sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
             containerColor = PutihKrem,
         ) {
-            LembarInfoGenKonten()
+            LembarInfoGenKonten(onTutup = { tampil = false })
         }
     }
 }
 
 @Composable
-fun LembarInfoGenKonten(modifier: Modifier = Modifier) {
+fun LembarInfoGenKonten(modifier: Modifier = Modifier, onTutup: () -> Unit = {}) {
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -292,6 +292,16 @@ fun LembarInfoGenKonten(modifier: Modifier = Modifier) {
         InfoNote(
             text = "Memiliki mutasi gen tidak berarti pasti terkena kanker payudara. " +
                 "Bicarakan riwayat keluarga dan pilihan pemeriksaan dengan tenaga kesehatan.",
+        )
+        Text(
+            text = "Sitasi: " + Materi.sitasiInfoGen.joinToString("; ") + ".",
+            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+            color = AbuHangat,
+        )
+        PAKARSecondaryButton(
+            text = "Tutup",
+            onClick = onTutup,
+            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

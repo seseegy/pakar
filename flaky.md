@@ -535,3 +535,13 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   sana). PDF hasil gaya lama (A4 dua halaman, tabel pernyataan/jawaban/kunci/
   nilai, tersimpan langsung ke Downloads/PAKAR) adalah lingkup R5 dan belum
   dikerjakan; jangan dianggap selesai dari tombol R3 ini.
+
+### 56. R4 dipecah dua; uji live email/Google penunggu HP — Info
+
+- R4 bagian pertama (reset kata sandi deep link, hapus hubungi peneliti,
+  sitasi gen) dikerjakan lebih dulu; login Google menyusul bagian kedua.
+- Redirect allowlist server sudah memuat pakar://reset-password dan
+  pakar://auth-callback sejak R0, tetapi kirim email reset sungguhan dan
+  membuka tautannya di HP belum teruji di run ini (tidak ada HP/akses email
+  pasien uji). Bila email Supabase bawaan lambat/terbatas, itu batas rate
+  limit proyek gratis, bukan kode aplikasi.

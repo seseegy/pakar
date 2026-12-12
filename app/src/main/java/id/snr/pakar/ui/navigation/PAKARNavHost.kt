@@ -17,6 +17,7 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Quiz
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
@@ -57,7 +58,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import id.snr.pakar.ui.screens.admin.AdminDashboardScreen
 import id.snr.pakar.ui.screens.admin.AdminPatientDetailScreen
+import id.snr.pakar.domain.TautanAuth
 import id.snr.pakar.ui.screens.auth.ForgotPasswordScreen
+import id.snr.pakar.ui.screens.auth.KataSandiBaruScreen
 import id.snr.pakar.ui.screens.auth.LoginScreen
 import id.snr.pakar.ui.screens.auth.RegisterScreen
 import id.snr.pakar.ui.screens.auth.SplashScreen
@@ -97,6 +100,7 @@ private fun arahTab(asal: NavBackStackEntry, tujuan: NavBackStackEntry): Boolean
 fun PAKARNavHost(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
+    tautanAuth: TautanAuth = TautanAuth.Bukan,
 ) {
     val kurangiGerak = LocalKurangiGerak.current
     val keLogin = { navController.bukaBersih(Route.Login.pola) }
@@ -112,12 +116,20 @@ fun PAKARNavHost(
     val bukaModul = { id: Int -> navController.navigate(Route.MaterialDetail.buka(id)) }
     val bukaGantiSandi = { navController.navigate(Route.ChangePassword.pola) { launchSingleTop = true } }
     val rute = entri?.destination?.route
+    // Tautan reset kata sandi dari email membuka layar kata sandi baru (revisi R4),
+    // juga bila aplikasi sedang terbuka. Rotasi tidak mengulang navigasi karena
+    // layar tujuan sudah aktif.
+    LaunchedEffect(tautanAuth) {
+        if (tautanAuth != TautanAuth.Bukan && navController.currentDestination?.route != Route.NewPassword.pola) {
+            navController.bukaBersih(Route.NewPassword.pola)
+        }
+    }
 
     Box(modifier.fillMaxSize()) {
         CompositionLocalProvider(LocalRuangBawah provides if (tabAktif >= 0) TinggiNavigasiBawah else 0.dp) {
             NavHost(
                 navController = navController,
-                startDestination = Route.Splash.pola,
+                startDestination = if (tautanAuth == TautanAuth.Bukan) Route.Splash.pola else Route.NewPassword.pola,
                 enterTransition = {
                     val arah = arahTab(initialState, targetState)
                     when {
@@ -158,6 +170,7 @@ fun PAKARNavHost(
                     LoginScreen(
                         onBerhasil = { navController.bukaBersih(it.pola) },
                         onDaftar = { navController.navigate(Route.Register.pola) { launchSingleTop = true } },
+                        onLupaSandi = { navController.navigate(Route.ForgotPassword.pola) { launchSingleTop = true } },
                     )
                 }
                 composable(Route.Register.pola) {
@@ -168,10 +181,17 @@ fun PAKARNavHost(
                         onMasuk = kembali,
                     )
                 }
-                // Tidak terjangkau dari Login (keputusan pemilik: disembunyikan). Disimpan bila nanti
-                // SMTP dan halaman atur-ulang sandi disiapkan (flaky.md butir 22).
+                // Terjangkau dari Login sejak revisi R4; tautan email membuka
+                // aplikasi lewat deep link pakar://reset-password.
                 composable(Route.ForgotPassword.pola) {
                     ForgotPasswordScreen(onKembali = { if (!navController.popBackStack()) keLogin() })
+                }
+                composable(Route.NewPassword.pola) {
+                    KataSandiBaruScreen(
+                        accessToken = (tautanAuth as? TautanAuth.Pemulihan)?.accessToken,
+                        onKeMasuk = keLogin,
+                        onLupaSandi = { navController.bukaBersih(Route.ForgotPassword.pola) },
+                    )
                 }
 
                 composable(Route.Guide.pola) {

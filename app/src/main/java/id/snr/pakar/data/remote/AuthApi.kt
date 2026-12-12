@@ -3,6 +3,7 @@ package id.snr.pakar.data.remote
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.parameter
 import io.ktor.client.request.post
 import io.ktor.client.request.put
 import io.ktor.client.request.setBody
@@ -36,6 +37,10 @@ class AuthApi(private val http: HttpClient) {
     }
 
     suspend fun pulihkan(email: String) {
-        http.post("auth/v1/recover") { setBody(RecoverRequest(email)) }.pastikanBerhasil()
+        // Tautan email membuka aplikasi (deep link), bukan website (revisi R4).
+        http.post("auth/v1/recover") {
+            parameter("redirect_to", "pakar://reset-password")
+            setBody(RecoverRequest(email))
+        }.pastikanBerhasil()
     }
 }

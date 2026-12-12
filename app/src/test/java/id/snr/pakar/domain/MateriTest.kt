@@ -109,6 +109,11 @@ class MateriTest {
             .filterIsInstance<Blok.Akordeon>().single()
         assertEquals(7, gejala.butir.size)
         assertEquals(3, Materi.infoGen.size)
+        // Sitasi lembar gen paritas aplikasi lama (arahan pemilik 2026-12-12).
+        assertEquals(
+            listOf("National Cancer Institute (2024)", "MedlinePlus (2020)"),
+            Materi.sitasiInfoGen,
+        )
     }
 
     @Test

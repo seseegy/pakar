@@ -117,6 +117,16 @@ class AkunScreenshotTest {
     }
 
     @Test
+    fun kataSandiBaru() = ambil("akun_kata_sandi_baru") {
+        KataSandiBaruKonten(KeadaanSandiBaru(), tautanSah = true, onBaru = kosong, onUlang = kosong, onSimpan = {}, onKeMasuk = {}, onLupaSandi = {})
+    }
+
+    @Test
+    fun kataSandiBaruKedaluwarsa() = ambil("akun_kata_sandi_baru_kedaluwarsa") {
+        KataSandiBaruKonten(KeadaanSandiBaru(), tautanSah = false, onBaru = kosong, onUlang = kosong, onSimpan = {}, onKeMasuk = {}, onLupaSandi = {})
+    }
+
+    @Test
     fun lupaSandiTerkirim() = ambil("akun_lupa_sandi_terkirim") {
         ForgotPasswordKonten(KeadaanLupaSandi(email = "siti@contoh.id", terkirim = true), onEmail = kosong, onKirim = {}, onKembali = {})
     }

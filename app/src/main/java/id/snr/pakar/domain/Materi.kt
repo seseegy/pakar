@@ -475,6 +475,16 @@ object Materi {
         return modul.bagian.getOrNull(i + 1)
     }
 
+    /**
+     * Sitasi lembar info gen (arahan pemilik 2026-12-12, paritas aplikasi lama).
+     * Teks materi akan direvisi pemilik dalam bentuk ringkasan; sitasi ini
+     * diletakkan di satu tempat agar mudah diganti bersama teksnya nanti.
+     */
+    val sitasiInfoGen: List<String> = listOf(
+        "National Cancer Institute (2024)",
+        "MedlinePlus (2020)",
+    )
+
     /** Lembar info gen (paritas aplikasi lama; teks pendamping antarmuka). */
     val infoGen: List<Pair<String, String>> = listOf(
         "BRCA1" to "Gen penekan tumor. Mutasinya meningkatkan risiko kanker " +
