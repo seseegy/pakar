@@ -110,7 +110,7 @@ class AuthRepository(
         if (!sudahSetuju) {
             // Nama Google disimpan di sesi agar layar persetujuan bisa mengisinya,
             // termasuk setelah aplikasi ditutup dan dibuka lagi (Splash).
-            penyimpanan.simpan(sesiBaru.copy(fullName = nama))
+            penyimpanan.simpan(sesiBaru.copy(fullName = nama, authProvider = "google"))
             return@jalankan HasilMasukGoogle.PerluPersetujuan(nama)
         }
         val profil = buatProfilGoogle(sesiBaru, nama ?: throw GalatAkun.ProfilTidakLengkap())
@@ -213,7 +213,7 @@ class AuthRepository(
         }
         if (baru.userId != lama.userId) throw GalatAkun.SesiBerakhir()
         penyimpanan.simpan(
-            baru.copy(fullName = lama.fullName, peran = lama.peran, onboardingCompleted = lama.onboardingCompleted),
+            baru.copy(fullName = lama.fullName, peran = lama.peran, onboardingCompleted = lama.onboardingCompleted, authProvider = lama.authProvider),
         )
         authApi.gantiKataSandi(baru.accessToken, kataSandiBaru)
     }
@@ -279,6 +279,7 @@ class AuthRepository(
             fullName = terkini.fullName,
             peran = terkini.peran,
             onboardingCompleted = terkini.onboardingCompleted,
+            authProvider = terkini.authProvider,
         )
         penyimpanan.simpan(gabung)
         gabung
@@ -341,6 +342,7 @@ class AuthRepository(
                 fullName = profil.fullName,
                 peran = profil.peran,
                 onboardingCompleted = profil.onboardingCompleted,
+                authProvider = profil.authProvider,
             ),
         )
         return profil

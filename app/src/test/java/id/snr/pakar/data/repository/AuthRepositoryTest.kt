@@ -306,6 +306,7 @@ class AuthRepositoryTest {
         }
         val profil = r.selesaikanPersetujuanGoogle("  Siti  ").getOrThrow()
         assertEquals("google", profil.authProvider)
+        assertEquals("google", simpan.ambil()!!.authProvider)
         val isi = permintaan[1].second
         assertTrue(isi.contains("\"auth_provider\":\"google\""))
         assertTrue(isi.contains("\"consent_version\":1"))

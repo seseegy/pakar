@@ -25,6 +25,8 @@ data class Sesi(
     val fullName: String? = null,
     val peran: Peran? = null,
     val onboardingCompleted: Boolean = false,
+    /** "email" atau "google"; pasien Google tidak punya kata sandi aplikasi. */
+    val authProvider: String = "email",
 )
 
 /** Tempat menyimpan sesi. Di aplikasi memakai DataStore; di unit test memakai memori. */
@@ -58,6 +60,7 @@ class SessionManager(context: Context) : PenyimpananSesi {
             fullName = p[NAMA],
             peran = p[PERAN]?.let(Peran::dari),
             onboardingCompleted = p[ONBOARDING] ?: false,
+            authProvider = p[AUTH_PROVIDER] ?: "email",
         )
     }
 
@@ -71,6 +74,7 @@ class SessionManager(context: Context) : PenyimpananSesi {
             if (sesi.fullName != null) p[NAMA] = sesi.fullName else p.remove(NAMA)
             if (sesi.peran != null) p[PERAN] = sesi.peran.nilaiServer else p.remove(PERAN)
             p[ONBOARDING] = sesi.onboardingCompleted
+            p[AUTH_PROVIDER] = sesi.authProvider
         }
     }
 
@@ -87,6 +91,7 @@ class SessionManager(context: Context) : PenyimpananSesi {
         val NAMA = stringPreferencesKey("full_name")
         val PERAN = stringPreferencesKey("role")
         val ONBOARDING = booleanPreferencesKey("onboarding_completed")
+        val AUTH_PROVIDER = stringPreferencesKey("auth_provider")
     }
 }
 

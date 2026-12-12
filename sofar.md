@@ -1244,3 +1244,28 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   Berikutnya R7 APK rilis, uji HP, contoh ciptaan. Angka admin live,
   migration modul 1 live, dan cleanup akun contoh tetap penunggu
   pemilik (flaky butir 57, 61).
+
+### 2026-12-12 — Revisi branch muse: R7 persiapan rilis dimulai
+
+- Sisa flaky butir 58 diperbaiki: sesi kini menyimpan `auth_provider` dari
+  profil (bertahan saat token disegarkan), dan menu Ganti kata sandi di Profil
+  disembunyikan untuk pasien Google yang tidak punya kata sandi aplikasi.
+  Golden baru `profil_google`; tes AuthRepository memastikan sesi pasien Google
+  berprovider `google`.
+- `docs/UJI_MANUAL.md` ditulis ulang mengikuti revisi R2–R6 (Google, reset kata
+  sandi deep link, materi next-next 18 bagian, kuis satu per layar, PDF
+  Unduhan/PAKAR, bagikan aplikasi, sumber 13 + pencarian, admin per bagian/cara
+  masuk, cleanup, rotasi secret, tangkapan layar DJKI). Daftar lama yang masih
+  menyebut hubungi peneliti, materi satu halaman, dan 8 rujukan tidak dipakai lagi.
+- `docs/RILIS.md` diselaraskan: tujuh secret termasuk
+  `PAKAR_GOOGLE_WEB_CLIENT_ID`, CI branch `muse`, dan build revisi memakai versi
+  mulai `1.2.0` karena `1.0.0`/`1.1.x` sudah terbit dari branch lain.
+- Manual contoh ciptaan (`docs/hak-cipta/MANUAL_PENGGUNAAN.md`) diperbarui ke
+  perilaku revisi. Tangkapan layar contoh ciptaan dan PDF draf diperbarui dari
+  golden build final setelah CI hijau; tangkapan HP sungguhan tetap penunggu
+  pemilik untuk DJKI.
+- Berikutnya: verifikasi CI + golden profil Google, perbarui tangkapan layar
+  contoh ciptaan, lalu terbitkan APK rilis branch `muse` versi `1.2.0` lewat
+  workflow Rilis APK dan verifikasi ukuran/tanda tangan/checksum. Uji HP, DJKI,
+  merge main, migration modul 1 live, dan cleanup akun contoh tetap penunggu
+  pemilik (flaky butir 57, 58, 61).

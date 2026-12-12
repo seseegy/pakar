@@ -572,9 +572,8 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   mungkin ditolak Google sampai SHA-1 debug ditambahkan atau memakai APK
   rilis bertanda tangan rilis.
 - Pasien Google tidak punya kata sandi aplikasi; menu Ganti kata sandi di
-  Profil masih tampil untuk mereka dan akan gagal di pemeriksaan kata sandi
-  saat ini. Menyembunyikannya perlu auth_provider di sesi; dicatat, belum
-  dikerjakan di R4.
+  Profil kini disembunyikan untuk mereka (R7: `auth_provider` disimpan di
+  sesi, golden `profil_google`).
 
 ### 59. Bagikan Aplikasi: split APK dan Android lama — Info
 

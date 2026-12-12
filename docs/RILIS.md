@@ -12,7 +12,7 @@ berkas berisi nilai secret. Keystore dan kata sandinya **tidak ada** di repo ini
 ### 0.1 Mengisi secret (sekali saja)
 
 GitHub → repo `pakar` → **Settings → Secrets and variables → Actions → New repository
-secret**. Buat enam secret berikut, nilainya disalin dari berkas yang diserahkan:
+secret**. Buat tujuh secret berikut, nilainya disalin dari berkas yang diserahkan:
 
 | Nama secret | Isi |
 |---|---|
@@ -20,20 +20,26 @@ secret**. Buat enam secret berikut, nilainya disalin dari berkas yang diserahkan
 | `PAKAR_KEYSTORE_PASSWORD` | Kata sandi keystore |
 | `PAKAR_KEY_ALIAS` | `pakar` |
 | `PAKAR_KEY_PASSWORD` | Kata sandi kunci (sama dengan kata sandi keystore) |
-| `SUPABASE_URL` | URL project Supabase |
-| `SUPABASE_ANON_KEY` | Kunci anon Supabase |
+| `SUPABASE_URL` | URL project Supabase pakar-muse |
+| `SUPABASE_ANON_KEY` | Kunci anon/publishable Supabase pakar-muse |
+| `PAKAR_GOOGLE_WEB_CLIENT_ID` | Web Client ID Google (Login Google, revisi R4) |
 
 ### 0.2 Menerbitkan rilis
 
 Pilih salah satu:
 
-- **Dari GitHub:** tab **Actions → Rilis APK → Run workflow**, pilih branch, isi versi
-  (misalnya `1.0.0`), lalu **Run workflow**.
-- **Dari terminal:** `git tag v1.0.0 && git push origin v1.0.0`.
+- **Dari GitHub:** tab **Actions → Rilis APK → Run workflow**, pilih branch `muse`
+  untuk build revisi, isi versi (misalnya `1.2.0`), lalu **Run workflow**.
+- **Dari terminal:** `git tag v1.2.0 && git push origin v1.2.0` (tag menunjuk commit
+  branch `muse`).
+
+Versi `1.0.0` dan `1.1.x` sudah terbit dari branch lain; build revisi branch `muse`
+memakai versi di atasnya (mulai `1.2.0`) agar tidak tertukar dan bisa dipasang di atas
+versi lama. Jangan menerbitkan dua build berbeda dengan nomor versi yang sama.
 
 Workflow (`.github/workflows/rilis.yml`) menjalankan unit test dan lint, membangun APK
-rilis bertanda tangan, memeriksa tanda tangannya, lalu membuat rilis `PAKAR v1.0.0`
-berisi `PAKAR-v1.0.0.apk` dan checksum SHA-256-nya. Kode versi dihitung dari nomor
+rilis bertanda tangan, memeriksa tanda tangannya, lalu membuat rilis `PAKAR v1.2.0`
+berisi `PAKAR-v1.2.0.apk` dan checksum SHA-256-nya. Kode versi dihitung dari nomor
 versi (`1.2.3` → `10203`), sehingga setiap rilis baru bisa dipasang di atas versi lama.
 Bila ada secret yang belum diisi, workflow berhenti dengan pesan nama secret-nya.
 
@@ -43,8 +49,10 @@ periksa daftar pasien di dashboard admin.
 
 ### 0.3 Pemeriksaan otomatis
 
-`.github/workflows/ci.yml` berjalan di setiap push ke `opencode`/`main` dan setiap pull
-request: unit test, lint, dan build debug (tanpa secret).
+`.github/workflows/ci.yml` berjalan di setiap push ke `opencode`/`main`/`muse` dan
+setiap pull request: unit test, lint, dan build debug. Konfigurasi server dan Web
+Client ID Google dibaca dari secret `PAKAR_SUPABASE_URL`, `PAKAR_SUPABASE_ANON_KEY`,
+dan `PAKAR_GOOGLE_WEB_CLIENT_ID`; nilainya tidak ditulis ke repo.
 
 Panduan untuk pemilik (plan.md langkah 8.1 dan 8.2). Keystore adalah "stempel" aplikasi.
 Semua pembaruan PAKAR berikutnya **harus** ditandatangani dengan keystore yang sama;
@@ -89,7 +97,8 @@ export PAKAR_KEY_ALIAS=pakar
 export PAKAR_KEY_PASSWORD=...
 ```
 
-`local.properties` juga harus berisi `sdk.dir`, `supabase.url`, dan `supabase.anonKey`;
+`local.properties` juga harus berisi `sdk.dir`, `supabase.url`, `supabase.anonKey`,
+dan `google.webClientId` (Login Google);
 tanpa dua yang terakhir, aplikasi menampilkan "Aplikasi belum terhubung ke server".
 
 ## 3. Membangun APK rilis

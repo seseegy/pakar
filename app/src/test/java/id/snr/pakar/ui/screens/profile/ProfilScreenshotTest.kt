@@ -65,6 +65,15 @@ class ProfilScreenshotTest {
     @Config(qualifiers = "w411dp-h1700dp-xxhdpi")
     fun profilPenuh() = ambil("profil_penuh") { Profil() }
 
+    /** Pasien Google: menu Ganti kata sandi tidak tampil (tidak punya kata sandi aplikasi). */
+    @Test
+    @Config(qualifiers = "w411dp-h1700dp-xxhdpi")
+    fun profilGoogle() = ambil("profil_google") {
+        CompositionLocalProvider(LocalRuangBawah provides TinggiNavigasiBawah) {
+            ProfileKonten(sesi.copy(authProvider = "google"), false, null, {}, {}, {}, {}, {}, {}, {}, {})
+        }
+    }
+
     @Test
     @Config(qualifiers = "w411dp-h1700dp-xxhdpi")
     fun profilEksporGagal() = ambil("profil_ekspor_galat") {

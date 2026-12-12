@@ -235,7 +235,10 @@ fun ProfileKonten(
 
                 SectionCard(overline = "Akun", modifier = Modifier.munculBerurutan(1)) {
                     BarisMenu(Icons.Rounded.Badge, "Ubah nama", onUbahNama, keterangan = "Perbaiki nama lengkapmu")
-                    BarisMenu(Icons.Rounded.Key, "Ganti kata sandi", onGantiSandi, keterangan = "Buat kata sandi baru untuk masuk")
+                    // Pasien Google tidak punya kata sandi aplikasi (revisi R4/R7).
+                    if (sesi?.authProvider != "google") {
+                        BarisMenu(Icons.Rounded.Key, "Ganti kata sandi", onGantiSandi, keterangan = "Buat kata sandi baru untuk masuk")
+                    }
                 }
 
                 SectionCard(overline = "Riwayat pembelajaran", modifier = Modifier.munculBerurutan(2)) {
