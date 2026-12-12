@@ -105,9 +105,9 @@ fun LoginScreen(
     loading: Boolean,
     errorMessage: String?,
     onLogin: (String, String) -> Unit,
-    successMessage: String? = null,
     onRegister: () -> Unit,
     onForgotPassword: () -> Unit,
+    successMessage: String? = null,
 ) {
     // Formulir tahan rotasi/proses mati (K3); password sengaja tidak
     // disimpan ke saved state agar tidak ikut tertulis di bundle sistem.
