@@ -49,6 +49,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -349,21 +350,18 @@ fun QuizKonten(
                     textAlign = TextAlign.Center,
                 )
             }
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .navigationBarsPadding()
-                    .padding(horizontal = PAKARDimens.TepiLayar)
-                    .padding(top = 8.dp, bottom = 12.dp + LocalRuangBawah.current),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+            // Font sistem besar: dua tombol setengah lebar membuat label meluber,
+            // jadi ditumpuk penuh (audit font 1,3 dan 2,0).
+            val fontBesar = LocalDensity.current.fontScale > 1.15f
+            val tombolSebelumnya: @Composable (Modifier) -> Unit = { m ->
                 PAKARSecondaryButton(
                     text = "Sebelumnya",
                     onClick = { onKeSoal(indeks - 1) },
                     enabled = indeks > 0 && !memuat,
-                    modifier = Modifier.weight(1f),
+                    modifier = m,
                 )
+            }
+            val tombolLanjut: @Composable (Modifier) -> Unit = { m ->
                 PAKARButton(
                     text = if (terakhir) "Selesai Kuis" else "Selanjutnya",
                     onClick = {
@@ -376,8 +374,34 @@ fun QuizKonten(
                     },
                     memuat = memuat,
                     getar = terakhir,
-                    modifier = Modifier.weight(1f),
+                    modifier = m,
                 )
+            }
+            if (fontBesar) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = PAKARDimens.TepiLayar)
+                        .padding(top = 8.dp, bottom = 12.dp + LocalRuangBawah.current),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    tombolLanjut(Modifier.fillMaxWidth())
+                    tombolSebelumnya(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .navigationBarsPadding()
+                        .padding(horizontal = PAKARDimens.TepiLayar)
+                        .padding(top = 8.dp, bottom = 12.dp + LocalRuangBawah.current),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    tombolSebelumnya(Modifier.weight(1f))
+                    tombolLanjut(Modifier.weight(1f))
+                }
             }
         }
     }
@@ -425,7 +449,7 @@ private fun StripNomorSoal(
 ) {
     val keadaan = rememberLazyListState()
     LaunchedEffect(indeksKini) {
-        keadaan.animateScrollToItem(indeksKini)
+        keadaan.animateScrollToItem((indeksKini - 2).coerceAtLeast(0))
     }
     LazyRow(
         state = keadaan,

@@ -10,6 +10,7 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import id.snr.pakar.ui.components.JEDA_TEKAN_LAGI_MILLIS
 import id.snr.pakar.ui.components.TEKS_TEKAN_LAGI
 import id.snr.pakar.ui.components.TekanLagiUntukKeluar
@@ -87,7 +88,7 @@ class TombolKembaliTest {
     fun kuisSudahDiisiMemintaKonfirmasi() {
         var ditinggalkan = 0
         rule.setContent { PAKARTheme(kurangiGerak = true) { QuizScreen({}, {}, onTinggalkan = { ditinggalkan++ }) } }
-        rule.onAllNodesWithText("Benar").onFirst().performClick()
+        rule.onAllNodesWithText("Benar").onFirst().performScrollTo().performClick()
         rule.waitForIdle()
         rule.onNodeWithText("1/14 terjawab").assertExists()
 
