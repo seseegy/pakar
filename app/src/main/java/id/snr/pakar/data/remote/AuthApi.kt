@@ -19,6 +19,12 @@ class AuthApi(private val http: HttpClient) {
             setBody(PasswordGrantRequest(email, kataSandi))
         }.pastikanBerhasil().body()
 
+    /** Masuk dengan ID token Google dari Credential Manager (revisi R4). */
+    suspend fun masukGoogle(idToken: String): AuthSessionDto =
+        http.post("auth/v1/token?grant_type=id_token") {
+            setBody(IdTokenGrantRequest(idToken = idToken))
+        }.pastikanBerhasil().body()
+
     suspend fun segarkan(refreshToken: String): AuthSessionDto =
         http.post("auth/v1/token?grant_type=refresh_token") {
             setBody(RefreshGrantRequest(refreshToken))

@@ -112,6 +112,15 @@ class AkunScreenshotTest {
     }
 
     @Test
+    @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
+    fun persetujuanGoogle() = ambil("akun_persetujuan_google") {
+        PersetujuanGoogleKonten(
+            KeadaanPersetujuanGoogle(nama = "Siti Aminah"),
+            onNama = kosong, onSetuju = {}, onLanjut = {}, onBatal = {},
+        )
+    }
+
+    @Test
     fun lupaSandi() = ambil("akun_lupa_sandi") {
         ForgotPasswordKonten(KeadaanLupaSandi(), onEmail = kosong, onKirim = {}, onKembali = {})
     }

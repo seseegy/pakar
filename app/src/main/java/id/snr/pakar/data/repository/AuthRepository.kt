@@ -66,6 +66,91 @@ class AuthRepository(
         simpanProfil(sesiBaru, profil)
     }
 
+    /** Hasil masuk Google: profil lengkap, atau pasien baru yang wajib menyetujui dulu. */
+    sealed interface HasilMasukGoogle {
+        data class Lengkap(val profil: Profile) : HasilMasukGoogle
+        data class PerluPersetujuan(val namaDariGoogle: String?) : HasilMasukGoogle
+    }
+
+    /**
+     * Masuk dengan ID token Google (revisi R4). Profil yang sudah ada dipakai apa
+     * adanya, jadi email yang sama dengan akun email+kata sandi tidak menjadi dua
+     * pasien selama server menautkan identitasnya ke pengguna yang sama. Pasien
+     * Google baru TIDAK dibuatkan profil sebelum menyetujui penggunaan data:
+     * [sudahSetuju] hanya benar bila kotak persetujuan di layar Daftar sudah
+     * dicentang; dari layar Masuk hasilnya [HasilMasukGoogle.PerluPersetujuan].
+     * Peran admin tidak bisa didapat dari Login Google.
+     */
+    suspend fun masukGoogle(
+        idToken: String,
+        namaDariGoogle: String? = null,
+        sudahSetuju: Boolean = false,
+    ): Result<HasilMasukGoogle> = jalankan {
+        val sesiAuth = try {
+            authApi.masukGoogle(idToken)
+        } catch (e: ApiException) {
+            // Galat token Google bukan galat email/kata sandi; jangan diterjemahkan keliru.
+            if (e.status in 400..499) {
+                throw GalatAkun.Ditolak("Masuk dengan Google gagal. Coba lagi, atau masuk dengan email.")
+            }
+            throw e
+        }
+        val sesiBaru = sesiDari(sesiAuth)
+        penyimpanan.simpan(sesiBaru)
+        val ada = restApi.ambilProfil(sesiBaru.accessToken, sesiBaru.userId)
+        if (ada != null) {
+            if (Peran.dari(ada.role) == Peran.ADMIN) {
+                penyimpanan.hapus()
+                throw GalatAkun.Ditolak("Akun admin masuk dengan email dan kata sandi.")
+            }
+            return@jalankan HasilMasukGoogle.Lengkap(simpanProfil(sesiBaru, ada))
+        }
+        val nama = namaDariGoogle?.trim()?.takeIf { it.isNotEmpty() }
+            ?: metadataTerakhir?.nama?.trim()?.takeIf { it.isNotEmpty() }
+        if (!sudahSetuju) {
+            // Nama Google disimpan di sesi agar layar persetujuan bisa mengisinya,
+            // termasuk setelah aplikasi ditutup dan dibuka lagi (Splash).
+            penyimpanan.simpan(sesiBaru.copy(fullName = nama))
+            return@jalankan HasilMasukGoogle.PerluPersetujuan(nama)
+        }
+        val profil = buatProfilGoogle(sesiBaru, nama ?: throw GalatAkun.ProfilTidakLengkap())
+        HasilMasukGoogle.Lengkap(simpanProfil(sesiBaru, profil))
+    }
+
+    /**
+     * Membuat profil pasien Google setelah persetujuan dicentang di layar
+     * persetujuan (revisi R4). Idempoten: profil yang sudah ada dikembalikan.
+     */
+    suspend fun selesaikanPersetujuanGoogle(namaLengkap: String): Result<Profile> = jalankan {
+        val nama = namaLengkap.trim()
+        val s = penyimpanan.ambil() ?: throw GalatAkun.SesiBerakhir()
+        val profil = denganToken { token ->
+            val sesi = s.copy(accessToken = token)
+            restApi.ambilProfil(token, s.userId) ?: buatProfilGoogle(sesi, nama)
+        }
+        if (Peran.dari(profil.role) == Peran.ADMIN) {
+            penyimpanan.hapus()
+            throw GalatAkun.Ditolak("Akun admin masuk dengan email dan kata sandi.")
+        }
+        simpanProfil(s, profil)
+    }
+
+    private suspend fun buatProfilGoogle(s: Sesi, nama: String): ProfileDto {
+        val dto = ProfileInsertDto(
+            id = s.userId,
+            fullName = nama,
+            consentGivenAt = Formatters.isoUtc(jamMillis()),
+            authProvider = "google",
+        )
+        return runCatching { restApi.buatProfil(s.accessToken, dto) }.getOrElse { e ->
+            if (e is ApiException && e.status == 409) {
+                restApi.ambilProfil(s.accessToken, s.userId) ?: throw e
+            } else {
+                throw e
+            }
+        }
+    }
+
     /** Masuk dengan email dan kata sandi, lalu membaca profil dan peran. */
     suspend fun masuk(email: String, kataSandi: String): Result<Profile> = jalankan {
         val sesiBaru = sesiDari(authApi.masuk(email.trim(), kataSandi))
@@ -205,10 +290,13 @@ class AuthRepository(
      */
     private suspend fun ambilAtauLengkapiProfil(s: Sesi): ProfileDto {
         restApi.ambilProfil(s.accessToken, s.userId)?.let { return it }
-        val meta = metadataTerakhir ?: throw GalatAkun.ProfilTidakLengkap()
-        if (meta.userId != s.userId || meta.nama.isNullOrBlank() || meta.waktuSetuju.isNullOrBlank()) {
-            throw GalatAkun.ProfilTidakLengkap()
+        val meta = metadataTerakhir
+        // Akun Google baru (atau sesi setelah aplikasi dibuka lagi) belum punya
+        // persetujuan: arahkan ke layar persetujuan, sesi jangan dihapus.
+        if (meta == null || meta.userId != s.userId || meta.waktuSetuju.isNullOrBlank()) {
+            throw GalatAkun.PerluPersetujuan()
         }
+        if (meta.nama.isNullOrBlank()) throw GalatAkun.ProfilTidakLengkap()
         return restApi.buatProfil(s.accessToken, ProfileInsertDto(s.userId, meta.nama, meta.waktuSetuju))
     }
 
@@ -224,7 +312,8 @@ class AuthRepository(
         val meta = user.userMetadata
         metadataTerakhir = Metadata(
             userId = user.id,
-            nama = (meta?.get("full_name") as? JsonPrimitive)?.contentOrNull,
+            nama = (meta?.get("full_name") as? JsonPrimitive)?.contentOrNull
+                ?: (meta?.get("name") as? JsonPrimitive)?.contentOrNull,
             waktuSetuju = (meta?.get("consent_given_at") as? JsonPrimitive)?.contentOrNull,
         )
         val kedaluwarsa = dto.expiresAt ?: (detikSekarang() + (dto.expiresIn ?: 3600L))
@@ -244,6 +333,7 @@ class AuthRepository(
             peran = Peran.dari(dto.role),
             onboardingCompleted = dto.onboardingCompleted,
             consentGivenAt = dto.consentGivenAt,
+            authProvider = dto.authProvider,
         )
         val terkini = penyimpanan.ambil() ?: s
         penyimpanan.simpan(

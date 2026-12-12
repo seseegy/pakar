@@ -31,6 +31,13 @@ data class RefreshGrantRequest(@SerialName("refresh_token") val refreshToken: St
 @Serializable
 data class RecoverRequest(val email: String)
 
+/** Tukar ID token Google menjadi sesi Supabase (grant_type=id_token, revisi R4). */
+@Serializable
+data class IdTokenGrantRequest(
+    val provider: String = "google",
+    @SerialName("id_token") val idToken: String,
+)
+
 /** Isi PUT /auth/v1/user untuk mengganti kata sandi pengguna yang sedang masuk. */
 @Serializable
 data class UpdatePasswordRequest(val password: String)
@@ -79,6 +86,8 @@ data class ProfileDto(
     @SerialName("onboarding_completed") val onboardingCompleted: Boolean = false,
     @SerialName("consent_given_at") val consentGivenAt: String? = null,
     @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("auth_provider") val authProvider: String = "email",
+    @SerialName("consent_version") val consentVersion: Int = 1,
 )
 
 /** Hanya kolom yang boleh ditulis pasien (lihat migration: grant insert). */
@@ -87,6 +96,9 @@ data class ProfileInsertDto(
     val id: String,
     @SerialName("full_name") val fullName: String,
     @SerialName("consent_given_at") val consentGivenAt: String?,
+    @SerialName("consent_version") val consentVersion: Int = 1,
+    /** "email" atau "google" (migration revisi R0); untuk rekap, bukan penentu peran. */
+    @SerialName("auth_provider") val authProvider: String = "email",
 )
 
 @Serializable

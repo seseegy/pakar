@@ -36,6 +36,7 @@ jobs:
         env:
           PAKAR_SUPABASE_URL: ${{ secrets.PAKAR_SUPABASE_URL }}
           PAKAR_SUPABASE_ANON_KEY: ${{ secrets.PAKAR_SUPABASE_ANON_KEY }}
+          PAKAR_GOOGLE_WEB_CLIENT_ID: ${{ secrets.PAKAR_GOOGLE_WEB_CLIENT_ID }}
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
 
       - name: Simpan golden Roborazzi

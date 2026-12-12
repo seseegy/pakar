@@ -97,6 +97,7 @@ class SplashViewModel(
             onSuccess = { Result.success(Route.tujuanSetelahMasuk(it)) },
             onFailure = {
                 when (it) {
+                    is GalatAkun.PerluPersetujuan -> Result.success(Route.Consent)
                     is GalatAkun.SesiBerakhir, is GalatAkun.ProfilTidakLengkap -> Result.success(Route.Login)
                     else -> Result.failure(it)
                 }

@@ -1,6 +1,8 @@
 package id.snr.pakar.ui.screens.auth
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -54,6 +56,7 @@ data class KeadaanLogin(
     val galatSandi: String? = null,
     val galat: String? = null,
     val memuat: Boolean = false,
+    val memuatGoogle: Boolean = false,
     val tujuan: Route? = null,
 )
 
@@ -80,6 +83,37 @@ class LoginViewModel(private val repo: AuthRepository) : ViewModel() {
             )
         }
     }
+
+    /** ID token Google dari Credential Manager ditukar ke sesi Supabase (revisi R4). */
+    fun masukGoogle(idToken: String, nama: String?) {
+        if (keadaan.memuat || keadaan.memuatGoogle) return
+        keadaan = keadaan.copy(memuatGoogle = true, galat = null)
+        viewModelScope.launch {
+            repo.masukGoogle(idToken, nama).fold(
+                onSuccess = { hasil ->
+                    keadaan = keadaan.copy(
+                        memuatGoogle = false,
+                        tujuan = when (hasil) {
+                            is AuthRepository.HasilMasukGoogle.Lengkap ->
+                                Route.tujuanSetelahMasuk(hasil.profil)
+                            // Pasien Google baru wajib menyetujui data dulu.
+                            is AuthRepository.HasilMasukGoogle.PerluPersetujuan -> Route.Consent
+                        },
+                    )
+                },
+                onFailure = {
+                    keadaan = keadaan.copy(
+                        memuatGoogle = false,
+                        galat = (it as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan,
+                    )
+                },
+            )
+        }
+    }
+
+    fun galatGoogle(pesan: String) {
+        keadaan = keadaan.copy(memuatGoogle = false, galat = pesan)
+    }
 }
 
 /** Layar Masuk (plan.md 4.6): email, kata sandi, tombol Masuk, tautan Daftar. */
@@ -90,6 +124,8 @@ fun LoginScreen(
     onLupaSandi: () -> Unit = {},
 ) {
     val vm = pakarViewModel { LoginViewModel(it.authRepository) }
+    val konteks = androidx.compose.ui.platform.LocalContext.current
+    val lingkup = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(vm.keadaan.tujuan) { vm.keadaan.tujuan?.let(onBerhasil) }
     LoginKonten(
         keadaan = vm.keadaan,
@@ -98,6 +134,15 @@ fun LoginScreen(
         onMasuk = vm::masuk,
         onDaftar = onDaftar,
         onLupaSandi = onLupaSandi,
+        onGoogle = {
+            lingkup.launch {
+                when (val hasil = pilihAkunGoogle(konteks)) {
+                    is HasilPilihGoogle.Berhasil -> vm.masukGoogle(hasil.idToken, hasil.nama)
+                    HasilPilihGoogle.Dibatalkan -> Unit
+                    is HasilPilihGoogle.Gagal -> vm.galatGoogle(hasil.pesan)
+                }
+            }
+        },
     )
 }
 
@@ -110,6 +155,7 @@ fun LoginKonten(
     onDaftar: () -> Unit,
     modifier: Modifier = Modifier,
     onLupaSandi: () -> Unit = {},
+    onGoogle: () -> Unit = {},
 ) {
     val fokus = LocalFocusManager.current
     PAKARBackground(modifier) {
@@ -172,6 +218,24 @@ fun LoginKonten(
                 modifier = Modifier.munculBerurutan(4),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
+                TombolGoogle(
+                    text = "Masuk dengan Google",
+                    onClick = {
+                        fokus.clearFocus()
+                        onGoogle()
+                    },
+                    enabled = !keadaan.memuat,
+                    memuat = keadaan.memuatGoogle,
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Box(Modifier.weight(1f).height(1.dp).background(AbuHangat.copy(alpha = 0.35f)))
+                    Text("atau", style = MaterialTheme.typography.bodySmall, color = AbuHangat)
+                    Box(Modifier.weight(1f).height(1.dp).background(AbuHangat.copy(alpha = 0.35f)))
+                }
                 PAKARButton(
                     text = "Masuk",
                     onClick = {

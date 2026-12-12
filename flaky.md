@@ -556,3 +556,22 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   baru yang menandai bagian `m1-mengapa-penting`/`m1-proses-terjadinya`
   akan ditolak batasan server lama; jalankan SQL itu di proyek pakar-muse
   sebelum APK ini dipakai pasien contoh.
+
+### 58. Login Google: konfigurasi build dan uji live — Lewati (pemilik/HP)
+
+- Kode R4 login Google selesai, tetapi Web Client ID tidak ditulis di repo
+  (keputusan konfigurasi): pemilik perlu mengisi secret GitHub
+  `PAKAR_GOOGLE_WEB_CLIENT_ID` (CI + rilis) dan `google.webClientId` di
+  local.properties. Tanpa itu tombol Google menampilkan pesan belum
+  dikonfigurasi, bukan gagal diam-diam.
+- Belum teruji di HP sungguhan: memilih akun Google, pasien baru melewati
+  persetujuan + panduan, dan penautan identitas email sama (akun email+kata
+  sandi lalu Google email sama harus tetap satu pasien; kode memakai profil
+  yang ada, tetapi penautan di sisi server hanya terbukti live). SHA-1 debug
+  juga belum didaftarkan ke kredensial Android Google, jadi APK debug CI
+  mungkin ditolak Google sampai SHA-1 debug ditambahkan atau memakai APK
+  rilis bertanda tangan rilis.
+- Pasien Google tidak punya kata sandi aplikasi; menu Ganti kata sandi di
+  Profil masih tampil untuk mereka dan akan gagal di pemeriksaan kata sandi
+  saat ini. Menyembunyikannya perlu auth_provider di sesi; dicatat, belum
+  dikerjakan di R4.

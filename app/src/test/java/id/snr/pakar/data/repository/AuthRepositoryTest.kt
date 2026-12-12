@@ -262,4 +262,106 @@ class AuthRepositoryTest {
         val galat = r.gantiKataSandi("lama123", "lama123").exceptionOrNull() as GalatAkun
         assertEquals("Kata sandi baru harus berbeda dari kata sandi saat ini.", galat.pesan)
     }
+
+    // ---- Login Google (revisi R4) ----
+
+    private fun profilGoogleJson(role: String = "patient") =
+        """[{"id":"u1","full_name":"Siti","role":"$role","onboarding_completed":false,"consent_given_at":"2027-01-15T08:00:00Z","auth_provider":"google","consent_version":1}]"""
+
+    @Test
+    fun googleBaruPerluPersetujuanDanProfilBelumDibuat() = runBlocking {
+        val simpan = PenyimpananSesiMemori()
+        val r = repo(simpan) { req ->
+            when (req.url.encodedPath) {
+                "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson(nama = "Siti", setuju = null))
+                "/rest/v1/profiles" -> jawab(HttpStatusCode.OK, "[]")
+                else -> error("tak terduga ${req.url}")
+            }
+        }
+        val hasil = r.masukGoogle("token-google", "Siti").getOrThrow()
+        assertTrue(hasil is AuthRepository.HasilMasukGoogle.PerluPersetujuan)
+        assertTrue(permintaan[0].first.endsWith("grant_type=id_token"))
+        assertTrue(permintaan[0].second.contains("\"provider\":\"google\""))
+        assertTrue(permintaan[0].second.contains("\"id_token\":\"token-google\""))
+        // Hanya membaca profil; belum ada pembuatan profil sebelum persetujuan.
+        assertEquals(2, permintaan.size)
+        assertEquals("Siti", simpan.ambil()!!.fullName)
+    }
+
+    @Test
+    fun persetujuanGoogleMembuatProfilDenganProviderGoogle() = runBlocking {
+        val simpan = PenyimpananSesiMemori(
+            Sesi("akses-1", "segar-1", 1_800_003_600, "u1", "siti@contoh.id", fullName = "Siti"),
+        )
+        var baca = 0
+        val r = repo(simpan) { req ->
+            when (req.url.encodedPath) {
+                "/rest/v1/profiles" -> if (baca++ == 0) jawab(HttpStatusCode.OK, "[]")
+                    else jawab(HttpStatusCode.Created, profilGoogleJson())
+                else -> error("tak terduga ${req.url}")
+            }
+        }
+        val profil = r.selesaikanPersetujuanGoogle("  Siti  ").getOrThrow()
+        assertEquals("google", profil.authProvider)
+        val isi = permintaan[1].second
+        assertTrue(isi.contains("\"auth_provider\":\"google\""))
+        assertTrue(isi.contains("\"consent_version\":1"))
+        assertTrue(isi.contains("\"consent_given_at\":\"2027-01-15T08:00:00Z\""))
+        assertTrue("role tidak boleh dikirim", !isi.contains("role"))
+    }
+
+    @Test
+    fun googleEmailSamaMemakaiProfilYangAda() = runBlocking {
+        val r = repo { req ->
+            when (req.url.encodedPath) {
+                "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson())
+                "/rest/v1/profiles" -> jawab(HttpStatusCode.OK, profilJson())
+                else -> error("tak terduga ${req.url}")
+            }
+        }
+        val hasil = r.masukGoogle("token-google", "Siti").getOrThrow()
+        assertTrue(hasil is AuthRepository.HasilMasukGoogle.Lengkap)
+        // Tidak ada profil kedua yang dibuat untuk email yang sama.
+        assertEquals(2, permintaan.size)
+    }
+
+    @Test
+    fun googleSudahSetujuDiDaftarLangsungMembuatProfil() = runBlocking {
+        var baca = 0
+        val r = repo { req ->
+            when (req.url.encodedPath) {
+                "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson(nama = "Siti", setuju = null))
+                "/rest/v1/profiles" -> if (baca++ == 0) jawab(HttpStatusCode.OK, "[]")
+                    else jawab(HttpStatusCode.Created, profilGoogleJson())
+                else -> error("tak terduga ${req.url}")
+            }
+        }
+        val hasil = r.masukGoogle("token-google", "Siti", sudahSetuju = true).getOrThrow()
+        assertTrue(hasil is AuthRepository.HasilMasukGoogle.Lengkap)
+        assertTrue(permintaan[2].second.contains("\"auth_provider\":\"google\""))
+    }
+
+    @Test
+    fun adminTidakBisaMasukDenganGoogle() = runBlocking {
+        val simpan = PenyimpananSesiMemori()
+        val r = repo(simpan) { req ->
+            when (req.url.encodedPath) {
+                "/auth/v1/token" -> jawab(HttpStatusCode.OK, sesiJson())
+                "/rest/v1/profiles" -> jawab(HttpStatusCode.OK, profilJson(role = "admin"))
+                else -> error("tak terduga ${req.url}")
+            }
+        }
+        val galat = r.masukGoogle("token-google", "Admin").exceptionOrNull() as GalatAkun
+        assertEquals("Akun admin masuk dengan email dan kata sandi.", galat.pesan)
+        assertNull(simpan.ambil())
+    }
+
+    @Test
+    fun tokenGoogleDitolakMemberiPesanGoogle() = runBlocking {
+        val r = repo {
+            jawab(HttpStatusCode.BadRequest, """{"code":400,"error_code":"validation_failed","msg":"Failed to verify ID token"}""")
+        }
+        val galat = r.masukGoogle("token-rusak", "Siti").exceptionOrNull() as GalatAkun
+        assertEquals("Masuk dengan Google gagal. Coba lagi, atau masuk dengan email.", galat.pesan)
+    }
 }

@@ -48,6 +48,9 @@ android {
 
         buildConfigField("String", "SUPABASE_URL", (System.getenv("PAKAR_SUPABASE_URL")?.takeIf { it.isNotBlank() } ?: lokal.getProperty("supabase.url", "")).sebagaiLiteral())
         buildConfigField("String", "SUPABASE_ANON_KEY", (System.getenv("PAKAR_SUPABASE_ANON_KEY")?.takeIf { it.isNotBlank() } ?: lokal.getProperty("supabase.anonKey", "")).sebagaiLiteral())
+        // Web Client ID Google (revisi R4): nilai konfigurasi, tidak ditulis di repo.
+        // Diisi lewat env PAKAR_GOOGLE_WEB_CLIENT_ID (CI) atau google.webClientId (local.properties).
+        buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", (System.getenv("PAKAR_GOOGLE_WEB_CLIENT_ID")?.takeIf { it.isNotBlank() } ?: lokal.getProperty("google.webClientId", "")).sebagaiLiteral())
     }
 
     signingConfigs {
@@ -108,6 +111,9 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.okhttp)
     // Mesin HTTP OkHttp: mendukung PATCH di semua platform (HttpURLConnection di JVM tidak).

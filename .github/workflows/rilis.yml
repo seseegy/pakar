@@ -68,17 +68,18 @@ jobs:
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          PAKAR_GOOGLE_WEB_CLIENT_ID: ${{ secrets.PAKAR_GOOGLE_WEB_CLIENT_ID }}
           PAKAR_KEYSTORE_BASE64: ${{ secrets.PAKAR_KEYSTORE_BASE64 }}
           PAKAR_KEYSTORE_PASSWORD: ${{ secrets.PAKAR_KEYSTORE_PASSWORD }}
           PAKAR_KEY_ALIAS: ${{ secrets.PAKAR_KEY_ALIAS }}
           PAKAR_KEY_PASSWORD: ${{ secrets.PAKAR_KEY_PASSWORD }}
         run: |
           kurang=0
-          for n in SUPABASE_URL SUPABASE_ANON_KEY PAKAR_KEYSTORE_BASE64 PAKAR_KEYSTORE_PASSWORD PAKAR_KEY_ALIAS PAKAR_KEY_PASSWORD; do
+          for n in SUPABASE_URL SUPABASE_ANON_KEY PAKAR_GOOGLE_WEB_CLIENT_ID PAKAR_KEYSTORE_BASE64 PAKAR_KEYSTORE_PASSWORD PAKAR_KEY_ALIAS PAKAR_KEY_PASSWORD; do
             if [ -z "${!n}" ]; then echo "::error::Secret $n belum diisi. Lihat docs/RILIS.md."; kurang=1; fi
           done
           [ "$kurang" = 0 ] || exit 1
-          printf 'supabase.url=%s\nsupabase.anonKey=%s\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" > local.properties
+          printf 'supabase.url=%s\nsupabase.anonKey=%s\ngoogle.webClientId=%s\n' "$SUPABASE_URL" "$SUPABASE_ANON_KEY" "$PAKAR_GOOGLE_WEB_CLIENT_ID" > local.properties
           printf '%s' "$PAKAR_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/pakar-rilis.jks"
 
       - name: Unit test, lint, build rilis

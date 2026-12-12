@@ -62,6 +62,7 @@ import id.snr.pakar.domain.TautanAuth
 import id.snr.pakar.ui.screens.auth.ForgotPasswordScreen
 import id.snr.pakar.ui.screens.auth.KataSandiBaruScreen
 import id.snr.pakar.ui.screens.auth.LoginScreen
+import id.snr.pakar.ui.screens.auth.PersetujuanGoogleScreen
 import id.snr.pakar.ui.screens.auth.RegisterScreen
 import id.snr.pakar.ui.screens.auth.SplashScreen
 import id.snr.pakar.ui.theme.LocalKurangiGerak
@@ -179,6 +180,13 @@ fun PAKARNavHost(
                         onBerhasil = { navController.bukaBersih(it.pola) },
                         onKembali = kembali,
                         onMasuk = kembali,
+                    )
+                }
+                // Pasien Google baru: persetujuan dulu, baru profil dibuat (revisi R4).
+                composable(Route.Consent.pola) {
+                    PersetujuanGoogleScreen(
+                        onBerhasil = { navController.bukaBersih(it.pola) },
+                        onKeluar = keLogin,
                     )
                 }
                 // Terjangkau dari Login sejak revisi R4; tautan email membuka

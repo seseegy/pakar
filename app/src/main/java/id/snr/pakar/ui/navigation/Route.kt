@@ -14,6 +14,7 @@ sealed class Route(val pola: String, val judul: String) {
     data object Register : Route("register", "Daftar")
     data object ForgotPassword : Route("forgot_password", "Lupa kata sandi")
     data object NewPassword : Route("reset_password", "Kata sandi baru")
+    data object Consent : Route("consent", "Persetujuan data")
 
     // Pasien
     data object Guide : Route("guide", "Tata cara penggunaan")
@@ -62,7 +63,7 @@ sealed class Route(val pola: String, val judul: String) {
         /** Semua layar, untuk pendaftaran di NavHost dan pengujian. */
         val semua: List<Route> by lazy {
             listOf(
-                Splash, Login, Register, ForgotPassword, NewPassword,
+                Splash, Login, Register, ForgotPassword, NewPassword, Consent,
                 Guide, Home, MaterialList, MaterialDetail, MaterialSection,
                 Quiz, QuizResult, QuizHistory, QuizAnswers,
                 Progress, Profile, About, Sources, EditName, ChangePassword,

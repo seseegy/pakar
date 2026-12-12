@@ -69,7 +69,9 @@ import id.snr.pakar.ui.screens.auth.KeadaanRegister
 import id.snr.pakar.ui.screens.auth.KeadaanSplash
 import id.snr.pakar.ui.screens.auth.KataSandiBaruKonten
 import id.snr.pakar.ui.screens.auth.KeadaanSandiBaru
+import id.snr.pakar.ui.screens.auth.KeadaanPersetujuanGoogle
 import id.snr.pakar.ui.screens.auth.LoginKonten
+import id.snr.pakar.ui.screens.auth.PersetujuanGoogleKonten
 import id.snr.pakar.ui.screens.auth.RegisterKonten
 import id.snr.pakar.ui.screens.auth.SplashKonten
 import id.snr.pakar.ui.screens.home.GuideKonten
@@ -163,6 +165,12 @@ class AuditLayarTest {
             KataSandiBaruKonten(
                 KeadaanSandiBaru(baru = "baru", ulang = "baru4", galatBaru = "Kata sandi minimal 6 karakter.", galatUlang = "Kata sandi tidak sama dengan kata sandi baru.", galat = galatKoneksi),
                 tautanSah = true, onBaru = {}, onUlang = {}, onSimpan = {}, onKeMasuk = {}, onLupaSandi = {},
+            )
+        },
+        Layar("37_persetujuan_google_galat") {
+            PersetujuanGoogleKonten(
+                KeadaanPersetujuanGoogle(nama = namaPanjang, galat = galatKoneksi),
+                onNama = {}, onSetuju = {}, onLanjut = {}, onBatal = {},
             )
         },
         Layar("06_panduan_galat") { GuideKonten(memuat = false, galat = galatKoneksi, onLanjut = {}) },

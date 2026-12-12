@@ -18,4 +18,6 @@ data class Profile(
     val peran: Peran,
     val onboardingCompleted: Boolean,
     val consentGivenAt: String?,
+    /** "email" atau "google"; pasien Google tidak punya kata sandi aplikasi. */
+    val authProvider: String = "email",
 )

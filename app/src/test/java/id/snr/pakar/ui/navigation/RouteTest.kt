@@ -14,7 +14,7 @@ class RouteTest {
     @Test
     fun semuaLayarDiPlanTerdaftar() {
         // plan.md bagian 4.6: 17 layar, ditambah Ubah nama dan Ganti kata sandi (keputusan pemilik).
-        assertEquals(22, Route.semua.size)
+        assertEquals(23, Route.semua.size) // + Persetujuan data pasien Google (revisi R4)
     }
 
     @Test

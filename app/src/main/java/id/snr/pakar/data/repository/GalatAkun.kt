@@ -21,6 +21,11 @@ sealed class GalatAkun(val pesan: String) : Exception(pesan) {
         "Data akunmu belum lengkap. Silakan daftar ulang dengan email yang sama.",
     )
 
+    /** Akun Google masuk tetapi profil dan persetujuan belum dibuat (revisi R4). */
+    class PerluPersetujuan : GalatAkun(
+        "Baca dan setujui penggunaan data penelitian untuk melanjutkan.",
+    )
+
     /** URL atau kunci Supabase belum diisi di local.properties saat build. */
     class BelumDikonfigurasi : GalatAkun("Aplikasi belum terhubung ke server. Coba lagi nanti.")
 

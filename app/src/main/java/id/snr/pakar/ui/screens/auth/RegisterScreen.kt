@@ -70,6 +70,7 @@ data class KeadaanRegister(
     val galatSandi: String? = null,
     val galat: String? = null,
     val memuat: Boolean = false,
+    val memuatGoogle: Boolean = false,
     val tujuan: Route? = null,
 ) {
     /** plan.md 4.6 dan PROJECT.md 7: tombol Daftar nonaktif sampai kotak dicentang. */
@@ -102,6 +103,39 @@ class RegisterViewModel(private val repo: AuthRepository) : ViewModel() {
             )
         }
     }
+
+    /**
+     * Daftar dengan Google (revisi R4): hanya setelah persetujuan dicentang,
+     * jadi profil pasien baru boleh langsung dibuat dengan waktu persetujuan.
+     */
+    fun daftarGoogle(idToken: String, nama: String?) {
+        if (!keadaan.setuju || keadaan.memuat || keadaan.memuatGoogle) return
+        keadaan = keadaan.copy(memuatGoogle = true, galat = null)
+        viewModelScope.launch {
+            repo.masukGoogle(idToken, nama, sudahSetuju = true).fold(
+                onSuccess = { hasil ->
+                    keadaan = keadaan.copy(
+                        memuatGoogle = false,
+                        tujuan = when (hasil) {
+                            is AuthRepository.HasilMasukGoogle.Lengkap ->
+                                Route.tujuanSetelahMasuk(hasil.profil)
+                            is AuthRepository.HasilMasukGoogle.PerluPersetujuan -> Route.Consent
+                        },
+                    )
+                },
+                onFailure = {
+                    keadaan = keadaan.copy(
+                        memuatGoogle = false,
+                        galat = (it as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan,
+                    )
+                },
+            )
+        }
+    }
+
+    fun galatGoogle(pesan: String) {
+        keadaan = keadaan.copy(memuatGoogle = false, galat = pesan)
+    }
 }
 
 /**
@@ -115,6 +149,8 @@ fun RegisterScreen(
     onMasuk: () -> Unit,
 ) {
     val vm = pakarViewModel { RegisterViewModel(it.authRepository) }
+    val konteks = androidx.compose.ui.platform.LocalContext.current
+    val lingkup = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(vm.keadaan.tujuan) { vm.keadaan.tujuan?.let(onBerhasil) }
     RegisterKonten(
         keadaan = vm.keadaan,
@@ -125,6 +161,15 @@ fun RegisterScreen(
         onDaftar = vm::daftar,
         onKembali = onKembali,
         onMasuk = onMasuk,
+        onGoogle = {
+            lingkup.launch {
+                when (val hasil = pilihAkunGoogle(konteks)) {
+                    is HasilPilihGoogle.Berhasil -> vm.daftarGoogle(hasil.idToken, hasil.nama)
+                    HasilPilihGoogle.Dibatalkan -> Unit
+                    is HasilPilihGoogle.Gagal -> vm.galatGoogle(hasil.pesan)
+                }
+            }
+        },
     )
 }
 
@@ -139,6 +184,7 @@ fun RegisterKonten(
     onKembali: () -> Unit,
     onMasuk: () -> Unit,
     modifier: Modifier = Modifier,
+    onGoogle: () -> Unit = {},
 ) {
     val fokus = LocalFocusManager.current
     val gulir = rememberScrollState()
@@ -207,6 +253,15 @@ fun RegisterKonten(
                     modifier = Modifier.munculBerurutan(4),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    TombolGoogle(
+                        text = "Daftar dengan Google",
+                        onClick = {
+                            fokus.clearFocus()
+                            onGoogle()
+                        },
+                        enabled = keadaan.setuju && !keadaan.memuat,
+                        memuat = keadaan.memuatGoogle,
+                    )
                     PAKARButton(
                         text = "Daftar",
                         onClick = {
@@ -242,7 +297,7 @@ fun RegisterKonten(
 
 /** Teks persetujuan penggunaan data (PROJECT.md 7) dan kotak centang wajib. */
 @Composable
-private fun KartuPersetujuan(
+internal fun KartuPersetujuan(
     setuju: Boolean,
     onSetuju: (Boolean) -> Unit,
     modifier: Modifier = Modifier,

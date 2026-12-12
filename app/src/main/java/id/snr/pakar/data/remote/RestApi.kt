@@ -111,6 +111,6 @@ class RestApi(private val http: HttpClient) {
         }.pastikanBerhasil().body()
 
     private companion object {
-        const val KOLOM_PROFIL = "id,full_name,role,onboarding_completed,consent_given_at,created_at"
+        const val KOLOM_PROFIL = "id,full_name,role,onboarding_completed,consent_given_at,created_at,auth_provider,consent_version"
     }
 }

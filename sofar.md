@@ -1101,3 +1101,30 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   penuh) tampil rapi tanpa teks terpotong, konsisten desain premium.
   Berikutnya R4 bagian kedua: login Google. Migration modul 1 dan uji HP
   tetap penunggu (flaky butir 57).
+
+### 2026-12-12 — Revisi branch muse: R4 bagian kedua (login Google)
+
+- Tombol "Masuk dengan Google" di layar Masuk dan "Daftar dengan Google" di
+  layar Daftar memakai Credential Manager (`GetSignInWithGoogleOption`),
+  ID token ditukar ke Supabase `grant_type=id_token`. Web Client ID dibaca
+  dari konfigurasi build (`PAKAR_GOOGLE_WEB_CLIENT_ID` di CI/rilis,
+  `google.webClientId` di local.properties), tidak ditulis di repo.
+- Pasien Google baru dari Masuk diarahkan ke layar Persetujuan data (route
+  `consent`, total 23 route): nama dari akun Google bisa diubah, profil baru
+  dibuat hanya setelah kotak persetujuan dicentang, dengan
+  `auth_provider=google` dan `consent_version=1`, lalu lanjut ke panduan.
+  Dari Daftar, tombol Google hanya aktif setelah persetujuan dicentang.
+  Splash mengarahkan sesi Google tanpa profil ke layar persetujuan, bukan
+  menghapus sesi; tombol batal keluar dari akun itu.
+- Email sama: profil yang sudah ada dipakai apa adanya, tidak dibuat profil
+  kedua. Peran admin ditolak masuk lewat Google (admin tetap email + kata
+  sandi) dan sesinya dihapus. Galat token Google diberi pesan Google, bukan
+  pesan email/kata sandi.
+- Uji: 6 tes AuthRepository Google (baru perlu persetujuan, persetujuan
+  membuat profil provider google, email sama, daftar sudah setuju, admin
+  ditolak, token rusak), golden persetujuan Google, audit layar ditambah
+  persetujuan Google galat. Verifikasi CI dan pembacaan golden menyusul.
+- Penunggu: secret `PAKAR_GOOGLE_WEB_CLIENT_ID` di GitHub dan
+  `google.webClientId` lokal harus diisi pemilik agar tombol Google bekerja
+  di APK CI/rilis; uji HP sungguhan (termasuk penautan email sama dan SHA-1
+  debug) tetap penunggu pemilik (flaky butir 58).
