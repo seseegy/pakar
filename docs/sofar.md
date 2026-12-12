@@ -11,7 +11,9 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
   ter-commit ke branch (head 0d289ab, total 35 render). CI 48903729706
   gagal hanya golden splash yang memang berubah (59 dari 60 tes lulus);
   Record pertama 48903729529 gagal Maven Central 429, bukan kode.
-  Push catatan ini memicu CI verifikasi ulang dengan golden baru.
+  CI verifikasi 48905175868 gagal hanya golden `quizResult` yang flaky
+  lagi (komposisi Lottie async, flaky butir 14); `PakarLottie` kini
+  memuat aset sinkron dan push perbaikan ini memicu verifikasi ulang.
 - Render splash, PDF hasil halaman 1-2, beranda, hub materi, dan
   navigasi bawah diperiksa visual: splash gradasi lembut logo-ilustrasi-
   judul-tagline-tombol-footer rapi di tengah, PDF berpita gradasi merek
