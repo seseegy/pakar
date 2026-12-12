@@ -12,8 +12,10 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
   (di bawah batas 10 MB), AAB 4.745.879 byte.
 - Job supabase-test CI 48919264187 sukses: migration A2+A4, tes RLS
   P2/P3/P5/K4/P8, seed, rekap. Build-test gagal hanya 3 golden yang
-  memang berubah sebelum golden baru ter-commit; push catatan ini
-  memicu CI verifikasi ulang pada golden final.
+  memang berubah sebelum golden baru ter-commit.
+- CI verifikasi ulang 48919944114 pada head 5a8b051 sukses penuh:
+  supabase-test dan build-test (build debug+release, tes unit, lint,
+  golden final, ukuran APK) keduanya hijau. A1-A4 tuntas terverifikasi.
 - Seluruh temuan audit Fase A1-A4 selesai dikerjakan: K1 deep link
   reset + layar password baru, K2 kirim ulang verifikasi, K3
   rememberSaveable, P9 splash otomatis, P2 idempoten kuis, P5
