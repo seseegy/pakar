@@ -577,9 +577,14 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 ### Tahap 8 — Rilis dan serah terima
 
 - [ ] 8.1 Keystore release dibuat pemilik, konfigurasi signing dari environment.
+      (Konfigurasi selesai dan diuji dengan keystore sekali pakai; keystore rilis dibuat
+      pemilik mengikuti `docs/RILIS.md`.)
 - [ ] 8.2 Build release bertanda tangan, dicoba di HP.
-- [ ] 8.3 Daftar periksa uji manual untuk pemilik.
+      (Build rilis R8 berhasil; menunggu keystore pemilik dan uji HP.)
+- [x] 8.3 Daftar periksa uji manual untuk pemilik.
 - [ ] 8.4 Bahan hak cipta: potongan kode, tangkapan layar, manual pemakaian.
+      (Draf siap di `docs/hak-cipta/`; menunggu nama pencipta/pemegang dan tangkapan
+      layar dari HP, lalu PDF dibuat ulang dengan skripnya.)
 
 ---
 

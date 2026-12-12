@@ -82,7 +82,10 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 | 6.4 CsvExporter | kode selesai | Menunggu uji HP (berbagi berkas, akses admin vs pasien) |
 | 7.1 – 7.4 Penyempurnaan | selesai | 2026-12-12; audit otomatis 5 konfigurasi |
 | 7.5 Audit premium | sebagian | Diuji otomatis; rasa gerak di HP menunggu pemilik |
-| 8.1 – 8.4 Rilis dan serah terima | belum | |
+| 8.1 Keystore dan konfigurasi tanda tangan | konfigurasi selesai | Keystore dibuat pemilik (`docs/RILIS.md`) |
+| 8.2 Build rilis bertanda tangan | sebagian | R8 berhasil, jalur tanda tangan teruji; menunggu keystore dan HP |
+| 8.3 Daftar periksa uji manual | selesai | `docs/UJI_MANUAL.md` |
+| 8.4 Bahan hak cipta | draf siap | Menunggu nama pencipta dan tangkapan layar HP |
 
 ---
 
@@ -766,3 +769,53 @@ Dari audit dan pemeriksaan:
 
 - `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 139 uji, 0 gagal.
   Lint: 0 errors, 30 warnings (tidak ada dari kode). APK debug 28.265.298 byte.
+
+### 2026-12-12 — Tahap 8: Rilis dan serah terima
+
+#### 8.1 Konfigurasi tanda tangan — konfigurasi selesai (keystore oleh pemilik)
+
+- `app/build.gradle.kts`: `signingConfigs.release` dibaca dari variabel lingkungan
+  (`PAKAR_KEYSTORE_FILE`, `PAKAR_KEYSTORE_PASSWORD`, `PAKAR_KEY_ALIAS`, `PAKAR_KEY_PASSWORD`)
+  atau `keystore.properties` di akar repo (diabaikan git, sama seperti `*.jks`). Tanpa
+  keystore, build rilis menghasilkan APK tanpa tanda tangan.
+- `docs/RILIS.md`: membuat keystore (`keytool` atau Android Studio), menyimpan dan
+  mencadangkannya, membangun, memeriksa dengan `apksigner`, memasang, pembaruan versi.
+- Diuji dengan keystore **sekali pakai** di folder sementara (CN "UJI SEKALI PAKAI BUKAN
+  RILIS", berlaku 1 hari): `assembleRelease` → `app-release.apk` terverifikasi
+  `apksigner`. Keystore uji dan APK-nya langsung dihapus; tidak ada keystore di repo.
+
+#### 8.2 Build rilis — sebagian
+
+- `assembleRelease` dengan R8 (`isMinifyEnabled`, `isShrinkResources`) berhasil tanpa
+  kelas hilang; APK rilis ±8,0 MB (debug ±28 MB).
+- APK rilis diperiksa: `debuggable` tidak ada, `allowBackup=false`,
+  `usesCleartextTraffic=false`, `dataExtractionRules` terpasang.
+- Baru: `res/xml/data_extraction_rules.xml` dan `backup_rules.xml` (sesi/token tidak ikut
+  cadangan cloud maupun pindah perangkat). Peringatan lint `DataExtractionRules` hilang.
+- Belum bisa: build bertanda tangan keystore pemilik dan uji di HP. Perilaku R8 saat
+  berjalan (serialisasi, Ktor) hanya bisa dibuktikan di HP.
+
+#### 8.3 Daftar periksa uji manual — selesai
+
+- `docs/UJI_MANUAL.md`: 8 kelompok (pemasangan, akun, beranda/materi, kuis, profil,
+  dashboard admin dan pembatas akses, tampilan/gerak/aksesibilitas, pembersihan akun uji),
+  menggabungkan semua uji HP yang tertunda di `flaky.md`.
+
+#### 8.4 Bahan hak cipta — draf siap
+
+- `docs/hak-cipta/MANUAL_PENGGUNAAN.md`: manual pasien dan peneliti (10 bagian).
+- `docs/hak-cipta/tangkapan-layar/`: 17 tangkapan layar sementara (render Roborazzi,
+  data contoh), JPEG 720 px, total 1,6 MB. **Ganti dengan tangkapan layar HP.**
+- `docs/hak-cipta/buat_contoh_ciptaan.py`: pembuat PDF contoh ciptaan (sampul dengan logo
+  kampus dan ikon, uraian, tangkapan layar berketerangan, 110 baris kode awal dan 110 baris
+  akhir dari seluruh kode Kotlin berurutan — MainActivity di awal, SkorKuis di akhir —,
+  manual). Menolak bila PDF > 20 MB.
+- `docs/hak-cipta/contoh_ciptaan_PAKAR_DRAF.pdf`: 16 halaman A4, 2,38 MB, nama
+  pencipta/pemegang masih `[NAMA LENGKAP …]`. Diperiksa per halaman; dua cacat diperbaiki
+  (urutan berkas kode awal, baris lanjutan butir di manual).
+
+#### Hasil
+
+- `assembleDebug`, `assembleRelease`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`.
+  139 uji, 0 gagal. Lint: 0 errors, 29 warnings (versi lebih baru, ikon peluncur, bitmap
+  tanpa densitas).

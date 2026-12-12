@@ -111,7 +111,7 @@ Tingkat dampak:
 - **Belum pasti:** apakah PDF perlu bertanda resmi (misalnya stempel atau kop).
   Sementara dibuat polos.
 
-### 10. Keystore release — Tahan (langkah 8.1, 8.2)
+### 10. Keystore release — Tahan (langkah 8.1, 8.2; panduan siap di docs/RILIS.md)
 
 - **Masalah:** keystore harus dibuat dan disimpan pemilik. Kalau hilang,
   aplikasi tidak bisa diperbarui dengan identitas yang sama.
@@ -415,6 +415,26 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 
 - Audit memakai skala font 1,3 sesuai plan. Android 14 mengizinkan sampai 2,0. Tata letak
   memakai pembungkusan teks sehingga seharusnya tetap utuh, tetapi belum diaudit di 2,0.
+
+### 45. Nama pencipta dan pemegang hak cipta — Tahan (pemilik, langkah 8.4)
+
+- Sampul contoh ciptaan masih `[NAMA LENGKAP PENCIPTA]` dan
+  `[NAMA LENGKAP PEMEGANG HAK CIPTA]`. Isi sesuai KTP, lalu buat ulang:
+  `python3 docs/hak-cipta/buat_contoh_ciptaan.py --pencipta "…" --pemegang "…" --keluaran docs/hak-cipta/contoh_ciptaan_PAKAR.pdf`
+- Perlu dipastikan dengan dosen: jalur Sentra KI kampus (pemegang hak bisa menjadi
+  universitas) atau mandiri (`docs/HAK_CIPTA_RESEARCH.md`).
+
+### 46. Tangkapan layar contoh ciptaan dari HP — Tahan (pemilik, langkah 8.4)
+
+- Folder `docs/hak-cipta/tangkapan-layar/` berisi render pengembang dengan data contoh.
+  PROJECT.md 8 meminta tangkapan dari HP. Ambil 15–20 tangkapan dari APK rilis (termasuk
+  dashboard admin), beri nama berurutan seperti yang ada (`05_beranda.jpg`), ganti isi
+  folder, lalu buat ulang PDF. Hindari data pasien sungguhan di tangkapan layar.
+
+### 47. Perilaku build rilis (R8) di HP — Tahan (pemilik, langkah 8.2)
+
+- R8 berhasil membangun, tetapi pengecilan kode kadang memengaruhi serialisasi JSON saat
+  berjalan. Uji alur lengkap `docs/UJI_MANUAL.md` memakai APK **rilis**, bukan debug.
 
 ## Info (tidak perlu jawaban)
 

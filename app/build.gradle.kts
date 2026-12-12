@@ -14,6 +14,20 @@ val lokal = Properties().apply {
     if (berkas.exists()) berkas.inputStream().use { load(it) }
 }
 
+// Tanda tangan rilis (plan.md 8.1): keystore milik pemilik, TIDAK pernah masuk repo.
+// Nilai dibaca dari variabel lingkungan, atau dari keystore.properties di akar repo
+// (diabaikan git). Lihat docs/RILIS.md.
+val tandaTangan = Properties().apply {
+    val berkas = rootProject.file("keystore.properties")
+    if (berkas.exists()) berkas.inputStream().use { load(it) }
+}
+
+fun nilaiTandaTangan(env: String, kunci: String): String? =
+    System.getenv(env)?.takeIf { it.isNotBlank() } ?: tandaTangan.getProperty(kunci)?.takeIf { it.isNotBlank() }
+
+val berkasKeystore = nilaiTandaTangan("PAKAR_KEYSTORE_FILE", "storeFile")
+val keystoreSiap = berkasKeystore != null && rootProject.file(berkasKeystore).exists()
+
 fun String.sebagaiLiteral(): String = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
@@ -31,8 +45,22 @@ android {
         buildConfigField("String", "SUPABASE_ANON_KEY", lokal.getProperty("supabase.anonKey", "").sebagaiLiteral())
     }
 
+    signingConfigs {
+        if (keystoreSiap) {
+            create("release") {
+                storeFile = rootProject.file(berkasKeystore!!)
+                storePassword = nilaiTandaTangan("PAKAR_KEYSTORE_PASSWORD", "storePassword")
+                keyAlias = nilaiTandaTangan("PAKAR_KEY_ALIAS", "keyAlias")
+                keyPassword = nilaiTandaTangan("PAKAR_KEY_PASSWORD", "keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            // Tanpa keystore, build rilis tetap jalan tetapi menghasilkan APK tanpa tanda tangan
+            // (app-release-unsigned.apk) yang tidak bisa dipasang; lihat docs/RILIS.md.
+            if (keystoreSiap) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(

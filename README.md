@@ -13,7 +13,7 @@ PAKAR adalah media edukasi, bukan alat diagnosis.
 
 ## Keadaan proyek
 
-**Tahap pembangunan.** Tahap 0–6 sudah dibangun dengan desain premium dan diuji
+**Tahap pembangunan.** Tahap 0–8 sudah dikerjakan sejauh bisa tanpa HP dan keystore; Tahap 0–6 dengan desain premium dan diuji
 otomatis (unit test + tangkapan layar Roborazzi). Beberapa langkah menunggu uji pemilik
 di HP; rinciannya di [`sofar.md`](sofar.md) dan [`flaky.md`](flaky.md).
 
@@ -26,7 +26,9 @@ di HP; rinciannya di [`sofar.md`](sofar.md) dan [`flaky.md`](flaky.md).
 | Kuis, hasil, riwayat | Dibangun; menunggu uji HP |
 | Profil, Progress, Tentang, Sumber, ekspor PDF | Dibangun; ekspor PDF menunggu uji HP |
 | Dashboard admin dan ekspor CSV | Dibangun; menunggu uji HP dengan akun admin |
-| APK rilis | Belum (Tahap 8, butuh keystore pemilik) |
+| APK rilis | Konfigurasi siap; butuh keystore pemilik (`docs/RILIS.md`) |
+| Uji manual di HP | Daftar periksa di `docs/UJI_MANUAL.md` |
+| Bahan hak cipta | Draf di `docs/hak-cipta/` |
 
 ## Dari mana mulai membaca
 
