@@ -911,3 +911,20 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   FlowRow. Kini 31 layar × 7 konfigurasi, 0 masalah.
 - **Rilis.** Peta R8 diperiksa: serializer ke-21 kelas DTO tetap ada.
 
+### 2026-12-12 — Kunci waktu persetujuan dan animasi geser (permintaan pemilik)
+
+- **Database:** migration `20261212032627_lock_consent_given_at` (via Management API,
+  tercatat di riwayat migration; berkas yang sama ada di `supabase/migrations/`).
+  Pasien tidak bisa lagi mengubah `consent_given_at`; diuji langsung (403), fitur lain
+  tetap jalan.
+- **Animasi:** keluhan pemilik "flicker / tiba-tiba ganti". Penyebab: pindah tab memakai
+  pudar keluar cepat lalu pudar masuk dengan jeda 90 ms (sesaat kosong), perpindahan
+  layar hanya geser 8 % + pudar dengan kurva yang 70 % selesai dalam 64 ms, isi layar
+  mulai dari tak terlihat, dan navigasi bawah memudar transparan di atas layar baru.
+  Perbaikan (`Transisi.kt`): geser penuh tanpa pudar (maju/kembali dengan paralaks 25 %,
+  tab seperti membalik halaman sesuai urutan), kurva geser baru (0.3, 0, 0.1, 1) 420 ms,
+  isi mulai dari 40 %, navigasi bawah turun/naik tanpa pudar, pergantian formulir →
+  berhasil ikut bergeser. "Hapus animasi" tetap dihormati.
+- Uji baru: `TransisiScreenshotTest` merekam 7 bingkai (0–480 ms) dari NavHost
+  sungguhan untuk 4 perpindahan; `ArahTabTest`.
+

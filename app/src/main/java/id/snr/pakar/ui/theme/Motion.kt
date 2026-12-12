@@ -23,6 +23,9 @@ object PAKARMotion {
     /** Perpindahan layar, lembar bawah. */
     const val PANJANG = 450
 
+    /** Layar bergeser masuk/keluar (navigasi dan pergantian isi satu layar). */
+    const val GESER = 420
+
     /** Angka dan progres yang bergerak naik. */
     const val HITUNG = 700
 
@@ -37,6 +40,12 @@ object PAKARMotion {
 
     /** Elemen keluar. */
     val TegasMempercepat: Easing = CubicBezierEasing(0.3f, 0.0f, 0.8f, 0.15f)
+
+    /**
+     * Geser layar: mulai lembut lalu melambat panjang, sehingga gerakan terlihat mengalir
+     * (sekitar 15 % di 64 ms, 57 % di 128 ms, 80 % di 192 ms), bukan melompat.
+     */
+    val Geser: Easing = CubicBezierEasing(0.3f, 0.0f, 0.1f, 1.0f)
 
     /** Perubahan di tempat. */
     val Standar: Easing = CubicBezierEasing(0.2f, 0.0f, 0.0f, 1.0f)

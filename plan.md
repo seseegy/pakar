@@ -405,20 +405,27 @@ Token gerak ada di `ui/theme/Motion.kt`; layar tidak menulis angka durasi sendir
 |---|---|---|
 | Durasi singkat | 150 ms | Perubahan warna, umpan balik tekan |
 | Durasi sedang | 300 ms | Muncul/hilang elemen, pudar-silang |
-| Durasi panjang | 450 ms | Perpindahan layar, lembar bawah |
+| Durasi panjang | 450 ms | Lembar bawah, elemen besar |
+| Durasi geser | 420 ms | Perpindahan layar dan pergantian isi satu layar |
 | Easing tegas-melambat | `CubicBezier(0.05, 0.7, 0.1, 1.0)` | Elemen masuk |
 | Easing tegas-mempercepat | `CubicBezier(0.3, 0.0, 0.8, 0.15)` | Elemen keluar |
 | Easing standar | `CubicBezier(0.2, 0.0, 0.0, 1.0)` | Perubahan di tempat |
+| Easing geser | `CubicBezier(0.3, 0.0, 0.1, 1.0)` | Layar bergeser: mulai lembut, melambat panjang |
 | Pegas tekan | redaman 0,6; kekakuan sedang | Mengecil/membesar saat disentuh |
 | Jeda berurutan | 60 ms per elemen, paling banyak 6 elemen | Isi layar muncul berurutan |
 
 Aturan:
 
-- **Perpindahan layar:** maju = layar baru bergeser 8 % dari kanan sambil memudar
-  masuk, layar lama bergeser 4 % ke kiri sambil memudar keluar; kembali = kebalikannya.
-  Pindah tab bawah = pudar-silang tanpa geser.
-- **Isi layar:** muncul berurutan (pudar + naik 16 dp) hanya saat layar pertama kali
-  tampil, tidak diulang saat kembali ke layar itu atau saat digulir.
+- **Perpindahan layar (direvisi pemilik, 2026-12-12: tanpa kedip):** geser penuh tanpa
+  pudar. Maju = layar baru masuk dari kanan menutupi layar lama, yang bergeser 25 % ke
+  kiri; kembali = kebalikannya. Pindah tab bawah = geser seperti membalik halaman, ke
+  kiri atau kanan sesuai urutan tab. Formulir → panel berhasil juga bergeser seperti
+  layar berikutnya. Navigasi bawah turun/naik tanpa pudar. Kedua layar selalu menempel
+  atau bertumpuk, jadi tidak pernah ada bingkai kosong (dibuktikan
+  `TransisiScreenshotTest`).
+- **Isi layar:** muncul berurutan (menebal dari 40 % + naik 16 dp, tidak dari tak
+  terlihat) hanya saat layar pertama kali tampil, tidak diulang saat kembali ke layar
+  itu atau saat digulir.
 - **Umpan balik sentuh:** semua yang bisa ditekan mengecil 2–3 % dengan pegas. Getar
   halus hanya untuk aksi penting (Daftar, Masuk, Selesai materi, Kirim kuis, pilih
   jawaban kuis).

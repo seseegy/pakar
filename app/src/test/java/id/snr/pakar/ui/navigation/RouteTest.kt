@@ -43,3 +43,14 @@ class TujuanSetelahMasukTest {
         assertEquals(Route.Home, Route.tujuanSetelahMasuk(profil(id.snr.pakar.data.model.Peran.PASIEN, true)))
     }
 }
+
+class ArahTabTest {
+    @Test
+    fun arahMengikutiUrutanTab() {
+        assertEquals(true, arahTab(Route.Home.pola, Route.Quiz.pola))
+        assertEquals(false, arahTab(Route.Profile.pola, Route.MaterialList.pola))
+        assertEquals(null, arahTab(Route.Home.pola, Route.About.pola))
+        assertEquals(null, arahTab(Route.Home.pola, Route.Home.pola))
+        assertEquals(null, arahTab(null, Route.Home.pola))
+    }
+}

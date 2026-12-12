@@ -28,6 +28,7 @@ import id.snr.pakar.ui.components.LebarMaksIsi
 import id.snr.pakar.ui.components.LocalRuangBawah
 import id.snr.pakar.ui.components.PAKARBottomBar
 import id.snr.pakar.ui.components.TekanLagiUntukKeluar
+import id.snr.pakar.ui.components.TransisiLayar
 import id.snr.pakar.ui.components.TinggiNavigasiBawah
 import id.snr.pakar.ui.screens.home.GuideScreen
 import id.snr.pakar.ui.screens.home.HomeScreen
@@ -45,10 +46,6 @@ import id.snr.pakar.ui.screens.quiz.QuizScreen
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
@@ -76,7 +73,18 @@ private val ItemTab = listOf(
     ItemNavigasi("Profil", Icons.Outlined.Person, Icons.Rounded.Person),
 )
 
-private fun NavBackStackEntry.adalahTab(): Boolean = TabPasien.any { it.pola == destination.route }
+/**
+ * Arah perpindahan antar-tab: true bila tab tujuan di kanan tab asal (layar bergeser ke
+ * kiri), false bila di kiri; null bila salah satunya bukan tab.
+ */
+internal fun arahTab(ruteAsal: String?, ruteTujuan: String?): Boolean? {
+    val a = TabPasien.indexOfFirst { it.pola == ruteAsal }
+    val t = TabPasien.indexOfFirst { it.pola == ruteTujuan }
+    return if (a < 0 || t < 0 || a == t) null else t > a
+}
+
+private fun arahTab(asal: NavBackStackEntry, tujuan: NavBackStackEntry): Boolean? =
+    arahTab(asal.destination.route, tujuan.destination.route)
 
 /**
  * Navigasi PAKAR. Splash memeriksa sesi lalu mengarahkan (plan.md 4.5): belum masuk →
@@ -109,26 +117,39 @@ fun PAKARNavHost(
                 navController = navController,
                 startDestination = Route.Splash.pola,
                 enterTransition = {
+                    val arah = arahTab(initialState, targetState)
                     when {
                         kurangiGerak -> EnterTransition.None
-                        initialState.adalahTab() && targetState.adalahTab() -> TransisiLayar.pudarMasuk
+                        arah != null -> TransisiLayar.tabMasuk(arah)
                         else -> TransisiLayar.masuk
                     }
                 },
                 exitTransition = {
+                    val arah = arahTab(initialState, targetState)
                     when {
                         kurangiGerak -> ExitTransition.None
-                        initialState.adalahTab() && targetState.adalahTab() -> TransisiLayar.pudarKeluar
+                        arah != null -> TransisiLayar.tabKeluar(arah)
                         else -> TransisiLayar.keluar
                     }
                 },
-                popEnterTransition = { if (kurangiGerak) EnterTransition.None else TransisiLayar.masukKembali },
-                popExitTransition = { if (kurangiGerak) ExitTransition.None else TransisiLayar.keluarKembali },
+                popEnterTransition = {
+                    val arah = arahTab(initialState, targetState)
+                    when {
+                        kurangiGerak -> EnterTransition.None
+                        arah != null -> TransisiLayar.tabMasuk(arah)
+                        else -> TransisiLayar.masukKembali
+                    }
+                },
+                popExitTransition = {
+                    val arah = arahTab(initialState, targetState)
+                    when {
+                        kurangiGerak -> ExitTransition.None
+                        arah != null -> TransisiLayar.tabKeluar(arah)
+                        else -> TransisiLayar.keluarKembali
+                    }
+                },
             ) {
-                composable(
-                    Route.Splash.pola,
-                    exitTransition = { if (kurangiGerak) ExitTransition.None else fadeOut(tween(PAKARMotion.SEDANG)) },
-                ) {
+                composable(Route.Splash.pola) {
                     SplashScreen(onSelesai = { navController.bukaBersih(it.pola) })
                 }
                 composable(Route.Login.pola) {
@@ -238,8 +259,10 @@ fun PAKARNavHost(
         AnimatedVisibility(
             visible = tabAktif >= 0,
             modifier = Modifier.align(Alignment.BottomCenter),
-            enter = if (kurangiGerak) EnterTransition.None else slideInVertically(tween(PAKARMotion.PANJANG, easing = PAKARMotion.TegasMelambat)) { it } + fadeIn(),
-            exit = if (kurangiGerak) ExitTransition.None else slideOutVertically(tween(PAKARMotion.SEDANG, easing = PAKARMotion.TegasMempercepat)) { it } + fadeOut(),
+            // Tanpa pudar: navigasi yang setengah transparan di atas layar yang bergeser
+            // terlihat seperti berkedip. Cukup turun/naik dengan kecepatan geser layar.
+            enter = if (kurangiGerak) EnterTransition.None else slideInVertically(tween(PAKARMotion.GESER, easing = PAKARMotion.Geser)) { it },
+            exit = if (kurangiGerak) ExitTransition.None else slideOutVertically(tween(PAKARMotion.GESER, easing = PAKARMotion.Geser)) { it },
         ) {
             PAKARBottomBar(
                 modifier = Modifier.widthIn(max = LebarMaksIsi),
@@ -266,38 +289,4 @@ fun NavHostController.bukaBersih(rute: String) {
         popUpTo(graph.id) { inclusive = true }
         launchSingleTop = true
     }
-}
-
-/**
- * Perpindahan layar (plan.md 4.9): maju = layar baru bergeser 8 % dari kanan sambil
- * memudar masuk, layar lama bergeser 4 % ke kiri sambil memudar keluar; kembali =
- * kebalikannya.
- */
-internal object TransisiLayar {
-    private const val GESER_MASUK = 0.08f
-    private const val GESER_KELUAR = 0.04f
-
-    val masuk: EnterTransition =
-        slideInHorizontally(tween(PAKARMotion.PANJANG, easing = PAKARMotion.TegasMelambat)) {
-            (it * GESER_MASUK).toInt()
-        } + fadeIn(tween(PAKARMotion.SEDANG, delayMillis = 60, easing = PAKARMotion.Standar))
-
-    val keluar: ExitTransition =
-        slideOutHorizontally(tween(PAKARMotion.PANJANG, easing = PAKARMotion.TegasMelambat)) {
-            -(it * GESER_KELUAR).toInt()
-        } + fadeOut(tween(PAKARMotion.SINGKAT, easing = PAKARMotion.TegasMempercepat))
-
-    val masukKembali: EnterTransition =
-        slideInHorizontally(tween(PAKARMotion.PANJANG, easing = PAKARMotion.TegasMelambat)) {
-            -(it * GESER_KELUAR).toInt()
-        } + fadeIn(tween(PAKARMotion.SEDANG, delayMillis = 60, easing = PAKARMotion.Standar))
-
-    /** Pindah antar-tab: pudar-silang tanpa geser. */
-    val pudarMasuk: EnterTransition = fadeIn(tween(PAKARMotion.SEDANG, delayMillis = 90, easing = PAKARMotion.Standar))
-    val pudarKeluar: ExitTransition = fadeOut(tween(PAKARMotion.SINGKAT, easing = PAKARMotion.TegasMempercepat))
-
-    val keluarKembali: ExitTransition =
-        slideOutHorizontally(tween(PAKARMotion.PANJANG, easing = PAKARMotion.TegasMelambat)) {
-            (it * GESER_MASUK).toInt()
-        } + fadeOut(tween(PAKARMotion.SINGKAT, easing = PAKARMotion.TegasMempercepat))
 }

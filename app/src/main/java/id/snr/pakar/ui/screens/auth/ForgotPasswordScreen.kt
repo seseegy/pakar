@@ -1,11 +1,6 @@
 package id.snr.pakar.ui.screens.auth
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +40,7 @@ import androidx.lifecycle.viewModelScope
 import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.domain.ValidasiAkun
+import id.snr.pakar.ui.components.geserLayarMaju
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.InfoNote
 import id.snr.pakar.ui.components.JenisIsian
@@ -59,7 +55,6 @@ import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.BayanganTombol
 import id.snr.pakar.ui.theme.GradasiAnggur
 import id.snr.pakar.ui.theme.PAKARDimens
-import id.snr.pakar.ui.theme.PAKARMotion
 import id.snr.pakar.ui.theme.Putih
 import kotlinx.coroutines.launch
 
@@ -121,11 +116,7 @@ fun ForgotPasswordKonten(
             AnimatedContent(
                 targetState = keadaan.terkirim,
                 modifier = Modifier.weight(1f),
-                transitionSpec = {
-                    (fadeIn(tween(PAKARMotion.PANJANG, delayMillis = 90)) +
-                        scaleIn(tween(PAKARMotion.PANJANG, easing = PAKARMotion.TegasMelambat), initialScale = 0.96f))
-                        .togetherWith(fadeOut(tween(PAKARMotion.SINGKAT)))
-                },
+                transitionSpec = { geserLayarMaju() },
                 label = "lupaSandi",
             ) { terkirim ->
                 Column(

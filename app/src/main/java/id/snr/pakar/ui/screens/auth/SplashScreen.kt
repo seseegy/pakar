@@ -1,10 +1,6 @@
 package id.snr.pakar.ui.screens.auth
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +34,7 @@ import androidx.lifecycle.viewModelScope
 import id.snr.pakar.R
 import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.data.repository.GalatAkun
+import id.snr.pakar.ui.components.geserNaik
 import id.snr.pakar.ui.components.IllustrationCard
 import id.snr.pakar.ui.components.InfoNote
 import id.snr.pakar.ui.components.PAKARBackground
@@ -47,7 +44,6 @@ import id.snr.pakar.ui.navigation.Route
 import id.snr.pakar.ui.screens.pakarViewModel
 import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.PAKARDimens
-import id.snr.pakar.ui.theme.PAKARMotion
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -165,9 +161,7 @@ fun SplashKonten(
                     .heightIn(min = 56.dp)
                     .munculBerurutan(4),
                 contentAlignment = Alignment.Center,
-                transitionSpec = {
-                    fadeIn(tween(PAKARMotion.SEDANG)) togetherWith fadeOut(tween(PAKARMotion.SINGKAT))
-                },
+                transitionSpec = { geserNaik() },
                 label = "keadaanSplash",
             ) { k ->
                 when (k) {

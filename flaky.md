@@ -469,14 +469,17 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   kedua PATCH lulus terhadap server sungguhan.
 - Tetap perlu dicoba di HP: daftar akun baru → Lanjut di Tata Cara → masuk Beranda (B3).
 
-### 51. Pasien masih bisa mengubah `consent_given_at` miliknya — Tanya (pemilik)
+### 51. Pasien masih bisa mengubah `consent_given_at` miliknya — SELESAI (disetujui pemilik, 2026-12-12)
 
 - Hak kolom `authenticated` di `profiles` mencakup UPDATE `consent_given_at`. Aplikasi
   tidak pernah mengubahnya setelah daftar, tetapi pasien yang paham API secara teori bisa
   mengubah waktu persetujuannya sendiri (bukan milik orang lain; RLS tetap membatasi).
 - Usul (butuh persetujuan pemilik, karena mengubah skema): migration kecil
   `revoke update (consent_given_at) on public.profiles from authenticated;`.
-  Tidak saya jalankan.
+- Dijalankan atas persetujuan pemilik sebagai migration
+  `20261212032627_lock_consent_given_at.sql` (tercatat di riwayat migration project).
+  Diuji: mengubah waktu persetujuan → 403; ubah nama dan tandai panduan tetap berhasil;
+  pendaftaran tetap bisa mengisi waktu persetujuan (hak INSERT tidak diubah).
 
 ### 52. Peringatan Security Advisor Supabase — Info
 

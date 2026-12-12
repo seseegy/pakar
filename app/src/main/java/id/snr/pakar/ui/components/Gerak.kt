@@ -45,8 +45,11 @@ fun Modifier.tekanPegas(
     }
 }
 
+/** Kepekatan awal isi yang muncul berurutan (bukan 0, lihat [munculBerurutan]). */
+private const val ALFA_AWAL_MUNCUL = 0.4f
+
 /**
- * Isi layar muncul berurutan: memudar masuk sambil naik 16 dp, dengan jeda
+ * Isi layar muncul berurutan: naik 16 dp sambil menebal dari 40 % ke penuh, dengan jeda
  * [urutan] × 60 ms (paling banyak 6 elemen). Hanya saat pertama kali tampil; tidak
  * diulang saat kembali ke layar. Dimatikan bila "Hapus animasi" menyala.
  */
@@ -56,7 +59,9 @@ fun Modifier.munculBerurutan(urutan: Int = 0): Modifier = composed {
     if (sudahTampil) return@composed this
 
     val jarakPx = with(LocalDensity.current) { 16.dp.toPx() }
-    val alfa = remember { Animatable(0f) }
+    // Tidak mulai dari tak terlihat: saat layar bergeser masuk, isinya sudah tampak
+    // sehingga tidak ada kesan layar kosong lalu berkedip terisi.
+    val alfa = remember { Animatable(ALFA_AWAL_MUNCUL) }
     val geser = remember { Animatable(jarakPx) }
     LaunchedEffect(Unit) {
         delay(urutan.coerceIn(0, PAKARMotion.MAKS_BERURUTAN).toLong() * PAKARMotion.JEDA_BERURUTAN)

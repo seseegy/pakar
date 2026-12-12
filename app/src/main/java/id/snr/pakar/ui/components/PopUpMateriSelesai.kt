@@ -3,9 +3,6 @@ package id.snr.pakar.ui.components
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -129,7 +126,7 @@ fun PopUpMateriSelesaiKonten(
         )
         AnimatedContent(
             targetState = keadaan is KeadaanPopUp.Tersimpan,
-            transitionSpec = { fadeIn(tween(PAKARMotion.SEDANG)) togetherWith fadeOut(tween(PAKARMotion.SINGKAT)) },
+            transitionSpec = { geserBagian() },
             label = "isiPopUp",
         ) { tersimpan ->
             Column(

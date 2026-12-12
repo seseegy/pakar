@@ -84,7 +84,8 @@ peneliti/admin, akses dashboard Supabase.
 
 ## G. Tampilan, gerak, aksesibilitas (langkah 7.5)
 
-- [ ] G1. Perpindahan layar geser-pudar halus; isi muncul berurutan; tombol mengecil
+- [ ] G1. Perpindahan layar bergeser penuh tanpa kedip (maju dari kanan, kembali ke
+      kanan); pindah tab bawah bergeser ke kiri/kanan seperti membalik halaman; isi muncul berurutan; tombol mengecil
       berpegas saat ditekan; getar halus saat Masuk/Daftar/pilih jawaban/Tandai selesai.
 - [ ] G2. Pengaturan → Aksesibilitas → "Hapus animasi" aktif: aplikasi tampil tanpa
       animasi masuk.
