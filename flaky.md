@@ -559,11 +559,11 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 
 ### 58. Login Google: konfigurasi build dan uji live — Lewati (pemilik/HP)
 
-- Kode R4 login Google selesai, tetapi Web Client ID tidak ditulis di repo
-  (keputusan konfigurasi): pemilik perlu mengisi secret GitHub
-  `PAKAR_GOOGLE_WEB_CLIENT_ID` (CI + rilis) dan `google.webClientId` di
-  local.properties. Tanpa itu tombol Google menampilkan pesan belum
-  dikonfigurasi, bukan gagal diam-diam.
+- Kode R4 login Google selesai dan Web Client ID tidak ditulis di repo
+  (keputusan konfigurasi). Secret GitHub `PAKAR_GOOGLE_WEB_CLIENT_ID` terbukti
+  sudah terisi: workflow rilis v1.2.0 (run 48969017760) lolos pemeriksaan
+  secret. `google.webClientId` di local.properties hanya perlu untuk build
+  lokal.
 - Belum teruji di HP sungguhan: memilih akun Google, pasien baru melewati
   persetujuan + panduan, dan penautan identitas email sama (akun email+kata
   sandi lalu Google email sama harus tetap satu pasien; kode memakai profil

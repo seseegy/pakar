@@ -1277,3 +1277,16 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   layar HP) dan PDF draf contoh ciptaan dibuat ulang: 22 halaman, 3,66 MB,
   versi 1.2.0, nama pencipta/pemegang tetap placeholder. Berikutnya menerbitkan
   APK rilis `1.2.0` dari branch `muse`.
+- **R7 APK rilis terverifikasi 2026-12-12:** workflow Rilis APK run 48969017760
+  dari branch `muse` commit `aa12264` sukses menerbitkan **PAKAR v1.2.0**
+  (https://github.com/seseegy/pakar/releases/tag/v1.2.0): APK 9.056.303 byte,
+  checksum SHA-256 cocok setelah diunduh ulang, blok tanda tangan APK ada,
+  package `id.snr.pakar`, sidik jari sertifikat
+  `f687a22f…1e3822` sama dengan keystore rilis sebelumnya sehingga bisa dipasang
+  di atas versi lama. Secret Google ternyata sudah terisi pemilik (workflow
+  lolos pemeriksaan secret). R0–R7 selesai dari sisi kode dan bukti CI/golden/
+  APK. Yang tersisa murni penunggu manusia: uji HP sesuai `docs/UJI_MANUAL.md`
+  (termasuk Google, reset email, bagikan APK, PDF Unduhan), menerapkan migration
+  modul 1 live, cleanup 10 akun contoh, rotasi secret/token lama, tangkapan
+  layar HP + DJKI, dan keputusan merge main. Interval pemantauan belum
+  dinyatakan siap dimatikan sampai uji HP dan migration live terbukti.
