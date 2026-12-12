@@ -19,7 +19,6 @@ import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import androidx.core.content.FileProvider
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.withTranslation
 import id.snr.pakar.R
 import id.snr.pakar.data.repository.HasilKuis
@@ -145,9 +144,11 @@ object PdfExporter {
         baris: IntRange,
         zona: TimeZone = TimeZone.getDefault(),
     ) {
-        val serif = font(context, R.font.fraunces_semibold, Typeface.SERIF)
-        val biasa = font(context, R.font.plus_jakarta_sans_regular, Typeface.DEFAULT)
-        val tebal = font(context, R.font.plus_jakarta_sans_bold, Typeface.DEFAULT_BOLD)
+        // PDF memakai font sistem agar spasi dan pengkodean teks selalu benar di semua
+        // penampil PDF. Font kustom aplikasi tetap dipakai di layar, tetapi tidak untuk PDF.
+        val serif = Typeface.create(Typeface.SERIF, Typeface.BOLD)
+        val biasa = Typeface.SANS_SERIF
+        val tebal = Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD)
         val p = Paint(Paint.ANTI_ALIAS_FLAG)
         fun teks(ukuran: Float, warna: Int, tf: Typeface) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
             textSize = ukuran
@@ -341,6 +342,4 @@ object PdfExporter {
         canvas.drawBitmap(logo, null, tujuan, Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG))
     }
 
-    private fun font(context: Context, id: Int, cadangan: Typeface): Typeface =
-        runCatching { ResourcesCompat.getFont(context, id) }.getOrNull() ?: cadangan
 }

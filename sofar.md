@@ -1034,3 +1034,11 @@ dikerjakan di branch `opencode`:
 - Catatan: ini mencegah pasien ganda di rekap; bukan menggabungkan identitas Google
   ke akun email lama. Penggabungan penuh perlu manual linking/Admin API bila nanti
   diminta.
+
+### 2026-12-12 (perbaikan PDF)
+
+- PDF hasil kuis sebelumnya memakai font kustom Fraunces/Plus Jakarta Sans lewat
+  `PdfDocument`; di beberapa penampil PDF spasi antarkata hilang dan pengkodean teks
+  rusak (contoh "LaporanHasil", "Alig￾t Motio￾R"). PDF sekarang memakai font sistem
+  (serif/sans) agar spasi dan pengkodean teks stabil; font kustom tetap dipakai di UI.
+- `testDebugUnitTest`, `lintDebug`, `assembleDebug`, `assembleRelease` lulus.
