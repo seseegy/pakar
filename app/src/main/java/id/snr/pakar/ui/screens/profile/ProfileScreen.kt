@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.PictureAsPdf
+import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.TrendingUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -148,6 +149,7 @@ fun ProfileScreen(
     val sesi by vm.sesi.collectAsStateWithLifecycle(initialValue = null)
     val konteks = LocalContext.current
     var tanyaKeluar by rememberSaveable { mutableStateOf(false) }
+    var bagikanTerbuka by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(vm.berkasSiap) {
         vm.berkasSiap?.let {
@@ -169,7 +171,11 @@ fun ProfileScreen(
         onUbahNama = onUbahNama,
         onGantiSandi = onGantiSandi,
         onKeluar = { tanyaKeluar = true },
+        onBagikan = { bagikanTerbuka = true },
     )
+    if (bagikanTerbuka) {
+        BagikanAplikasiSheet(onTutup = { bagikanTerbuka = false })
+    }
     if (tanyaKeluar) {
         LembarKonfirmasi(
             ikon = Icons.AutoMirrored.Rounded.Logout,
@@ -197,6 +203,7 @@ fun ProfileKonten(
     onGantiSandi: () -> Unit,
     onKeluar: () -> Unit,
     modifier: Modifier = Modifier,
+    onBagikan: () -> Unit = {},
 ) {
     val gulir = rememberScrollState()
     var bantuanTerbuka by rememberSaveable { mutableStateOf(false) }
@@ -262,7 +269,8 @@ fun ProfileKonten(
 
                 SectionCard(overline = "Tentang", modifier = Modifier.munculBerurutan(4)) {
                     BarisMenu(Icons.Rounded.Info, "Tentang aplikasi", onTentang, keterangan = "Tujuan, versi, dan disclaimer")
-                    BarisMenu(Icons.Rounded.Bookmarks, "Sumber", onSumber, keterangan = "8 rujukan materi dan kuis")
+                    BarisMenu(Icons.Rounded.Bookmarks, "Sumber", onSumber, keterangan = "13 rujukan materi dan kuis")
+                    BarisMenu(Icons.Rounded.Share, "Bagikan aplikasi", onBagikan, keterangan = "Kirim berkas APK ke HP lain")
                 }
 
                 PAKARSecondaryButton(text = "Keluar", onClick = onKeluar, modifier = Modifier.munculBerurutan(5))

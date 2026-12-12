@@ -1142,3 +1142,26 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   sumber 13 + pencarian, riwayat lengkap). Uji HP Google/reset email,
   secret Web Client ID, dan migration modul 1 live tetap penunggu
   (flaky butir 57–58).
+
+### 2026-12-12 — Revisi branch muse: R5 bagian pertama (Sumber 13 + pencarian, Bagikan Aplikasi)
+
+- Sumber kembali 13 rujukan aplikasi lama urut alfabetis (keputusan pemilik
+  2026-12-12): 8 dari dokumen revisi + Futriani & Irsadi (2025), Galesha
+  (2022), MedlinePlus (2020), National Cancer Institute (2024), Susanti et
+  al. (2024). Kolom pencarian penulis/tahun dengan keadaan kosong; nomor
+  lencana tetap nomor daftar penuh. Keterangan menu Profil menjadi
+  "13 rujukan materi dan kuis".
+- Bagikan Aplikasi di menu Profil membuka lembar bawah empat jalan seperti
+  aplikasi lama: bagikan berkas APK terpasang (disalin ke cache ekspor,
+  FileProvider yang sama), simpan ke folder/Drive lewat pemilih folder
+  (SAF), simpan ke Unduhan/PAKAR lewat MediaStore (Android 9 ke bawah
+  memakai pemilih folder), dan bagikan pesan teks. Catatan izin memasang
+  dari sumber tidak dikenal tampil di lembar; status tersimpan/galat
+  ditampilkan, bukan gagal diam-diam.
+- Uji: MateriTest menjaga 13 sumber (8 dokumen revisi persis + 5 tambahan)
+  dan pencarian; golden sumber, sumber cari 2024, sumber cari kosong,
+  lembar bagikan; audit layar ditambah lembar bagikan dan sumber cari.
+  Verifikasi CI dan pembacaan golden menyusul di run ini.
+- Berikutnya R5 bagian kedua: PDF hasil gaya lama ke Downloads/PAKAR dan
+  riwayat pembelajaran lengkap (status per modul, tanggal terakhir dibaca,
+  unduh ulang PDF per pengerjaan).

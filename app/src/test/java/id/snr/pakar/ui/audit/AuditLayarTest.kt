@@ -89,6 +89,7 @@ import id.snr.pakar.ui.screens.profile.KeadaanUbahNama
 import id.snr.pakar.ui.screens.profile.UbahNamaKonten
 import id.snr.pakar.ui.screens.quiz.teksTinggalkanKuis
 import id.snr.pakar.ui.screens.profile.ProgressKonten
+import id.snr.pakar.ui.screens.profile.BagikanAplikasiKonten
 import id.snr.pakar.ui.screens.profile.SourcesScreen
 import id.snr.pakar.ui.screens.profile.TEKS_KELUAR
 import id.snr.pakar.ui.screens.quiz.KeadaanRiwayat
@@ -206,6 +207,10 @@ class AuditLayarTest {
         Layar("20_profil", tab = 3) { ProfileKonten(sesi, true, "Belum ada hasil kuis untuk diekspor. Kerjakan kuis lebih dulu.", {}, {}, {}, {}, {}, {}, {}, {}) },
         Layar("21_tentang") { AboutScreen({}) },
         Layar("22_sumber") { SourcesScreen({}) },
+        Layar("36_bagikan") {
+            PAKARBackground { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { BagikanAplikasiKonten(false, "Berkas APK tersimpan di Unduhan/PAKAR/PAKAR.apk.", null, false, {}, {}, {}, {}, {}) } }
+        },
+        Layar("37_sumber_cari") { SourcesScreen({}, kueriAwal = "2024") },
         Layar("23_keluar") {
             PAKARBackground { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { LembarKonfirmasiKonten(Icons.AutoMirrored.Rounded.Logout, "Keluar dari akun?", TEKS_KELUAR, "Keluar", {}, {}) } }
         },

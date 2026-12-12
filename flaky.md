@@ -575,3 +575,17 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   Profil masih tampil untuk mereka dan akan gagal di pemeriksaan kata sandi
   saat ini. Menyembunyikannya perlu auth_provider di sesi; dicatat, belum
   dikerjakan di R4.
+
+### 59. Bagikan Aplikasi: split APK dan Android lama — Info
+
+- Yang dibagikan adalah berkas APK yang sedang terpasang
+  (`applicationInfo.sourceDir`). Bila terpasang sebagai split bundle
+  (mis. dari Play Store), hanya APK dasar yang dibagikan dan mungkin tidak
+  bisa dipasang di HP lain; lembar bagikan menampilkan catatan itu bila
+  terdeteksi. APK CI/rilis PAKAR adalah APK tunggal, jadi jalan utama aman.
+- Simpan ke Unduhan memakai MediaStore Downloads/PAKAR di Android 10+;
+  Android 9 ke bawah (minSdk 24) diarahkan ke pemilih folder agar tidak
+  perlu izin penyimpanan lama.
+- Daftar Sumber 13 rujukan masih nama-tahun saja tanpa judul/jurnal/tautan
+  (seperti aplikasi lama); rincian pustaka lengkap menunggu daftar pustaka
+  proposal pemilik/dosen.

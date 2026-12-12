@@ -97,6 +97,37 @@ class ProfilScreenshotTest {
     fun sumber() = ambil("profil_sumber") { SourcesScreen(onKembali = {}) }
 
     @Test
+    fun sumberCari() = ambil("profil_sumber_cari") { SourcesScreen(onKembali = {}, kueriAwal = "2024") }
+
+    @Test
+    fun sumberCariKosong() = ambil("profil_sumber_cari_kosong") {
+        SourcesScreen(onKembali = {}, kueriAwal = "tidakada")
+    }
+
+    @Test
+    fun bagikanAplikasi() = ambil("profil_bagikan") {
+        PAKARBackground {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                Box(
+                    Modifier.background(PutihKrem, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp)),
+                ) {
+                    BagikanAplikasiKonten(
+                        memuat = false,
+                        status = "Berkas APK tersimpan di Unduhan/PAKAR/PAKAR.apk.",
+                        galat = null,
+                        adaSplit = false,
+                        onBagikanBerkas = {},
+                        onSimpanFolder = {},
+                        onSimpanUnduhan = {},
+                        onBagikanPesan = {},
+                        onTutup = {},
+                    )
+                }
+            }
+        }
+    }
+
+    @Test
     fun konfirmasiKeluar() = ambil("profil_keluar") {
         PAKARBackground {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {

@@ -155,9 +155,26 @@ class MateriTest {
     }
 
     @Test
-    fun delapanSumberSesuaiDokumen() {
-        assertEquals(8, Sumber.daftar.size)
-        adaDiDokumen(Sumber.daftar.joinToString("; ") + ".")
+    fun tigaBelasSumberAplikasiLama() {
+        // Keputusan pemilik 2026-12-12 (R5): kembali 13 rujukan aplikasi lama.
+        assertEquals(13, Sumber.daftar.size)
+        assertEquals(Sumber.daftar.sorted(), Sumber.daftar)
+        // Delapan dari dokumen revisi tetap ada persis.
+        adaDiDokumen(
+            "Khaerunnisa et al. (2023); Samad et al. (2025); Khayati et al. (2021); " +
+                "Xiong et al. (2025); Sofa et al. (2024); Winarti et al. (2026); " +
+                "Muna et al. (2025); Sugiharto (2014).",
+        )
+        // Lima tambahan aplikasi lama dikembalikan apa adanya.
+        listOf(
+            "Futriani & Irsadi (2025)", "Galesha (2022)", "MedlinePlus (2020)",
+            "National Cancer Institute (2024)", "Susanti et al. (2024)",
+        ).forEach { assertTrue(it, it in Sumber.daftar) }
+        // Pencarian penulis/tahun.
+        assertEquals(Sumber.daftar, Sumber.cari(""))
+        assertEquals(listOf("Sugiharto (2014)"), Sumber.cari("2014"))
+        assertEquals(listOf("National Cancer Institute (2024)"), Sumber.cari("cancer"))
+        assertTrue(Sumber.cari("tidakada").isEmpty())
     }
 
     @Test
