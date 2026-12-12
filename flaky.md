@@ -623,3 +623,7 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   menandai v1.2.0 sebagai Latest di halaman rilis, atau membiarkannya
   selama perbandingan dua build masih berjalan, dengan catatan unduhan uji
   revisi selalu dari tag `v1.2.0`.
+
+- Pembaruan 2026-12-12 19:43 WIB: v1.1.4 (branch lain) terbit 19:37 WIB;
+  "Latest" kini v1.1.4. Peringatan yang sama berlaku: unduhan uji revisi
+  selalu dari tag `v1.2.0`.

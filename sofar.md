@@ -1304,3 +1304,17 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
 - Penunggu manusia tidak berubah: uji HP `docs/UJI_MANUAL.md`, migration
   modul 1 live, cleanup akun contoh, rotasi secret/token, DJKI, merge main.
   Interval belum siap dimatikan sampai uji HP dan migration live terbukti.
+
+### 2026-12-12 19:43 WIB — Pemantauan: CI hijau, Latest bergeser ke v1.1.4
+
+- CI branch `muse` terakhir run 48972460168 sukses di commit `b5d0653`
+  (catatan pemantauan 19:08). Tidak ada kegagalan CI baru; R0–R7 kode
+  tetap tuntas, APK rilis revisi tetap **PAKAR v1.2.0** tag `v1.2.0`.
+- Rilis **v1.1.4** dari branch lain terbit 19:37 WIB, sesudah v1.1.3,
+  sehingga label "Latest" GitHub kini menunjuk v1.1.4, tetap bukan
+  v1.2.0. Untuk uji HP revisi ini unduh langsung tag `v1.2.0`, jangan
+  "Latest". Branch/rilis lain tidak disentuh (flaky butir 62 diperbarui).
+- Penunggu manusia tidak berubah: uji HP `docs/UJI_MANUAL.md`, migration
+  modul 1 live, cleanup akun contoh, rotasi secret/token, DJKI, merge
+  main. Interval belum siap dimatikan sampai uji HP dan migration live
+  terbukti.
