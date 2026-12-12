@@ -3,6 +3,23 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Verifikasi penutup A1-A4, golden guide deterministik
+
+- Golden `guide` sempat flaky sekali (flaky butir 16); tes kini
+  memajukan jam 2,5 detik supaya bingkai akhir yang tertangkap.
+- Bukti penutup: CI 48928034708 pada head 1b2a89f sukses penuh
+  (supabase-test: migration, tes RLS, seed dua kali, rekap;
+  build-test: build debug+release, tes unit, lint, golden, ukuran
+  APK). Artifact APK release belum bertanda tangan 2.085.692 byte;
+  APK release bertanda tangan terakhir 2.094.904 byte, jauh di
+  bawah batas 10 MB. Record Goldens dan Release pada head ini
+  ter-skip karena perubahan hanya tes dan dokumen.
+- Fase A1-A4 plan-perbaikan-audit.md tuntas terverifikasi, bersama
+  Fase 0-9 dan UI U0-U7. Jadwal pemantauan interval 5 menit siap
+  dimatikan. Penunggu manusia: uji HP, pengajuan DJKI, keputusan
+  dosen, merge branch `plan/pembangunan-ulang` ke main, hapus akun
+  pasien contoh sebelum pengumpulan data sungguhan.
+
 ## 2026-12-12 — Gulir halus antar bagian, build disembunyikan
 
 - Ketuk kartu Pilihan Lain kini menggulir halus ke atas
