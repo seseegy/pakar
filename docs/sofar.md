@@ -3,6 +3,18 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Audit seluruh fungsi UI/UX/backend
+
+- Laporan di `docs/audit-fungsi-ui-ux-backend.md`: inventaris fungsi,
+  6 temuan kritis/penting utama, 10 temuan prioritas, 20 what-if dosen,
+  20 what-if pasien, urutan perbaikan.
+- Kritis: reset password belum ada deep link dan layar password baru;
+  verifikasi email gesekan onboarding; jawaban kuis hilang saat rotasi
+  atau proses mati; urutan pre/post tidak ditegakkan; selesai modul
+  bisa diklaim tanpa membaca; online only di RS.
+- Tidak ditemukan kebocoran kunci, akses data pasien lain, atau
+  manipulasi skor dari klien.
+
 ## 2026-12-12 — Verifikasi akhir setelah 13 sumber final hijau penuh
 
 - CI run 48915897775 sukses penuh pada head c211149 (job supabase-test
