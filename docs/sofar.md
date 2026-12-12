@@ -24,6 +24,14 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
   Kotlin Compose 2.4.21 dari Maven (sesaat, bukan kode). Push
   perbaikan ini merekam ulang golden Sumber dan release bertanda
   tangan; bukti dicatat setelah hijau.
+- Bukti hijau pada head 902e668: CI 48922904838 sukses penuh,
+  Record Goldens 48922904816 sukses (golden Sumber 8 referensi
+  diperiksa visual: rapi), Release 48922904830 sukses, APK release
+  bertanda tangan 2.094.904 byte (di bawah 10 MB), AAB 4.747.190
+  byte. Fase A1-A4 tuntas terverifikasi; jadwal pemantauan interval
+  5 menit siap dimatikan. Penunggu manusia: uji HP, pengajuan DJKI,
+  keputusan dosen, merge branch ke main, hapus akun pasien contoh
+  sebelum pengumpulan data sungguhan.
 
 ## 2026-12-12 — Akun admin, 10 pasien mock, migration live
 
