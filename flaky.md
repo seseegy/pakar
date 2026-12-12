@@ -437,6 +437,15 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - R8 berhasil membangun, tetapi pengecilan kode kadang memengaruhi serialisasi JSON saat
   berjalan. Uji alur lengkap `docs/UJI_MANUAL.md` memakai APK **rilis**, bukan debug.
 
+### 48. Data contoh di database penelitian — Tahan (pemilik, sebelum rekrut)
+
+- Ada 10 akun pasien contoh beserta progres dan hasil kuisnya di project Supabase yang
+  sama dengan penelitian. **Hapus sebelum responden pertama**, agar ringkasan dan CSV
+  hanya berisi data sungguhan: Supabase → Authentication → Users → hapus 10 akun contoh
+  (alias Gmail akun admin, `…+pasien01` s.d. `…+pasien10`). Menghapus akun otomatis
+  menghapus `profiles`, `learning_progress`, dan `quiz_attempts` miliknya (on delete
+  cascade). Akun admin peneliti jangan ikut dihapus.
+
 ## Info (tidak perlu jawaban)
 
 - Password minimal di project Supabase masih 6 karakter (bawaan). Untuk akun

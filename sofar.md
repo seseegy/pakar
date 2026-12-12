@@ -834,3 +834,23 @@ kata sandi sengaja **tidak** dicatat di repo publik ini; lihat dashboard Supabas
    responden; view admin hanya menghitung `role = patient`).
 4. Verifikasi: masuk berhasil, profil terbaca `admin`, `admin_overview` terbuka (0 pasien),
    sesi uji diakhiri (`/auth/v1/logout` → 204).
+
+### 2026-12-12 — 10 akun pasien contoh dan data contoh (permintaan pemilik)
+
+Atas perintah langsung pemilik (penulisan database kedua). Alamat email dan kata sandi
+tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti.
+
+- 10 akun dibuat lewat `POST /auth/v1/signup` (jalur aplikasi), lalu dalam satu transaksi
+  SQL: 10 baris `profiles` (`role = patient`, tanggal daftar dan persetujuan tersebar
+  20 Nov–10 Des 2026 WIB), 28 baris `learning_progress`, 12 baris `quiz_attempts`
+  (jawaban 14 item konsisten dengan jumlah benar; skor/kategori lolos check database).
+- Skenario beragam: baru daftar tanpa panduan (1), 1 modul (1), 2 modul + kuis sebelum
+  materi selesai (2), 3 modul (1), 4 modul (5); kuis 0×, 1×, 2×, 3×; kategori pertama
+  Baik 3, Cukup 3, Kurang 2.
+- Verifikasi sebagai admin: `admin_overview` = 10 pasien, 8 sudah kuis, 3 mengulang,
+  rata-rata skor pertama 69,6, Baik/Cukup/Kurang 3/3/2; `admin_module_progress` =
+  9/8/6/5 dari 10; `admin_patients` sesuai skenario per pasien.
+- Uji pembatas akses sebagai pasien contoh 01: hanya melihat profil, 2 kuis, dan 4 progres
+  miliknya; `admin_patients` kosong dan `admin_overview` nol. (Sebagian syarat 6.4.)
+- Catatan: `auth.users.created_at` tetap waktu pembuatan sebenarnya; tanggal daftar yang
+  dipakai aplikasi dan view adalah `profiles.created_at` (dimundurkan untuk data contoh).
