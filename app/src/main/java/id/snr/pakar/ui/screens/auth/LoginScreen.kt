@@ -79,7 +79,15 @@ class LoginViewModel(private val repo: AuthRepository) : ViewModel() {
         viewModelScope.launch {
             repo.masuk(keadaan.email, keadaan.kataSandi).fold(
                 onSuccess = { keadaan = keadaan.copy(memuat = false, tujuan = Route.tujuanSetelahMasuk(it)) },
-                onFailure = { keadaan = keadaan.copy(memuat = false, galat = (it as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan) },
+                onFailure = {
+                    // Akun tanpa profil/persetujuan (mis. dibuat lewat Google):
+                    // selesaikan persetujuan dulu, sesi tidak dibuang.
+                    keadaan = if (it is GalatAkun.PerluPersetujuan) {
+                        keadaan.copy(memuat = false, tujuan = Route.Consent)
+                    } else {
+                        keadaan.copy(memuat = false, galat = (it as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan)
+                    }
+                },
             )
         }
     }

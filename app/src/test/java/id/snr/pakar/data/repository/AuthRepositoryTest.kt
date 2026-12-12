@@ -137,7 +137,10 @@ class AuthRepositoryTest {
                 else -> jawab(HttpStatusCode.OK, "[]")
             }
         }
-        assertTrue(r.masuk("siti@contoh.id", "rahasia1").exceptionOrNull() is GalatAkun.ProfilTidakLengkap)
+        // Revisi R4: akun tanpa profil/persetujuan diarahkan ke layar
+        // persetujuan (mis. akun dibuat lewat Google), sesi dipertahankan.
+        assertTrue(r.masuk("siti@contoh.id", "rahasia1").exceptionOrNull() is GalatAkun.PerluPersetujuan)
+        assertTrue(simpan.ambil() != null)
     }
 
     @Test
