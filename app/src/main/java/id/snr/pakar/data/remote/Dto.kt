@@ -135,3 +135,40 @@ data class QuizAttemptDto(
     @SerialName("completed_at") val completedAt: String,
     val answers: List<JawabanDto> = emptyList(),
 )
+
+// ---------- View dashboard admin (hanya mengembalikan data untuk admin) ----------
+
+@Serializable
+data class AdminOverviewDto(
+    @SerialName("total_patients") val totalPatients: Int = 0,
+    @SerialName("patients_with_quiz") val patientsWithQuiz: Int = 0,
+    @SerialName("patients_repeated") val patientsRepeated: Int = 0,
+    @SerialName("average_first_score") val averageFirstScore: Double? = null,
+    @SerialName("first_baik") val firstBaik: Int = 0,
+    @SerialName("first_cukup") val firstCukup: Int = 0,
+    @SerialName("first_kurang") val firstKurang: Int = 0,
+)
+
+@Serializable
+data class AdminPatientDto(
+    val id: String,
+    @SerialName("full_name") val fullName: String,
+    @SerialName("registered_at") val registeredAt: String? = null,
+    @SerialName("onboarding_completed") val onboardingCompleted: Boolean = false,
+    @SerialName("consent_given_at") val consentGivenAt: String? = null,
+    @SerialName("modules_completed") val modulesCompleted: Int = 0,
+    @SerialName("quiz_attempt_count") val quizAttemptCount: Int = 0,
+    @SerialName("first_score") val firstScore: Int? = null,
+    @SerialName("first_category") val firstCategory: String? = null,
+    @SerialName("first_quiz_at") val firstQuizAt: String? = null,
+    @SerialName("latest_score") val latestScore: Int? = null,
+    @SerialName("latest_category") val latestCategory: String? = null,
+    @SerialName("latest_quiz_at") val latestQuizAt: String? = null,
+)
+
+@Serializable
+data class AdminModuleProgressDto(
+    @SerialName("module_id") val moduleId: Int,
+    @SerialName("patients_completed") val patientsCompleted: Int = 0,
+    @SerialName("total_patients") val totalPatients: Int = 0,
+)

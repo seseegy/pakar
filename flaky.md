@@ -251,7 +251,7 @@ Tingkat dampak:
   tidak punya nilai bawaan di server. Bila jam HP salah, waktunya ikut salah.
   `created_at` di server tetap akurat sebagai pembanding.
 
-### 25. Layar sementara setelah masuk — Info (Tahap 3, 5, 6)
+### 25. Layar sementara setelah masuk — SELESAI (diganti layar sungguhan di Tahap 3–6)
 
 - Panduan, Beranda, dan Dashboard admin masih layar sementara berisi nama, peran,
   dan tombol Keluar, agar alur 2.5 bisa diuji. Tombol Keluar sungguhan ada di Profil
@@ -270,14 +270,17 @@ Isi tidak diubah. Yang diolah hanya bentuknya, dan semuanya dijaga `MateriTest`:
 - Kalimat pengantar "Perubahan payudara yang perlu diperhatikan:" dan "Segera temui
   tenaga Kesehatan ... bila kamu menemukan:" dijadikan judul kartu daftar.
 
-### 27. "4 langkah" tetapi hanya 3 langkah — Lewati (pemilik)
+### 27. "4 langkah" tetapi hanya 3 langkah — SELESAI (dijawab pemilik, 2026-12-12)
 
 - Dokumen revisi menulis "4 langkah mudah belajar Bersama PAKAR" tetapi tabelnya hanya
   memuat 3 langkah (Mulai dari Beranda, Baca materi, Kerjakan kuis). Aplikasi lama punya
   langkah ke-4 "Pantau Progress" yang tidak ada di dokumen.
 - **Sementara:** ditampilkan persis seperti dokumen (judul "4 langkah", 3 langkah).
-- **Yang perlu dijawab:** ubah judul menjadi "3 langkah", atau tambahkan langkah ke-4
-  (sebutkan judul dan kalimatnya). Keduanya mengubah teks terkunci, jadi perlu pemilik.
+- **Jawaban pemilik:** tetap 4 langkah; langkah ke-4 "Pantau progress — Lihat materi dan
+  kuis yang sudah kamu selesaikan di menu Profil." (usulan pengembang, disetujui).
+  `docs/revisi_materi.txt` tidak diubah; tambahan ini dicatat di `plan.md` bagian 1 dan
+  sebagai pengecualian tertulis di `MateriTest`. Bila ada validasi ulang materi oleh ahli,
+  sertakan langkah ini.
 
 ### 28. Salah ketik di dokumen materi — Lewati (pemilik/ahli)
 
@@ -376,6 +379,28 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 
 - Profil → Bantuan menampilkan "Lupa kata sandi atau ada kendala? [nama peneliti, nomor
   yang dapat dihubungi]". Diganti bersama teks persetujuan begitu kontaknya diberikan.
+
+### 40. Format CSV untuk Excel berbahasa Indonesia — Lewati (pemilik)
+
+- CSV memakai koma (standar) dan UTF-8 dengan BOM. Google Sheets dan Excel berbahasa
+  Inggris langsung membuka per kolom. Excel dengan pengaturan wilayah Indonesia memakai
+  titik koma sebagai pemisah, sehingga bisa tampil dalam satu kolom; solusinya buka lewat
+  Data → From Text/CSV dan pilih pemisah koma, atau minta saya beralih ke titik koma.
+- Waktu ditulis `yyyy-MM-dd HH:mm` menurut zona waktu HP admin (kolom `zona_waktu`).
+
+### 41. Uji dashboard admin di HP (syarat selesai Tahap 6) — Tahan (pemilik)
+
+- Ubah `role` akun peneliti menjadi `admin` di tabel `profiles`, lalu masuk: muncul
+  Dashboard admin dengan semua pasien; buka satu pasien; tekan Ekspor CSV dan buka berkasnya.
+- Uji pembatas akses: masuk sebagai pasien biasa → yang tampil Beranda pasien, bukan
+  dashboard; dan data pasien lain tidak bisa dilihat (dijaga RLS di server).
+
+### 42. Jawaban per pernyataan di CSV — Lewati (pemilik)
+
+- Sesuai PROJECT.md 6, CSV berisi ringkasan per pasien. Jawaban 14 pernyataan per pasien
+  tersedia di layar Detail pasien dan di tabel `quiz_attempts.answers`. Bila analisis
+  butuh kolom jawaban per item (misalnya untuk uji validitas), bisa ditambahkan kolom
+  `jawaban_pertama_1` … `_14`.
 
 ## Info (tidak perlu jawaban)
 

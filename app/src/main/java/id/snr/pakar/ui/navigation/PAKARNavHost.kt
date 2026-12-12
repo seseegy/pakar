@@ -50,8 +50,8 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import id.snr.pakar.ui.screens.LayarAkunSementara
-import id.snr.pakar.ui.screens.LayarSementara
+import id.snr.pakar.ui.screens.admin.AdminDashboardScreen
+import id.snr.pakar.ui.screens.admin.AdminPatientDetailScreen
 import id.snr.pakar.ui.screens.auth.ForgotPasswordScreen
 import id.snr.pakar.ui.screens.auth.LoginScreen
 import id.snr.pakar.ui.screens.auth.RegisterScreen
@@ -201,27 +201,21 @@ fun PAKARNavHost(
                 composable(Route.Progress.pola) { ProgressScreen(onKembali = { navController.popBackStack() }) }
                 composable(Route.About.pola) { AboutScreen(onKembali = { navController.popBackStack() }) }
                 composable(Route.Sources.pola) { SourcesScreen(onKembali = { navController.popBackStack() }) }
-                // Sementara: menampilkan akun yang masuk dan tombol Keluar (Tahap 6 menggantinya).
                 composable(Route.AdminDashboard.pola) {
-                    LayarAkunSementara(judul = Route.AdminDashboard.judul, onKeluar = keLogin)
+                    AdminDashboardScreen(
+                        onBukaPasien = { id -> navController.navigate(Route.AdminPatientDetail.buka(id)) },
+                        onKeluar = keLogin,
+                    )
                 }
 
-                val sudahAda = setOf(
-                    Route.Splash, Route.Login, Route.Register, Route.ForgotPassword, Route.Guide,
-                    Route.Home, Route.MaterialList, Route.MaterialDetail, Route.Quiz, Route.QuizResult,
-                    Route.QuizHistory, Route.Profile, Route.Progress, Route.About, Route.Sources,
-                    Route.AdminDashboard, Route.AdminPatientDetail,
-                )
-                Route.semua.filterNot { it in sudahAda }.forEach { route ->
-                    composable(route.pola) {
-                        LayarSementara(judul = route.judul, onBack = { navController.popBackStack() })
-                    }
-                }
                 composable(
                     route = Route.AdminPatientDetail.pola,
                     arguments = listOf(navArgument(Route.ARG_PASIEN) { type = NavType.StringType }),
-                ) {
-                    LayarSementara(judul = Route.AdminPatientDetail.judul, onBack = { navController.popBackStack() })
+                ) { e ->
+                    AdminPatientDetailScreen(
+                        pasienId = e.arguments?.getString(Route.ARG_PASIEN).orEmpty(),
+                        onKembali = { navController.popBackStack() },
+                    )
                 }
             }
         }

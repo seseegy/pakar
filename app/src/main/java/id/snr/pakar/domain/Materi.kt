@@ -325,15 +325,24 @@ object Materi {
 
 /** Tata cara penggunaan (dokumen: tabel "Tata Cara Penggunaan"), tampil di Panduan dan Beranda. */
 object TataCara {
+    /** Tambahan pemilik 2026-12-12; bukan dari dokumen revisi. */
+    val LANGKAH_4_PEMILIK = "Pantau progress" to "Lihat materi dan kuis yang sudah kamu selesaikan di menu Profil."
+
     const val JUDUL = "Tata Cara Penggunaan"
 
-    /** Ditulis apa adanya; dokumen menyebut 4 langkah tetapi hanya memuat 3 (flaky.md butir 27). */
     const val SUBJUDUL = "4 langkah mudah belajar Bersama PAKAR"
 
+    /**
+     * Langkah 1–3 dari dokumen revisi. Langkah 4 ditambahkan atas keputusan pemilik
+     * (2026-12-12) karena tabel dokumen hanya memuat 3 dari "4 langkah"; teksnya usulan
+     * pengembang yang disetujui pemilik (flaky.md butir 27). Langkah 4 tidak ada di
+     * docs/revisi_materi.txt dan dicatat sebagai pengecualian di MateriTest.
+     */
     val langkah: List<Pair<String, String>> = listOf(
         "Mulai dari Beranda" to "Ketuk “Mulai Belajar” atau pilih materi yang kamu butuhkan",
         "Baca materi" to "Baca tiap materi sampai selesai. Kamu boleh membacanya berulang kali.",
         "Kerjakan kuis" to "Setelah membaca, kerjakan kuis 14 pernyataan Benar/Salah untuk menguji pemahamanmu.",
+        LANGKAH_4_PEMILIK,
     )
 }
 

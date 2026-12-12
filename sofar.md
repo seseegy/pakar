@@ -78,7 +78,8 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 | 4.4 Kirim dan baca hasil kuis | kode selesai | Menunggu uji HP; tampil di dashboard admin setelah Tahap 6 |
 | 5.1, 5.2, 5.4 Profil dan progress | selesai | 2026-12-12 |
 | 5.3 Ekspor PDF | kode selesai | Menunggu uji HP (PdfDocument tidak bisa diuji di JVM) |
-| 6.1 – 6.4 Dashboard admin | belum | |
+| 6.1 – 6.3 Dashboard admin | selesai | 2026-12-12 |
+| 6.4 CsvExporter | kode selesai | Menunggu uji HP (berbagi berkas, akses admin vs pasien) |
 | 7.1 – 7.4 Penyempurnaan | belum | |
 | 8.1 – 8.4 Rilis dan serah terima | belum | |
 
@@ -631,3 +632,62 @@ Android SDK, skrip mirror, dan `local.properties` masih ada.
 - Roborazzi: 9 gambar `profil_*.png` dan halaman PDF diperiksa (Profil penuh, galat
   ekspor, layar kecil font 1,3 saat mengekspor, Progress, Progress font 1,3, memuat,
   Tentang, Sumber, konfirmasi Keluar).
+
+### 2026-12-12 — Tata cara 4 langkah dan Tahap 6: Dashboard admin
+
+#### Keputusan pemilik: tata cara 4 langkah
+
+- Langkah ke-4 "Pantau progress — Lihat materi dan kuis yang sudah kamu selesaikan di menu
+  Profil." ditambahkan ke `TataCara` (tampil di Panduan, Beranda, dan Bantuan).
+- `docs/revisi_materi.txt` **tidak** diubah (salinan dokumen tervalidasi). Tambahan dicatat
+  di `plan.md` bagian 1 dan sebagai satu-satunya pengecualian tertulis di `MateriTest`,
+  yang juga memastikan jumlah langkah = 4.
+
+#### 6.1 AdminRepository — selesai
+
+- Membaca `admin_overview`, `admin_module_progress`, `admin_patients` (bersamaan) dan, untuk
+  detail, `admin_patients?id=eq`, `learning_progress?user_id=eq`,
+  `quiz_attempts?user_id=eq&order=completed_at.asc,created_at.asc` (pertama dulu, sama
+  dengan urutan "pengerjaan pertama" di view).
+- Bila view kosong untuk detail (akun bukan admin atau pasien tidak ada): pesan "Data pasien
+  tidak ditemukan atau akun ini bukan admin."
+- `AdminRepositoryTest` (4 uji, MockEngine).
+
+#### 6.2 AdminDashboard — selesai
+
+- Kartu sorotan jumlah pasien (angka berhitung naik), 4 `StatTile` (sudah kuis, mengulang,
+  rata-rata skor pertama dengan 1 desimal, belum kuis; tinggi ubin disamakan), sebaran
+  kategori pengerjaan pertama (`BilahBertumpuk`), modul diselesaikan, tombol Ekspor CSV,
+  daftar pasien dengan `KolomCari` dan `DeretChipFilter` (Semua, Belum kuis, Baik, Cukup,
+  Kurang, Mengulang), tarik-untuk-muat-ulang, tombol Keluar (lembar konfirmasi).
+- Keadaan memuat (kilau), galat + Coba lagi, belum ada pasien, tidak ada yang cocok.
+- `SaringPasienTest` (3 uji).
+
+#### 6.3 AdminPatientDetail — selesai
+
+- Data pasien (terdaftar, waktu persetujuan, panduan, modul, jumlah kuis), progres tiap
+  modul dengan waktu selesai, semua pengerjaan kuis (pertama ditandai "untuk analisis"),
+  tiap pengerjaan bisa dibuka untuk melihat 14 jawaban, kunci, dan tanda sesuai/tidak.
+
+#### 6.4 CsvExporter — kode selesai, menunggu uji HP
+
+- Satu baris per pasien: id, nama, tanggal daftar, waktu persetujuan, panduan, modul
+  selesai, jumlah kuis, skor/kategori/waktu pertama dan terakhir, zona waktu. UTF-8 dengan
+  BOM, koma, CRLF, kutip RFC 4180, dan pencegahan formula injection (awalan `'` untuk nilai
+  yang diawali = + - @). Dibagikan lewat FileProvider yang sama dengan PDF.
+- `CsvExporterTest` (3 uji).
+- Lint sempat menemukan **1 error** `ByteOrderMark`: karakter BOM tertulis langsung di
+  kode sumber. Diganti konstanta escape `'\uFEFF'` (juga di berkas uji).
+
+#### Pembersihan
+
+- Semua 17 layar di `plan.md` 4.6 kini punya layar sungguhan; `LayarSementara`,
+  `LayarAkunSementara`, dan uji tangkapan layarnya dihapus.
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 128 uji,
+  0 gagal. Lint: 0 errors, 30 warnings (tidak ada dari kode).
+- Roborazzi: 10 gambar `admin_*.png` diperiksa (dashboard penuh/atas/disaring/memuat/
+  galat/kosong/layar kecil font 1,3, detail penuh dengan jawaban, detail belum kuis,
+  detail memuat).

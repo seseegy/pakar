@@ -15,8 +15,6 @@ import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
-import id.snr.pakar.data.model.Peran
-import id.snr.pakar.data.session.Sesi
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.InfoNote
 import id.snr.pakar.ui.components.JenisIsian
@@ -26,7 +24,6 @@ import id.snr.pakar.ui.components.PAKARButton
 import id.snr.pakar.ui.components.PAKARSecondaryButton
 import id.snr.pakar.ui.components.PAKARTextField
 import id.snr.pakar.ui.components.SectionCard
-import id.snr.pakar.ui.screens.LayarAkunSementaraKonten
 import id.snr.pakar.ui.theme.PAKARTheme
 import org.junit.Rule
 import org.junit.Test
@@ -122,15 +119,6 @@ class AkunScreenshotTest {
     @Test
     fun lupaSandiTerkirim() = ambil("akun_lupa_sandi_terkirim") {
         ForgotPasswordKonten(KeadaanLupaSandi(email = "siti@contoh.id", terkirim = true), onEmail = kosong, onKirim = {}, onKembali = {})
-    }
-
-    @Test
-    fun akunSementaraAdmin() = ambil("akun_sementara_admin") {
-        LayarAkunSementaraKonten(
-            judul = "Dashboard admin",
-            sesi = Sesi("a", "r", 0, "u1", "peneliti@contoh.id", fullName = "Peneliti PAKAR", peran = Peran.ADMIN),
-            onKeluar = {},
-        )
     }
 
     @Test

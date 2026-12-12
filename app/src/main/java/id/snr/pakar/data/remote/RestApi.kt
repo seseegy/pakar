@@ -71,6 +71,35 @@ class RestApi(private val http: HttpClient) {
             parameter("order", "completed_at.desc")
         }.pastikanBerhasil().body()
 
+    suspend fun adminOverview(accessToken: String): AdminOverviewDto? =
+        http.get("rest/v1/admin_overview") { bearerAuth(accessToken) }
+            .pastikanBerhasil().body<List<AdminOverviewDto>>().firstOrNull()
+
+    suspend fun adminPatients(accessToken: String, id: String? = null): List<AdminPatientDto> =
+        http.get("rest/v1/admin_patients") {
+            bearerAuth(accessToken)
+            if (id != null) parameter("id", "eq.$id")
+            parameter("order", "registered_at.desc")
+        }.pastikanBerhasil().body()
+
+    suspend fun adminModuleProgress(accessToken: String): List<AdminModuleProgressDto> =
+        http.get("rest/v1/admin_module_progress") {
+            bearerAuth(accessToken)
+            parameter("order", "module_id.asc")
+        }.pastikanBerhasil().body()
+
+    /** Progres modul seorang pasien (admin boleh membaca semua lewat RLS). */
+    suspend fun progresPasien(accessToken: String, userId: String): List<LearningProgressDto> = ambilProgres(accessToken, userId)
+
+    /** Semua pengerjaan kuis seorang pasien, pertama dulu (admin). */
+    suspend fun kuisPasien(accessToken: String, userId: String): List<QuizAttemptDto> =
+        http.get("rest/v1/quiz_attempts") {
+            bearerAuth(accessToken)
+            parameter("user_id", "eq.$userId")
+            parameter("select", "id,correct_count,wrong_count,score_percent,category,completed_at,answers")
+            parameter("order", "completed_at.asc,created_at.asc")
+        }.pastikanBerhasil().body()
+
     private companion object {
         const val KOLOM_PROFIL = "id,full_name,role,onboarding_completed,consent_given_at,created_at"
     }

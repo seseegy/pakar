@@ -5,6 +5,7 @@ import id.snr.pakar.data.remote.AuthApi
 import id.snr.pakar.data.remote.RestApi
 import id.snr.pakar.data.remote.SupabaseConfig
 import id.snr.pakar.data.remote.buatHttpClient
+import id.snr.pakar.data.repository.AdminRepository
 import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.data.session.SessionManager
@@ -32,4 +33,6 @@ class AppContainer(context: Context) {
     }
 
     val learningRepository: LearningRepository by lazy { LearningRepository(authRepository, restApi) }
+
+    val adminRepository: AdminRepository by lazy { AdminRepository(authRepository, restApi) }
 }

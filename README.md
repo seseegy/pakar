@@ -13,16 +13,20 @@ PAKAR adalah media edukasi, bukan alat diagnosis.
 
 ## Keadaan proyek
 
-**Tahap perencanaan.** Aplikasi Android belum dibangun. Yang sudah siap: rencana
-kerja, skema database di Supabase, dan aset gambar.
+**Tahap pembangunan.** Tahap 0–6 sudah dibangun dengan desain premium dan diuji
+otomatis (unit test + tangkapan layar Roborazzi). Beberapa langkah menunggu uji pemilik
+di HP; rinciannya di [`sofar.md`](sofar.md) dan [`flaky.md`](flaky.md).
 
 | Bagian | Keadaan |
 |---|---|
-| Rencana kerja | Selesai: `plan.md`, `sofar.md`, `flaky.md` |
+| Rencana kerja | `plan.md`, `sofar.md`, `flaky.md` |
 | Skema database Supabase | Terpasang dan pembatas aksesnya sudah diuji |
-| Aset gambar | 14 berkas di `app/src/main/res/drawable/` |
-| Kode aplikasi Android | Belum dibuat |
-| APK | Belum ada |
+| Akun (daftar, masuk, keluar) | Dibangun; menunggu uji HP |
+| Materi 4 modul, Panduan, Beranda | Dibangun; menunggu uji HP untuk pencatatan progres |
+| Kuis, hasil, riwayat | Dibangun; menunggu uji HP |
+| Profil, Progress, Tentang, Sumber, ekspor PDF | Dibangun; ekspor PDF menunggu uji HP |
+| Dashboard admin dan ekspor CSV | Dibangun; menunggu uji HP dengan akun admin |
+| APK rilis | Belum (Tahap 8, butuh keystore pemilik) |
 
 ## Dari mana mulai membaca
 

@@ -63,7 +63,9 @@ class MateriTest {
     @Test
     fun tataCaraDanCatatanAdaDiDokumen() {
         adaDiDokumen(TataCara.SUBJUDUL)
-        TataCara.langkah.forEach { (j, i) -> adaDiDokumen(j); adaDiDokumen(i) }
+        // Satu-satunya pengecualian: langkah 4 ditambahkan atas keputusan pemilik (flaky.md 27).
+        TataCara.langkah.filterNot { it == TataCara.LANGKAH_4_PEMILIK }.forEach { (j, i) -> adaDiDokumen(j); adaDiDokumen(i) }
+        assertEquals(4, TataCara.langkah.size)
         adaDiDokumen(SumberDanCatatan.TEKS)
     }
 

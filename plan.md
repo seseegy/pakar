@@ -37,6 +37,7 @@ Aturan main:
 | Kuis | Terbuka: bisa kapan saja, bisa berulang. Analisis memakai skor pengerjaan pertama |
 | Data yang dikumpulkan | Nama, email, persetujuan, waktu selesai modul, jawaban dan skor kuis |
 | Login | Email dan kata sandi saja untuk saat ini |
+| Tata cara penggunaan | 4 langkah; langkah ke-4 "Pantau progress — Lihat materi dan kuis yang sudah kamu selesaikan di menu Profil." ditambahkan pemilik karena dokumen hanya memuat 3 (keputusan 2026-12-12) |
 | Lupa kata sandi | Disembunyikan dari layar Masuk; pasien menghubungi peneliti, peneliti mengatur ulang di dashboard Supabase (keputusan 2026-12-11) |
 | Ilustrasi | Memakai gambar lama di `app/src/main/res/drawable/` |
 | Hak cipta | Atas nama pemilik (SNR), diurus pihak lain |
@@ -555,11 +556,12 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 
 ### Tahap 6 — Dashboard admin
 
-- [ ] 6.1 `AdminRepository` membaca tiga view.
-- [ ] 6.2 Layar AdminDashboard: ringkasan, daftar pasien, cari dan filter.
-- [ ] 6.3 Layar AdminPatientDetail: progress modul, jawaban kuis.
+- [x] 6.1 `AdminRepository` membaca tiga view.
+- [x] 6.2 Layar AdminDashboard: ringkasan, daftar pasien, cari dan filter.
+- [x] 6.3 Layar AdminPatientDetail: progress modul, jawaban kuis.
 - [ ] 6.4 `CsvExporter`: satu baris per pasien, dipakai lewat berbagi file Android.
       Syarat selesai: akun admin melihat semua pasien, akun pasien tidak bisa.
+      (Kode selesai; CSV diuji di JVM, berbagi berkas dan pembatas akses menunggu uji HP.)
 
 ### Tahap 7 — Penyempurnaan
 
