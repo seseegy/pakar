@@ -535,12 +535,14 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 
 ### Tahap 4 — Kuis
 
-- [ ] 4.1 `SkorKuis.kt`: hitung skor dan kategori.
-- [ ] 4.2 Unit test `SkorKuisTest`: 0 benar, 11 benar (79, Baik), 8 benar (57, Cukup),
+- [x] 4.1 `SkorKuis.kt`: hitung skor dan kategori.
+- [x] 4.2 Unit test `SkorKuisTest`: 0 benar, 11 benar (79, Baik), 8 benar (57, Cukup),
       7 benar (50, Kurang), batas 56/76, semua nilai 0–14.
-- [ ] 4.3 Layar Quiz, QuizResult, QuizHistory.
+- [x] 4.3 Layar Quiz, QuizResult, QuizHistory.
 - [ ] 4.4 `LearningRepository.kuis`: kirim hasil dan baca riwayat.
       Syarat selesai: hasil muncul di riwayat dan di dashboard admin.
+      (Kode selesai dan diuji dengan server tiruan; riwayat menunggu uji HP, dashboard
+      admin dibangun di Tahap 6.)
 
 ### Tahap 5 — Profil dan progress
 

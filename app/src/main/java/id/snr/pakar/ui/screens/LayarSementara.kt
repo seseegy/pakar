@@ -24,6 +24,7 @@ import id.snr.pakar.data.model.Peran
 import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.data.session.Sesi
+import id.snr.pakar.ui.components.tergulirLebihDari
 import id.snr.pakar.ui.components.HeroCard
 import id.snr.pakar.ui.components.InfoNote
 import id.snr.pakar.ui.components.LocalRuangBawah
@@ -102,7 +103,7 @@ fun LayarAkunSementaraKonten(
     val gulir = rememberScrollState()
     PAKARBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            PAKARTopBar(title = judul, terguling = gulir.value > 0)
+            PAKARTopBar(title = judul, terguling = gulir.tergulirLebihDari())
             Column(
                 modifier = Modifier
                     .weight(1f)

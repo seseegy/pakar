@@ -28,6 +28,9 @@ import id.snr.pakar.ui.screens.home.GuideScreen
 import id.snr.pakar.ui.screens.home.HomeScreen
 import id.snr.pakar.ui.screens.learn.MaterialDetailScreen
 import id.snr.pakar.ui.screens.learn.MaterialListScreen
+import id.snr.pakar.ui.screens.quiz.QuizHistoryScreen
+import id.snr.pakar.ui.screens.quiz.QuizResultScreen
+import id.snr.pakar.ui.screens.quiz.QuizScreen
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
@@ -160,7 +163,27 @@ fun PAKARNavHost(
                     )
                 }
                 composable(Route.Quiz.pola) {
-                    LayarSementara(judul = Route.Quiz.judul, onBack = null)
+                    QuizScreen(
+                        onSelesai = { navController.navigate(Route.QuizResult.pola) { launchSingleTop = true } },
+                        onRiwayat = { navController.navigate(Route.QuizHistory.pola) { launchSingleTop = true } },
+                    )
+                }
+                composable(Route.QuizResult.pola) {
+                    QuizResultScreen(
+                        onKembali = { navController.popBackStack() },
+                        onRiwayat = {
+                            navController.navigate(Route.QuizHistory.pola) {
+                                popUpTo(Route.QuizResult.pola) { inclusive = true }
+                            }
+                        },
+                        onBeranda = { bukaTab(Route.Home) },
+                    )
+                }
+                composable(Route.QuizHistory.pola) {
+                    QuizHistoryScreen(
+                        onKembali = { navController.popBackStack() },
+                        onKerjakan = { bukaTab(Route.Quiz) },
+                    )
                 }
                 composable(Route.Profile.pola) {
                     LayarAkunSementara(judul = Route.Profile.judul, onKeluar = keLogin)
@@ -172,7 +195,8 @@ fun PAKARNavHost(
 
                 val sudahAda = setOf(
                     Route.Splash, Route.Login, Route.Register, Route.ForgotPassword, Route.Guide,
-                    Route.Home, Route.MaterialList, Route.MaterialDetail, Route.Quiz, Route.Profile,
+                    Route.Home, Route.MaterialList, Route.MaterialDetail, Route.Quiz, Route.QuizResult,
+                    Route.QuizHistory, Route.Profile,
                     Route.AdminDashboard, Route.AdminPatientDetail,
                 )
                 Route.semua.filterNot { it in sudahAda }.forEach { route ->

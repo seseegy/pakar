@@ -39,6 +39,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.Anggur
@@ -95,7 +96,7 @@ fun PAKARBottomBar(
             )
             Box(
                 Modifier
-                    .offset(x = posisi)
+                    .offset { IntOffset(posisi.roundToPx(), 0) }
                     .width(lebarItem)
                     .fillMaxHeight()
                     .padding(horizontal = 6.dp, vertical = 8.dp)

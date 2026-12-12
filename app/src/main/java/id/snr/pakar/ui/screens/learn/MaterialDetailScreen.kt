@@ -31,6 +31,7 @@ import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.domain.Materi
 import id.snr.pakar.domain.Modul
+import id.snr.pakar.ui.components.tergulirLebihDari
 import id.snr.pakar.ui.components.IllustrationCard
 import id.snr.pakar.ui.components.KeadaanPopUp
 import id.snr.pakar.ui.components.PAKARBackground
@@ -149,9 +150,9 @@ fun MaterialDetailKonten(
     PAKARBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
             PAKARTopBar(
-                title = if (gulir.value > 400) modul.judul else "Materi ${modul.id}",
+                title = if (gulir.tergulirLebihDari(400)) modul.judul else "Materi ${modul.id}",
                 onBack = onKembali,
-                terguling = gulir.value > 0,
+                terguling = gulir.tergulirLebihDari(),
             )
             Column(
                 modifier = Modifier

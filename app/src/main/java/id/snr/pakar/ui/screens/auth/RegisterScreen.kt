@@ -41,6 +41,7 @@ import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.domain.TeksPersetujuan
 import id.snr.pakar.domain.ValidasiAkun
+import id.snr.pakar.ui.components.tergulirLebihDari
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.JenisIsian
 import id.snr.pakar.ui.components.KotakCentang
@@ -143,7 +144,7 @@ fun RegisterKonten(
     val gulir = rememberScrollState()
     PAKARBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            PAKARTopBar(title = "Daftar", onBack = onKembali, terguling = gulir.value > 0)
+            PAKARTopBar(title = "Daftar", onBack = onKembali, terguling = gulir.tergulirLebihDari())
             Column(
                 modifier = Modifier
                     .weight(1f)

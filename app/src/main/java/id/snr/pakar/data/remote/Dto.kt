@@ -100,3 +100,38 @@ data class LearningProgressInsertDto(
     @SerialName("user_id") val userId: String,
     @SerialName("module_id") val moduleId: Int,
 )
+
+/** Satu jawaban di kolom quiz_attempts.answers (jsonb, 14 item). */
+@Serializable
+data class JawabanDto(
+    /** Nomor pernyataan 1–14. */
+    val item: Int,
+    /** Jawaban pasien: "Benar" atau "Salah". */
+    val answer: String,
+    /** Apakah jawaban sesuai kunci. */
+    val correct: Boolean,
+)
+
+@Serializable
+data class QuizAttemptInsertDto(
+    /** Dibuat di HP agar pengiriman ulang tidak mencatat dua kali (409 = sudah ada). */
+    val id: String,
+    @SerialName("user_id") val userId: String,
+    @SerialName("correct_count") val correctCount: Int,
+    @SerialName("wrong_count") val wrongCount: Int,
+    @SerialName("score_percent") val scorePercent: Int,
+    val category: String,
+    val answers: List<JawabanDto>,
+    @SerialName("completed_at") val completedAt: String,
+)
+
+@Serializable
+data class QuizAttemptDto(
+    val id: String,
+    @SerialName("correct_count") val correctCount: Int,
+    @SerialName("wrong_count") val wrongCount: Int,
+    @SerialName("score_percent") val scorePercent: Int,
+    val category: String,
+    @SerialName("completed_at") val completedAt: String,
+    val answers: List<JawabanDto> = emptyList(),
+)

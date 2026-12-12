@@ -30,7 +30,14 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import id.snr.pakar.domain.Kategori
+import id.snr.pakar.ui.theme.AnggurTua
 import id.snr.pakar.ui.theme.CokelatTua
+import id.snr.pakar.ui.theme.HijauDaun
+import id.snr.pakar.ui.theme.KuningMadu
+import id.snr.pakar.ui.theme.LatarBenar
+import id.snr.pakar.ui.theme.LatarCukup
+import id.snr.pakar.ui.theme.LatarSalah
 import id.snr.pakar.ui.theme.GradasiAnggur
 import id.snr.pakar.ui.theme.LocalKurangiGerak
 import id.snr.pakar.ui.theme.MerahMudaLembut
@@ -99,4 +106,15 @@ fun BilahProgres(
             )
         }
     }
+}
+
+/** Chip kategori kuis (plan.md 4.4): Baik hijau, Cukup kuning madu, Kurang anggur. */
+@Composable
+fun ChipKategori(kategori: Kategori, modifier: Modifier = Modifier) {
+    val (titik, latar) = when (kategori) {
+        Kategori.BAIK -> HijauDaun to LatarBenar
+        Kategori.CUKUP -> KuningMadu to LatarCukup
+        Kategori.KURANG -> AnggurTua to LatarSalah
+    }
+    ChipStatus(kategori.label, warnaTitik = titik, latar = latar, modifier = modifier)
 }

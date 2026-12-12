@@ -54,6 +54,23 @@ class RestApi(private val http: HttpClient) {
         }.pastikanBerhasil()
     }
 
+    suspend fun kirimKuis(accessToken: String, hasil: QuizAttemptInsertDto) {
+        http.post("rest/v1/quiz_attempts") {
+            bearerAuth(accessToken)
+            header("Prefer", "return=minimal")
+            setBody(hasil)
+        }.pastikanBerhasil()
+    }
+
+    /** Riwayat kuis milik sendiri, terbaru dulu (plan.md 3.4). */
+    suspend fun ambilRiwayatKuis(accessToken: String, userId: String): List<QuizAttemptDto> =
+        http.get("rest/v1/quiz_attempts") {
+            bearerAuth(accessToken)
+            parameter("user_id", "eq.$userId")
+            parameter("select", "id,correct_count,wrong_count,score_percent,category,completed_at,answers")
+            parameter("order", "completed_at.desc")
+        }.pastikanBerhasil().body()
+
     private companion object {
         const val KOLOM_PROFIL = "id,full_name,role,onboarding_completed,consent_given_at,created_at"
     }

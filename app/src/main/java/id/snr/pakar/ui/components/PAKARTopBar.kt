@@ -30,6 +30,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -97,6 +98,27 @@ fun PAKARTopBar(
                 .height(1.dp)
                 .background(garis),
         )
+    }
+}
+
+/** Tombol aksi bundar untuk sisi kanan bilah atas (misalnya Riwayat). */
+@Composable
+fun TombolAksiBundar(ikon: ImageVector, deskripsi: String, onClick: () -> Unit) {
+    val interaksi = remember { MutableInteractionSource() }
+    Surface(
+        onClick = onClick,
+        modifier = Modifier
+            .size(PAKARDimens.MinSentuh)
+            .tekanPegas(interaksi, skala = 0.92f),
+        shape = CircleShape,
+        color = PutihKrem.copy(alpha = 0.9f),
+        contentColor = MaterialTheme.colorScheme.primary,
+        border = BorderStroke(1.dp, Beige),
+        interactionSource = interaksi,
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            Icon(imageVector = ikon, contentDescription = deskripsi, modifier = Modifier.size(22.dp))
+        }
     }
 }
 

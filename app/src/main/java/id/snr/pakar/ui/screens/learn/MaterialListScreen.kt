@@ -22,6 +22,7 @@ import androidx.lifecycle.viewModelScope
 import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.domain.Materi
+import id.snr.pakar.ui.components.tergulirLebihDari
 import id.snr.pakar.ui.components.BannerGalat
 import id.snr.pakar.ui.components.BilahProgres
 import id.snr.pakar.ui.components.LocalRuangBawah
@@ -70,7 +71,7 @@ fun MaterialListKonten(
     val gulir = rememberScrollState()
     PAKARBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
-            PAKARTopBar(title = "Materi", terguling = gulir.value > 0)
+            PAKARTopBar(title = "Materi", terguling = gulir.tergulirLebihDari())
             Column(
                 modifier = Modifier
                     .weight(1f)

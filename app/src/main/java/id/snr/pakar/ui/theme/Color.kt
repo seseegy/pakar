@@ -49,6 +49,9 @@ val LatarBenar = Color(0xFFE3F3E9)
 /** Latar jawaban kuis salah. */
 val LatarSalah = Color(0xFFFBE0E6)
 
+/** Latar kategori Cukup: kuning madu yang sangat lembut (turunan KuningMadu). */
+val LatarCukup = Color(0xFFF8ECD6)
+
 /** Teks di atas warna anggur. */
 val Putih = Color(0xFFFFFFFF)
 

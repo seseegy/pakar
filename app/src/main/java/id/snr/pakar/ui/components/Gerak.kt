@@ -3,9 +3,12 @@ package id.snr.pakar.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,4 +68,14 @@ fun Modifier.munculBerurutan(urutan: Int = 0): Modifier = composed {
         alpha = alfa.value
         translationY = geser.value
     }
+}
+
+/**
+ * True bila isi sudah digulir lebih dari [ambang] piksel. Memakai derivedStateOf agar
+ * pemanggil hanya digambar ulang saat nilainya berubah, bukan di setiap piksel guliran.
+ */
+@Composable
+fun ScrollState.tergulirLebihDari(ambang: Int = 0): Boolean {
+    val keadaan = remember(this, ambang) { derivedStateOf { value > ambang } }
+    return keadaan.value
 }

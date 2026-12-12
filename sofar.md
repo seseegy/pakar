@@ -74,7 +74,8 @@ Dikerjakan sebelum rencana ini ada. Tercatat agar tidak dikerjakan dua kali.
 | 2.5 Pengarahan setelah masuk | kode selesai | Menunggu uji pemilik di HP (syarat selesai) |
 | 3.1 – 3.4 Materi | selesai | 2026-12-11; isi dijaga MateriTest |
 | 3.5 LearningRepository | kode selesai | Menunggu uji pemilik di HP (syarat selesai) |
-| 4.1 – 4.4 Kuis | belum | |
+| 4.1 – 4.3 Kuis | selesai | 2026-12-12 |
+| 4.4 Kirim dan baca hasil kuis | kode selesai | Menunggu uji HP; tampil di dashboard admin setelah Tahap 6 |
 | 5.1 – 5.4 Profil dan progress | belum | |
 | 6.1 – 6.4 Dashboard admin | belum | |
 | 7.1 – 7.4 Penyempurnaan | belum | |
@@ -514,3 +515,65 @@ yang kurang pas dan usulan prompt untuk membuatnya dicatat di `flaky.md` butir 2
   1,3, Daftar Materi biasa/galat di layar kecil, keempat modul penuh, modul 2 font 1,3,
   pop-up siap/galat/tersimpan). Perbaikan dari pemeriksaan: navigasi bawah dibuat
   pekat dengan tirai krem (sebelumnya teks tembus samar); teks kartu progres saat galat.
+
+### 2026-12-12 — Tahap 4: Kuis (dengan desain premium)
+
+Lingkungan dicek ulang di awal sesi: branch `opencode` bersih di `ddd02bc`, JDK 17,
+Android SDK, skrip mirror, dan `local.properties` masih ada.
+
+#### 4.1 SkorKuis.kt — selesai
+
+- `domain/SkorKuis.kt` (Kotlin murni): `skor(benar) = (benar × 100 + 7) ÷ 14` (bilangan
+  bulat, sama dengan `round(correct_count * 100.0 / 14)` di database), `kategori(skor)`
+  Baik ≥ 76 / Cukup 56–75 / Kurang < 56, dan `nilai(jawaban)` memakai kunci di
+  `BankSoal`. Jawaban wajib lengkap 14.
+
+#### 4.2 SkorKuisTest — selesai
+
+- 8 uji sesuai daftar plan: 0 benar (0, Kurang), 11 (79, Baik), 8 (57, Cukup), 7 (50,
+  Kurang), batas 55/56/75/76, seluruh 0–14 dibandingkan dengan rumus pembulatan
+  Postgres dan tabel harapan, penilaian memakai kunci (semua "Benar" = 11 benar),
+  jawaban tidak lengkap ditolak.
+
+#### 4.3 Layar Quiz, QuizResult, QuizHistory — selesai
+
+- Komponen baru: `BenarSalahPill` (pilihan terisi gradasi dengan centang berpegas dan
+  getar; kunci tidak ditampilkan), `ProgressRing` (busur gradasi bergerak),
+  `ChipKategori` (Baik hijau, Cukup kuning madu dengan latar turunan `LatarCukup`
+  #F8ECD6, Kurang anggur), `KeadaanKosong`, `TombolAksiBundar`.
+- Kuis: judul "Kuis Kanker Payudara", "Tombol jawaban: Benar atau Salah.", catatan
+  "Kerjakan setelah membaca keempat modul." beserta jumlah materi selesai, pita progres
+  "x/14 terjawab" yang menempel saat digulir, 14 kartu pernyataan, tombol Selesai aktif
+  hanya bila semua terjawab, sumber soal Sugiharto (2014), tombol Riwayat di bilah atas.
+- Hasil: skor berhitung naik di dalam lingkar, chip kategori, rincian jumlah benar/salah,
+  rumus "Skor = (jumlah jawaban benar ÷ 14) × 100 = (n ÷ 14) × 100 = x%", daftar kategori
+  bergaya kotak centang seperti formulir di dokumen, catatan "bukan alat diagnosis".
+- Riwayat: tanggal (zona waktu HP), skor, kategori, jumlah benar; pengerjaan pertama
+  diberi label "Pengerjaan pertama". Keadaan memuat (kilau), galat + Coba lagi, kosong.
+
+#### 4.4 Kirim dan baca hasil kuis — kode selesai, menunggu uji HP
+
+- `POST quiz_attempts` berisi `id` (UUID dibuat di HP), `user_id`, `correct_count`,
+  `wrong_count`, `score_percent`, `category`, `answers`, `completed_at` (waktu HP, UTC).
+  `answers` = 14 objek `{"item", "answer": "Benar"/"Salah", "correct"}`.
+- Pengiriman ulang setelah gagal memakai id yang sama; 409 dianggap sudah tersimpan,
+  jadi satu pengerjaan tidak tercatat dua kali (diuji `QuizViewModelTest`).
+- `GET quiz_attempts?user_id=eq.<id>&order=completed_at.desc` untuk riwayat.
+- Uji: `KuisRepositoryTest` (4, termasuk isi baris lolos pemeriksaan database),
+  `FormattersTest` (3, pembaca waktu ISO Supabase), `QuizViewModelTest` (1).
+
+#### Perbaikan kehalusan gerak
+
+- Lint menandai pembacaan posisi gulir di dalam komposisi dan `offset` tanpa lambda
+  (layar digambar ulang di setiap piksel guliran). Diperbaiki dengan `derivedStateOf`
+  (fungsi bantu `ScrollState.tergulirLebihDari`) di semua layar, dan
+  `Modifier.offset { }` pada penanda navigasi bawah.
+
+#### Hasil
+
+- `assembleDebug`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`. 91 uji,
+  0 gagal. Lint: 0 errors, 30 warnings (versi lebih baru, ikon, bitmap tanpa densitas,
+  `allowBackup`; tidak ada peringatan dari kode).
+- Roborazzi: 12 gambar `kuis_*.png` diperiksa (kuis awal, sebagian, lengkap + galat,
+  layar kecil font 1,3, hasil Baik/Cukup/Kurang font 1,3, hasil tidak tersedia,
+  riwayat, kosong, memuat, galat).

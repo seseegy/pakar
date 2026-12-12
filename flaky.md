@@ -327,6 +327,28 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   "Lanjut ke Beranda", "Tandai selesai", "Baca lagi", "Akhir materi", judul layar, dan
   pesan galat. Semuanya bukan isi materi dan bisa diganti pemilik.
 
+### 32. Bentuk kolom `answers` di quiz_attempts — Info (langkah 4.4, 6.3)
+
+- Skema hanya menyebut jsonb. Dipakai: daftar 14 objek urut nomor,
+  `{"item": 1, "answer": "Benar", "correct": true}`. `answer` = jawaban pasien,
+  `correct` = sesuai kunci atau tidak. Dashboard admin dan CSV (Tahap 6) membaca bentuk
+  ini. Bila peneliti butuh bentuk lain untuk analisis, sebaiknya diputuskan sebelum
+  data responden pertama masuk.
+
+### 33. Waktu selesai kuis memakai jam HP — Info (langkah 4.4)
+
+- `completed_at` diisi waktu HP (UTC) saat tombol Selesai ditekan, karena kolom itu
+  wajib diisi dan tidak punya nilai bawaan. "Pengerjaan pertama" di view admin diurutkan
+  menurut kolom ini, lalu `created_at` (waktu server). Bila jam HP pasien sangat salah,
+  urutannya bisa keliru; `created_at` tetap bisa dipakai pembanding.
+
+### 34. Uji kuis di HP (syarat selesai 4.4) — Tahan (pemilik)
+
+- Di HP: buka tab Kuis → jawab 14 pernyataan → Selesai → layar Hasil sesuai rumus →
+  Lihat riwayat kuis → pengerjaan tampil. Di dashboard Supabase, `quiz_attempts` punya
+  baris baru dengan `answers` 14 item. Coba juga matikan internet sebelum Selesai, lalu
+  nyalakan dan tekan Selesai lagi: hanya satu baris yang tercatat.
+
 ## Info (tidak perlu jawaban)
 
 - Password minimal di project Supabase masih 6 karakter (bawaan). Untuk akun
