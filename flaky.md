@@ -637,3 +637,7 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   Robolectric (`app/build.gradle.kts`) + cache CI
   `~/.m2/repository/org/robolectric`. Bila masih gagal, rerun job gagal;
   jangan mengubah kode uji untuk kegagalan jaringan ini.
+- Berulang 2026-12-12 20:48 WIB di jalur lain: run 48981531144 gagal
+  resolusi dependensi Gradle (`nativeruntime-dist-compat`, 429 dari
+  repo.maven.apache.org). Mirror Google yang sama kini juga dipasang
+  sebelum `mavenCentral()` di `settings.gradle.kts`.

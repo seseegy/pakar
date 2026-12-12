@@ -1392,3 +1392,19 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   modul 1 live, cleanup akun contoh, rotasi secret/token, DJKI, merge
   main. Interval belum siap dimatikan sampai uji HP dan migration live
   terbukti.
+
+### 2026-12-12 20:48 WIB — Pemantauan: CI gagal 429 Maven, mirror Gradle dipasang
+
+- CI branch `muse` run 48981531144 (commit dokumentasi `c9311a4`) gagal:
+  `Could not download nativeruntime-dist-compat-1.0.18.jar` — HTTP 429 dari
+  `repo.maven.apache.org` saat resolusi dependensi Gradle, bukan kegagalan
+  kode. Perbaikan 20:03 hanya mencakup unduhan citra Robolectric saat uji.
+- Perbaikan tahan lama: mirror resmi Maven Central milik Google dipasang
+  sebelum `mavenCentral()` di `settings.gradle.kts` (pluginManagement dan
+  dependencyResolutionManagement). Verifikasi CI menyusul di run ini.
+- R0–R7 kode tetap tuntas, APK rilis revisi tetap **PAKAR v1.2.0** tag
+  `v1.2.0` (unduh dari tag, bukan "Latest" v1.1.4 dari branch lain).
+- Penunggu manusia tidak berubah: uji HP `docs/UJI_MANUAL.md`, migration
+  modul 1 live, cleanup akun contoh, rotasi secret/token, DJKI, merge
+  main. Interval belum siap dimatikan sampai uji HP dan migration live
+  terbukti.
