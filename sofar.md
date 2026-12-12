@@ -941,3 +941,23 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   dekode keystore, build rilis bertanda tangan, dan `apksigner` dijalankan persis seperti
   di workflow. Secret belum bisa diisi pengembang (API diblokir, flaky 53).
 
+
+### 2026-12-12 — Revisi branch muse: R0 server + R1 arah kode (permintaan pemilik)
+
+- **R0 selesai.** Server tujuan pakar-muse direset atas konfirmasi pemilik: cadangan
+  ekspor dibuat dulu, skema lama dihapus, dipasang dua migration proyek pakar plus
+  migration revisi `20261212143000_revisi_next_next_google` (progres per bagian
+  17 section_id, skor kuis dihitung ulang server dari answers boolean maupun objek,
+  client_attempt_id idempoten, consent_version, auth_provider, view admin termasuk
+  admin_section_progress). Isi disamakan proyek pakar: 1 admin + 10 pasien alias,
+  32 modul selesai diterjemahkan 134 bagian, 13 hasil kuis. Auth: konfirmasi email
+  mati, provider Google aktif, redirect pakar://reset-password dan
+  pakar://auth-callback. Terverifikasi: 7 policy RLS, RLS di 3 tabel, anon tanpa
+  akses, skor palsu 100 dikoreksi server jadi 21 Kurang, login admin dan pasien
+  berhasil setelah kata sandi diatur pemilik.
+- **R1 mulai.** Branch `muse` dari opencode 2f65dc1. CI kini jalan di branch muse
+  dan mengunggah golden Roborazzi. URL dan anon key Supabase dibaca dari
+  local.properties atau secret CI PAKAR_SUPABASE_URL/PAKAR_SUPABASE_ANON_KEY,
+  tidak masuk git. Perbaikan UI: GarisLangkah SADARI memanjang sampai bawah karena
+  IntrinsicSize.Min + fillMaxHeight + weight di layar gulir; tinggi garis kini
+  diukur dari teks langkahnya. Verifikasi golden menyusul dari CI.

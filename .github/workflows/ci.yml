@@ -4,7 +4,7 @@ name: CI
 
 on:
   push:
-    branches: [opencode, main]
+    branches: [opencode, main, muse]
   pull_request:
   workflow_dispatch:
 
@@ -33,7 +33,18 @@ jobs:
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-36" "build-tools;36.0.0" > /dev/null
 
       - name: Unit test, lint, build debug
+        env:
+          PAKAR_SUPABASE_URL: ${{ secrets.PAKAR_SUPABASE_URL }}
+          PAKAR_SUPABASE_ANON_KEY: ${{ secrets.PAKAR_SUPABASE_ANON_KEY }}
         run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug
+
+      - name: Simpan golden Roborazzi
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: golden-roborazzi
+          path: app/build/outputs/roborazzi/
+          retention-days: 14
 
       - name: Simpan laporan bila gagal
         if: failure()

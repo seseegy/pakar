@@ -6,9 +6,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -19,8 +17,14 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
@@ -130,25 +134,36 @@ fun LencanaNomor(nomor: Int, modifier: Modifier = Modifier) {
 fun GarisLangkah(langkah: List<String>, modifier: Modifier = Modifier) {
     SectionCard(modifier) {
         langkah.forEachIndexed { i, teks ->
+            // Tinggi garis diukur dari teksnya. Jangan memakai
+            // IntrinsicSize.Min + fillMaxHeight + weight: di layar yang
+            // bisa digulir kombinasi itu membuat baris memanjang jauh
+            // melebihi teks (kartu SADARI panjang sampai bawah).
+            var tinggiTeksPx by remember(teks) { mutableIntStateOf(0) }
+            val kepadatan = LocalDensity.current
             Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(14.dp),
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxHeight()) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     LencanaNomor(i + 1)
                     if (i < langkah.lastIndex) {
+                        val tinggiGaris = with(kepadatan) {
+                            (tinggiTeksPx.toDp() - 32.dp).coerceAtLeast(12.dp)
+                        }
                         Box(
                             Modifier
                                 .padding(vertical = 4.dp)
                                 .width(2.dp)
-                                .weight(1f)
+                                .height(tinggiGaris)
                                 .background(MerahMudaLembut),
                         )
                     }
                 }
                 Text(
                     text = teks,
-                    modifier = Modifier.padding(top = 4.dp, bottom = if (i < langkah.lastIndex) 18.dp else 0.dp),
+                    modifier = Modifier
+                        .padding(top = 4.dp, bottom = if (i < langkah.lastIndex) 18.dp else 0.dp)
+                        .onSizeChanged { tinggiTeksPx = it.height },
                     style = MaterialTheme.typography.bodyLarge,
                     color = CokelatTua,
                 )

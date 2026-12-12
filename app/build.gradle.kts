@@ -46,8 +46,8 @@ android {
         versionCode = versiKode
         versionName = versiNama
 
-        buildConfigField("String", "SUPABASE_URL", lokal.getProperty("supabase.url", "").sebagaiLiteral())
-        buildConfigField("String", "SUPABASE_ANON_KEY", lokal.getProperty("supabase.anonKey", "").sebagaiLiteral())
+        buildConfigField("String", "SUPABASE_URL", (System.getenv("PAKAR_SUPABASE_URL")?.takeIf { it.isNotBlank() } ?: lokal.getProperty("supabase.url", "")).sebagaiLiteral())
+        buildConfigField("String", "SUPABASE_ANON_KEY", (System.getenv("PAKAR_SUPABASE_ANON_KEY")?.takeIf { it.isNotBlank() } ?: lokal.getProperty("supabase.anonKey", "")).sebagaiLiteral())
     }
 
     signingConfigs {
