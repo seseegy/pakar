@@ -54,7 +54,7 @@ fun AngkaNaik(
         if (kurangiGerak) a.snapTo(nilai.toFloat()) else a.animateTo(nilai.toFloat(), tween(PAKARMotion.HITUNG, easing = PAKARMotion.TegasMelambat))
     }
     Text(
-        text = if (desimal == 0) "${a.value.toInt()}" else String.format(Locale("id", "ID"), "%.${desimal}f", a.value),
+        text = if (desimal == 0) "${a.value.toInt()}" else String.format(Locale.forLanguageTag("id-ID"), "%.${desimal}f", a.value),
         modifier = modifier,
         style = gaya.merge(AngkaTabular),
         color = warna,
@@ -71,7 +71,7 @@ fun StatTile(
     desimal: Int = 0,
     akhiran: String = "",
 ) {
-    val teksNilai = nilai?.let { if (desimal == 0) "${it.toInt()}$akhiran" else String.format(Locale("id", "ID"), "%.${desimal}f%s", it, akhiran) } ?: "–"
+    val teksNilai = nilai?.let { if (desimal == 0) "${it.toInt()}$akhiran" else String.format(Locale.forLanguageTag("id-ID"), "%.${desimal}f%s", it, akhiran) } ?: "–"
     SectionCard(modifier.semantics(mergeDescendants = true) { contentDescription = "$label: $teksNilai" }) {
         Box(
             Modifier

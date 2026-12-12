@@ -93,6 +93,8 @@ class ResetSandiViewModel(private val repo: AuthRepository) : ViewModel() {
         viewModelScope.launch {
             repo.resetKataSandi(t, keadaan.baru).fold(
                 onSuccess = {
+                    // Jangan tinggalkan sesi akun lama di HP setelah reset dari tautan.
+                    repo.keluar()
                     AuthDeepLink.bersihkan()
                     keadaan = KeadaanResetSandi(berhasil = true)
                 },

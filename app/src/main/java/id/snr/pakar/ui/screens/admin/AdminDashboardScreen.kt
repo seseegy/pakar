@@ -410,7 +410,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.isiDashboard(
     }
 }
 
-private val formatTanggal get() = SimpleDateFormat("d MMM yyyy", Locale("id", "ID"))
+private val formatTanggal get() = SimpleDateFormat("d MMM yyyy", Locale.forLanguageTag("id-ID"))
 
 @Composable
 private fun KartuPasien(p: AdminPatient, onBuka: () -> Unit) {

@@ -24,7 +24,6 @@ import androidx.core.graphics.withTranslation
 import id.snr.pakar.R
 import id.snr.pakar.data.repository.HasilKuis
 import id.snr.pakar.domain.BankSoal
-import id.snr.pakar.domain.Kategori
 import java.io.File
 import java.util.TimeZone
 

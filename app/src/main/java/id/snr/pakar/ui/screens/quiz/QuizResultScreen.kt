@@ -41,7 +41,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import id.snr.pakar.data.repository.AuthRepository
-import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.repository.HasilKuis
 import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.domain.BankSoal
@@ -70,7 +69,6 @@ import id.snr.pakar.ui.theme.MerahMudaLembut
 import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PAKARMotion
 import id.snr.pakar.ui.theme.Putih
-import id.snr.pakar.util.Formatters
 import id.snr.pakar.util.LaporanKuis
 import id.snr.pakar.util.PdfExporter
 import kotlinx.coroutines.Dispatchers

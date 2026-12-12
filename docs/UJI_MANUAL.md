@@ -66,7 +66,7 @@ peneliti/admin, akses dashboard Supabase.
 - [ ] E2. Ekspor hasil kuis (PDF) → share sheet terbuka → simpan → PDF terbuka; isinya
       (nama, pengerjaan pertama, tabel) sesuai riwayat (langkah 5.3).
 - [ ] E3. Bantuan → Tata cara bisa dibuka-tutup; kontak peneliti tampil.
-- [ ] E4. Tentang aplikasi dan Sumber (8 rujukan) tampil lengkap.
+- [ ] E4. Tentang aplikasi dan Sumber (13 rujukan) tampil lengkap.
 
 ## F. Dashboard admin dan pembatas akses (langkah 6.4)
 

@@ -1,6 +1,8 @@
 package id.snr.pakar.ui.screens.learn
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -196,7 +198,6 @@ fun MaterialSectionKonten(
                 modifier = Modifier
                     .weight(1f)
                     .verticalScroll(gulir)
-                    .navigationBarsPadding()
                     .padding(horizontal = PAKARDimens.TepiLayar)
                     .padding(top = 8.dp, bottom = PAKARDimens.AntarBagian),
                 verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarBagian),
@@ -205,39 +206,6 @@ fun MaterialSectionKonten(
                 if (galat != null) BannerGalat(galat)
 
                 Pemisah()
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    if (sudahSelesai) {
-                        ChipStatus("Bagian ini sudah selesai dibaca", warnaTitik = HijauDaun, latar = LatarBenar)
-                        PAKARButton(
-                            text = if (indeks < modul.bagian.lastIndex) "Lanjut ke Bagian ${indeks + 2}" else "Lihat penutup materi",
-                            onClick = if (indeks < modul.bagian.lastIndex) {
-                                { onBukaBagian(indeks + 1) }
-                            } else {
-                                onBukaPopUp
-                            },
-                            memuat = memuat,
-                        )
-                    } else {
-                        PAKARButton(
-                            text = if (indeks < modul.bagian.lastIndex) "Selesai & Lanjut" else "Selesai",
-                            onClick = onTandai,
-                            memuat = memuat,
-                            getar = true,
-                        )
-                        PAKARSecondaryButton(
-                            text = if (indeks < modul.bagian.lastIndex) "Lanjut tanpa menandai" else "Kembali ke gambaran modul",
-                            onClick = if (indeks < modul.bagian.lastIndex) {
-                                { onBukaBagian(indeks + 1) }
-                            } else {
-                                onKembali
-                            },
-                        )
-                    }
-                }
-
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "Pilihan Lain dalam Materi Ini",
@@ -267,6 +235,44 @@ fun MaterialSectionKonten(
                             }
                             ChipStatus("Buka", warnaTitik = Beige, latar = KremHangat)
                         }
+                    }
+                }
+            }
+            // Tombol aksi menempel di bawah, seperti versi yang disetujui pemilik.
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .background(KremHangat)
+                    .navigationBarsPadding()
+                    .padding(horizontal = PAKARDimens.TepiLayar, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.weight(1f)) {
+                    PAKARSecondaryButton(
+                        text = "Kembali",
+                        onClick = onKembali,
+                        enabled = !memuat,
+                    )
+                }
+                Box(Modifier.weight(1.3f)) {
+                    if (sudahSelesai) {
+                        PAKARButton(
+                            text = if (indeks < modul.bagian.lastIndex) "Lanjut ke Bagian ${indeks + 2}" else "Lihat penutup materi",
+                            onClick = if (indeks < modul.bagian.lastIndex) {
+                                { onBukaBagian(indeks + 1) }
+                            } else {
+                                onBukaPopUp
+                            },
+                            memuat = memuat,
+                        )
+                    } else {
+                        PAKARButton(
+                            text = if (indeks < modul.bagian.lastIndex) "Selesai & Lanjut" else "Selesai",
+                            onClick = onTandai,
+                            memuat = memuat,
+                            getar = true,
+                        )
                     }
                 }
             }

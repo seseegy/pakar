@@ -3,14 +3,17 @@ package id.snr.pakar.ui.screens.profile
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Chat
+import androidx.compose.material.icons.automirrored.rounded.Chat
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.DriveFileMove
+import androidx.compose.material.icons.automirrored.rounded.DriveFileMove
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -53,6 +56,8 @@ fun BagikanAplikasiSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .heightIn(max = 620.dp)
+                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 24.dp)
                 .padding(top = 4.dp, bottom = 28.dp),
@@ -72,9 +77,9 @@ fun BagikanAplikasiSheet(
             pesan?.let { InfoNote(text = it) }
             BannerGalat(galat)
             BarisMenu(Icons.Rounded.Share, "Bagikan berkas APK", onBagikanFile, keterangan = "Kirim lewat WhatsApp, email, atau aplikasi lain", memuat = memuat)
-            BarisMenu(Icons.Rounded.DriveFileMove, "Simpan ke Drive/folder", onSimpanDrive, keterangan = "Pilih lokasi lewat pemilih berkas Android", memuat = memuat)
+            BarisMenu(Icons.AutoMirrored.Rounded.DriveFileMove, "Simpan ke Drive/folder", onSimpanDrive, keterangan = "Pilih lokasi lewat pemilih berkas Android", memuat = memuat)
             BarisMenu(Icons.Rounded.Download, "Simpan ke Unduhan", onSimpanUnduhan, keterangan = "Simpan ke folder Downloads/PAKAR (Android 10+)", memuat = memuat)
-            BarisMenu(Icons.Rounded.Chat, "Bagikan pesan teks", onBagikanPesan, keterangan = "Kirim penjelasan tanpa berkas APK", memuat = memuat)
+            BarisMenu(Icons.AutoMirrored.Rounded.Chat, "Bagikan pesan teks", onBagikanPesan, keterangan = "Kirim penjelasan tanpa berkas APK", memuat = memuat)
             PAKARTextButton(text = "Tutup", onClick = onTutup, modifier = Modifier.fillMaxWidth())
         }
     }

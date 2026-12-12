@@ -68,6 +68,9 @@ import id.snr.pakar.ui.screens.auth.KeadaanLogin
 import id.snr.pakar.ui.screens.auth.KeadaanLupaSandi
 import id.snr.pakar.ui.screens.auth.KeadaanRegister
 import id.snr.pakar.ui.screens.auth.KeadaanSplash
+import id.snr.pakar.ui.screens.auth.KeadaanResetSandi
+import id.snr.pakar.ui.screens.auth.ConsentKonten
+import id.snr.pakar.ui.screens.auth.ResetPasswordKonten
 import id.snr.pakar.ui.screens.auth.LoginKonten
 import id.snr.pakar.ui.screens.auth.RegisterKonten
 import id.snr.pakar.ui.screens.auth.SplashKonten
@@ -162,6 +165,40 @@ class AuditLayarTest {
             )
         },
         Layar("05_lupa_sandi_terkirim") { ForgotPasswordKonten(KeadaanLupaSandi(email = "siti.aminah.rahmawati@contoh-universitas.ac.id", terkirim = true), {}, {}, {}) },
+        Layar("05b_persetujuan_google") {
+            ConsentKonten(
+                nama = namaPanjang,
+                email = "siti.aminah.rahmawati@contoh-universitas.ac.id",
+                setuju = false,
+                galatNama = null,
+                galat = galatKoneksi,
+                memuat = false,
+                onNama = {},
+                onSetuju = {},
+                onSimpan = {},
+                onBatal = {},
+            )
+        },
+        Layar("05c_kata_sandi_baru") {
+            ResetPasswordKonten(
+                keadaan = KeadaanResetSandi(baru = "", ulang = "", galat = galatKoneksi),
+                onBaru = {},
+                onUlang = {},
+                onSimpan = {},
+                onSelesai = {},
+                onBatal = {},
+            )
+        },
+        Layar("05d_kata_sandi_baru_berhasil") {
+            ResetPasswordKonten(
+                keadaan = KeadaanResetSandi(berhasil = true),
+                onBaru = {},
+                onUlang = {},
+                onSimpan = {},
+                onSelesai = {},
+                onBatal = {},
+            )
+        },
         Layar("06_panduan_galat") { GuideKonten(memuat = false, galat = galatKoneksi, onLanjut = {}) },
         Layar("07_beranda", tab = 0) { HomeKonten(namaPanjang, setOf(1, 2), {}, {}) },
         Layar("08_beranda_galat", tab = 0) { HomeKonten("Siti", null, {}, {}, galat = galatKoneksi) },

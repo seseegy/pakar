@@ -7,6 +7,7 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.NoCredentialException
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
@@ -33,6 +34,9 @@ object GoogleAuthHelper {
         }
     }.recoverCatching { e ->
         if (e is GetCredentialCancellationException) throw Dibatalkan()
+        if (e is NoCredentialException) {
+            throw Exception("Tidak ada akun Google yang bisa dipakai di perangkat ini.")
+        }
         throw e
     }
 }

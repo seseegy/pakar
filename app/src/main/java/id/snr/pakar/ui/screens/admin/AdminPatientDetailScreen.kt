@@ -1,6 +1,8 @@
 package id.snr.pakar.ui.screens.admin
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -72,6 +74,7 @@ import id.snr.pakar.ui.theme.HijauDaun
 import id.snr.pakar.ui.theme.KremHangat
 import id.snr.pakar.ui.theme.LatarBenar
 import id.snr.pakar.ui.theme.LatarSalah
+import id.snr.pakar.ui.theme.LocalKurangiGerak
 import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PAKARMotion
 import id.snr.pakar.ui.theme.PAKARShape
@@ -225,7 +228,9 @@ private fun BarisData(label: String, nilai: String) {
 @Composable
 private fun KartuPengerjaan(h: HasilKuis, ke: Int, terbukaAwal: Boolean, modifier: Modifier = Modifier) {
     var terbuka by rememberSaveable(h.id) { mutableStateOf(terbukaAwal) }
-    val putar by animateFloatAsState(if (terbuka) 180f else 0f, tween(PAKARMotion.SEDANG), label = "panahPengerjaan")
+    val kurangiGerak = LocalKurangiGerak.current
+    val durasi = if (kurangiGerak) 0 else PAKARMotion.SEDANG
+    val putar by animateFloatAsState(if (terbuka) 180f else 0f, tween(durasi), label = "panahPengerjaan")
     SectionCard(
         modifier = modifier,
         overline = if (ke == 1) "Pengerjaan pertama (untuk analisis)" else "Pengerjaan ke-$ke",
@@ -247,8 +252,16 @@ private fun KartuPengerjaan(h: HasilKuis, ke: Int, terbukaAwal: Boolean, modifie
         }
         AnimatedVisibility(
             visible = terbuka,
-            enter = fadeIn(tween(PAKARMotion.SEDANG)) + expandVertically(tween(PAKARMotion.SEDANG, easing = PAKARMotion.TegasMelambat)),
-            exit = fadeOut(tween(PAKARMotion.SINGKAT)) + shrinkVertically(tween(PAKARMotion.SEDANG)),
+            enter = if (kurangiGerak) {
+                EnterTransition.None
+            } else {
+                fadeIn(tween(durasi)) + expandVertically(tween(durasi, easing = PAKARMotion.TegasMelambat))
+            },
+            exit = if (kurangiGerak) {
+                ExitTransition.None
+            } else {
+                fadeOut(tween(durasi)) + shrinkVertically(tween(durasi))
+            },
         ) {
             Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 BankSoal.semua.forEach { soal ->

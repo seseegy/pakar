@@ -31,7 +31,7 @@ import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.CokelatTua
 import id.snr.pakar.ui.theme.PAKARDimens
 
-/** Sumber (plan.md 4.6): 8 referensi sesuai dokumen revisi. */
+/** Sumber: 13 rujukan seperti APK lama, dengan pencarian penulis/tahun. */
 @Composable
 fun SourcesScreen(onKembali: () -> Unit, modifier: Modifier = Modifier) {
     val gulir = rememberScrollState()

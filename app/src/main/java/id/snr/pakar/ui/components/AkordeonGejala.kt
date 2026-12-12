@@ -1,6 +1,8 @@
 package id.snr.pakar.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -30,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import id.snr.pakar.domain.ButirGejala
 import id.snr.pakar.ui.screens.learn.LencanaNomor
 import id.snr.pakar.ui.theme.AbuHangat
+import id.snr.pakar.ui.theme.LocalKurangiGerak
 import id.snr.pakar.ui.theme.CokelatTua
 import id.snr.pakar.ui.theme.PAKARMotion
 
@@ -39,12 +42,14 @@ import id.snr.pakar.ui.theme.PAKARMotion
  */
 @Composable
 fun AkordeonGejala(butir: List<ButirGejala>, modifier: Modifier = Modifier) {
+    val kurangiGerak = LocalKurangiGerak.current
+    val durasi = if (kurangiGerak) 0 else PAKARMotion.SEDANG
     var terbuka by remember { mutableStateOf<Int?>(null) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
         butir.forEachIndexed { i, gejala ->
             val buka = terbuka == i
             SectionCard(
-                modifier = Modifier.fillMaxWidth().animateContentSize(),
+                modifier = Modifier.fillMaxWidth().animateContentSize(tween(durasi)),
                 onClick = { terbuka = if (buka) null else i },
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -60,15 +65,23 @@ fun AkordeonGejala(butir: List<ButirGejala>, modifier: Modifier = Modifier) {
                         contentDescription = if (buka) "Tutup penjelasan" else "Buka penjelasan",
                         tint = AbuHangat,
                         modifier = Modifier.rotate(
-                            animateFloatAsState(if (buka) 180f else 0f, tween(PAKARMotion.SEDANG), label = "panahGejala").value,
+                            animateFloatAsState(if (buka) 180f else 0f, tween(durasi), label = "panahGejala").value,
                         ),
                     )
                 }
                 AnimatedVisibility(
                     visible = buka,
-                    enter = fadeIn(tween(PAKARMotion.SEDANG)) +
-                        expandVertically(tween(PAKARMotion.SEDANG, easing = PAKARMotion.TegasMelambat)),
-                    exit = fadeOut(tween(PAKARMotion.SINGKAT)) + shrinkVertically(tween(PAKARMotion.SEDANG)),
+                    enter = if (kurangiGerak) {
+                        EnterTransition.None
+                    } else {
+                        fadeIn(tween(durasi)) +
+                            expandVertically(tween(durasi, easing = PAKARMotion.TegasMelambat))
+                    },
+                    exit = if (kurangiGerak) {
+                        ExitTransition.None
+                    } else {
+                        fadeOut(tween(durasi)) + shrinkVertically(tween(durasi))
+                    },
                 ) {
                     Text(
                         text = gejala.keterangan,

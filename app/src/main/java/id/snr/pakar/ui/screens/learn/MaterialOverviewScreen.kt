@@ -113,8 +113,8 @@ fun MaterialOverviewKonten(
     onCobaLagi: () -> Unit,
     onKembali: () -> Unit,
     onBukaBagian: (Int) -> Unit,
-    indeksLanjut: Int = 0,
     modifier: Modifier = Modifier,
+    indeksLanjut: Int = 0,
 ) {
     val gulir = rememberScrollState()
     val total = modul.bagian.size

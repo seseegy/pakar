@@ -8,7 +8,7 @@ import java.util.TimeZone
 /** Format tanggal-waktu. java.time tidak dipakai karena minSdk 24. */
 object Formatters {
 
-    private val lokalIndonesia = Locale("id", "ID")
+    private val lokalIndonesia = Locale.forLanguageTag("id-ID")
 
     /**
      * Membaca waktu ISO 8601 dari Supabase (misalnya 2026-12-12T07:30:15.123456+00:00 atau

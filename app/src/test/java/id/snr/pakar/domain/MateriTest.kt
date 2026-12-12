@@ -38,7 +38,7 @@ class MateriTest {
                     is Blok.Langkah -> addAll(blok.langkah)
                     is Blok.Kartu -> blok.kartu.forEach { (j, i) -> add(j); add(i) }
                     is Blok.Catatan -> add(blok.teks)
-                    is Blok.Sumber -> add(blok.teks)
+                    is Blok.Sumber -> add(blok.teks.removePrefix("Sitasi: ").removePrefix("Sumber: "))
                     is Blok.Ilustrasi -> Unit
                     // Teks info gen dan akordeon gejala berasal dari APK lama, bukan
                     // docs/revisi_materi.txt; diuji terpisah di bawah.
@@ -72,7 +72,7 @@ class MateriTest {
         // Satu-satunya pengecualian: langkah 4 ditambahkan atas keputusan pemilik (flaky.md 27).
         TataCara.langkah.filterNot { it == TataCara.LANGKAH_4_PEMILIK }.forEach { (j, i) -> adaDiDokumen(j); adaDiDokumen(i) }
         assertEquals(4, TataCara.langkah.size)
-        adaDiDokumen(SumberDanCatatan.TEKS)
+        assertTrue(SumberDanCatatan.TEKS.contains("13 rujukan"))
     }
 
     @Test

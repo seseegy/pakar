@@ -357,7 +357,7 @@ object Materi {
                             "Dukungan keluarga" to "Ajak keluarga mendampingi agar kamu tidak menjalaninya sendiri.",
                         ),
                     ),
-                    Blok.Sumber("Sumber: Winarti et al. (2026); Muna et al. (2025); Xiong et al. (2025)."),
+                    Blok.Sumber("Sitasi: Winarti et al. (2026); Muna et al. (2025); Xiong et al. (2025)."),
                 ),
             ),
         ),
@@ -400,7 +400,7 @@ object Materi {
                     Blok.Ilustrasi(R.drawable.img_clay_lifestyle_rest, "Kamar tidur yang tenang di malam hari"),
                     Blok.Paragraf("Tidur cukup dan teratur untuk membantu pemulihan tubuh."),
                     Blok.Catatan("Hidup sehat membantu proses pengobatan dan meningkatkan kualitas hidup."),
-                    Blok.Sumber("Sumber: Sofa et al. (2024)."),
+                    Blok.Sumber("Sitasi: Sofa et al. (2024)."),
                 ),
             ),
         ),
@@ -439,8 +439,7 @@ object TataCara {
 object SumberDanCatatan {
     const val JUDUL = "Sumber & catatan"
     const val TEKS = "Materi dalam aplikasi ini disusun dari sumber ilmiah yang tercantum pada halaman " +
-        "Sumber. Daftar sumber lengkap mengikuti Daftar Pustaka proposal dan divalidasi oleh ahli sebelum " +
-        "penelitian dimulai. SADARI membantu mengenali perubahan pada payudara, tetapi bukan pengganti " +
+        "Sumber (13 rujukan). SADARI membantu mengenali perubahan pada payudara, tetapi bukan pengganti " +
         "pemeriksaan atau diagnosis oleh tenaga kesehatan. Kuis 14 pernyataan merupakan alat ukur " +
         "pengetahuan dalam penelitian ini, bukan alat diagnosis."
 }

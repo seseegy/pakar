@@ -23,7 +23,7 @@ import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.PictureAsPdf
-import androidx.compose.material.icons.rounded.TrendingUp
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,6 +50,7 @@ import id.snr.pakar.data.repository.GalatAkun
 import id.snr.pakar.data.session.Sesi
 import id.snr.pakar.ui.components.AvatarInisial
 import id.snr.pakar.ui.components.BannerGalat
+import id.snr.pakar.ui.components.InfoNote
 import id.snr.pakar.ui.components.BarisMenu
 import id.snr.pakar.ui.components.ChipStatus
 import id.snr.pakar.ui.components.LembarKonfirmasi
@@ -86,6 +87,8 @@ class ProfileViewModel(private val c: AppContainer) : ViewModel() {
         private set
     var galat by mutableStateOf<String?>(null)
         private set
+    var pesan by mutableStateOf<String?>(null)
+        private set
 
     /** Berkas PDF siap dibagikan; dikosongkan setelah share sheet dibuka. */
     var berkasSiap by mutableStateOf<File?>(null)
@@ -99,6 +102,8 @@ class ProfileViewModel(private val c: AppContainer) : ViewModel() {
         if (mengekspor) return
         mengekspor = true
         galat = null
+        pesan = null
+        berkasSiap = null
         viewModelScope.launch {
             val s = c.authRepository.sesi.first()
             c.learningRepository.riwayatKuis().fold(
@@ -114,13 +119,25 @@ class ProfileViewModel(private val c: AppContainer) : ViewModel() {
                             // terbaru dulu, jadi ambil yang terakhir.
                             hasil = listOfNotNull(daftar.lastOrNull()),
                         )
-                        galat = runCatching {
+                        runCatching {
                             withContext(Dispatchers.IO) {
                                 val berkas = PdfExporter.berkasEkspor(c.konteks)
                                 PdfExporter.tulis(c.konteks, laporan, berkas)
-                                berkas
+                                berkas to PdfExporter.simpanKeUnduhan(c.konteks, berkas, berkas.name)
                             }
-                        }.fold(onSuccess = { berkasSiap = it; null }, onFailure = { "PDF belum bisa dibuat. Coba lagi." })
+                        }.fold(
+                            onSuccess = { (berkas, simpan) ->
+                                simpan.fold(
+                                    onSuccess = { pesan = it },
+                                    onFailure = {
+                                        // Android 9 ke bawah: fallback ke share sheet.
+                                        berkasSiap = berkas
+                                        pesan = "PDF dibuat. Pilih aplikasi untuk menyimpan atau membagikannya."
+                                    },
+                                )
+                            },
+                            onFailure = { galat = "PDF belum bisa dibuat. Coba lagi." },
+                        )
                     }
                 },
                 onFailure = { galat = (it as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan },
@@ -191,6 +208,7 @@ fun ProfileScreen(
         sesi = sesi,
         mengekspor = vm.mengekspor,
         galat = vm.galat,
+        pesan = vm.pesan,
         onProgress = onProgress,
         onRiwayat = onRiwayat,
         onEkspor = vm::ekspor,
@@ -264,6 +282,7 @@ fun ProfileKonten(
     onKeluar: () -> Unit,
     modifier: Modifier = Modifier,
     onBagikanAplikasi: () -> Unit = {},
+    pesan: String? = null,
 ) {
     val gulir = rememberScrollState()
     var bantuanTerbuka by rememberSaveable { mutableStateOf(false) }
@@ -299,7 +318,7 @@ fun ProfileKonten(
                 }
 
                 SectionCard(overline = "Riwayat pembelajaran", modifier = Modifier.munculBerurutan(2)) {
-                    BarisMenu(Icons.Rounded.TrendingUp, "Progress belajar", onProgress, keterangan = "Materi dan kuis yang sudah selesai")
+                    BarisMenu(Icons.AutoMirrored.Rounded.TrendingUp, "Progress belajar", onProgress, keterangan = "Materi dan kuis yang sudah selesai")
                     BarisMenu(Icons.Rounded.History, "Riwayat kuis", onRiwayat, keterangan = "Tanggal, skor, dan kategori")
                     BarisMenu(
                         Icons.Rounded.PictureAsPdf,
@@ -310,6 +329,7 @@ fun ProfileKonten(
                     )
                 }
                 BannerGalat(galat)
+                pesan?.let { InfoNote(text = it) }
 
                 SectionCard(overline = "Bantuan", modifier = Modifier.munculBerurutan(3)) {
                     BarisMenu(
@@ -329,7 +349,7 @@ fun ProfileKonten(
 
                 SectionCard(overline = "Tentang", modifier = Modifier.munculBerurutan(4)) {
                     BarisMenu(Icons.Rounded.Info, "Tentang aplikasi", onTentang, keterangan = "Tujuan, versi, dan disclaimer")
-                    BarisMenu(Icons.Rounded.Bookmarks, "Sumber", onSumber, keterangan = "8 rujukan materi dan kuis")
+                    BarisMenu(Icons.Rounded.Bookmarks, "Sumber", onSumber, keterangan = "13 rujukan materi dan kuis")
                 }
 
                 PAKARSecondaryButton(text = "Keluar", onClick = onKeluar, modifier = Modifier.munculBerurutan(5))
