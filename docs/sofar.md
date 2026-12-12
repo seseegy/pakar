@@ -3,6 +3,39 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase U7 selesai, seluruh plan UI/UX U0-U7 tuntas
+
+- Bukti: Release run 48903729569 sukses pada 162ae2f, APK release
+  bertanda tangan 2.083.343 byte (jauh di bawah batas 10 MB), AAB
+  4.717.021 byte. Record Goldens 48904358741 sukses dan golden baru
+  ter-commit ke branch (head 0d289ab, total 35 render). CI 48903729706
+  gagal hanya golden splash yang memang berubah (59 dari 60 tes lulus);
+  Record pertama 48903729529 gagal Maven Central 429, bukan kode.
+  Push catatan ini memicu CI verifikasi ulang dengan golden baru.
+- Render splash, PDF hasil halaman 1-2, beranda, hub materi, dan
+  navigasi bawah diperiksa visual: splash gradasi lembut logo-ilustrasi-
+  judul-tagline-tombol-footer rapi di tengah, PDF berpita gradasi merek
+  dan latar token, beranda dan hub tidak berubah rusak oleh audit token.
+- Inventaris plan-ui-ux.md bagian 5 tercentang semua: splash (U7),
+  login/daftar/lupa password/cek email/panduan (U2), beranda dan
+  navigasi (U3), hub/overview/detail/akordeon/lembar gen (U4), kuis,
+  hasil Lottie, lembar jawaban, riwayat (U5), progress, profil,
+  bantuan, tentang, sumber (U6), keadaan loading/kosong/error/banner/
+  dialog/sheet (U2), PDF selaras token (U7). Ikon Lucide dan gambar
+  Coil di semua layar (U1), satu token dan satu fondasi gerak (U0).
+- Daftar uji manual HP siap dicentang pemilik (belum tercentang):
+  [ ] daftar + verifikasi email + panduan sekali; [ ] login ulang tanpa
+  panduan; [ ] mode pesawat saat membuka aplikasi dan saat kirim kuis;
+  [ ] selesaikan 4 modul, waktu selesai tampil di dashboard; [ ] kuis
+  dua kali, skor pertama jadi analisis; [ ] unduh + bagikan PDF;
+  [ ] huruf sistem terbesar; [ ] gulir materi dan transisi tab halus;
+  [ ] keluar lalu masuk lagi.
+- Sisa murni menunggu manusia: uji APK release di HP, pengajuan hak
+  cipta DJKI oleh pemilik, keputusan dosen (flaky), dan keputusan
+  menggabungkan branch `plan/pembangunan-ulang` ke main. Pembangunan
+  Fase 0-9 dan peningkatan UI/UX U0-U7 selesai; jadwal pemantauan
+  interval 5 menit siap dimatikan atas keputusan pengguna.
+
 ## 2026-12-12 — Fase U7 splash, PDF, penyelarasan akhir dimulai
 
 - Bukti awal: CI run 48902499893 dan Record Goldens 48902499964 hijau
