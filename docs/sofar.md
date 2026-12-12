@@ -3,6 +3,20 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Riset mendalam sumber/referensi
+
+- Hasil di `docs/sumber-referensi-riset.md`. Terverifikasi kuat:
+  Khaerunnisa 2023, Khayati 2021, Xiong 2025, Sofa 2024, Sugiharto 2014
+  (kuesioner 14 item persis kuis PAKAR).
+- Winarti 2026 nyata tetapi salah nama: Winata & Winarti 2026, terbit
+  Mar-Apr 2026, sah hanya bila dokumen revisi dibuat setelah itu.
+- Samad 2025 dan Muna 2025 tidak terverifikasi, disarankan hapus sampai
+  ada dokumen asli. Susanti dan Futriani ambigu, hapus/ganti.
+- Galesha ternyata artikel Kemenkes 2022. NCI dan MedlinePlus layak.
+- Modul gejala dan gaya hidup perlu ditopang WHO/NCI/ACS/Kemenkes.
+  Daftar final APA 7 siap tempel ada di laporan bagian 4.
+- Menunggu keputusan pemilik/dosen sebelum daftar sumber di aplikasi diubah.
+
 ## 2026-12-12 — Verifikasi akhir U0-U7 hijau penuh
 
 - CI run 48907457429 sukses penuh pada 8c84a04 (job supabase-test dan
