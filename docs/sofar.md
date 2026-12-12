@@ -3,6 +3,28 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Verifikasi akhir perbaikan audit A1-A4
+
+- Record Goldens 48919264166 sukses (36 render); golden bantuan
+  (kartu hapus data), hasil kuis (teks perayaan Baik), dan daftar
+  (teks consent baru) ter-commit dan diperiksa visual: rapi.
+- Release 48919264164 sukses: APK bertanda tangan 2.095.052 byte
+  (di bawah batas 10 MB), AAB 4.745.879 byte.
+- Job supabase-test CI 48919264187 sukses: migration A2+A4, tes RLS
+  P2/P3/P5/K4/P8, seed, rekap. Build-test gagal hanya 3 golden yang
+  memang berubah sebelum golden baru ter-commit; push catatan ini
+  memicu CI verifikasi ulang pada golden final.
+- Seluruh temuan audit Fase A1-A4 selesai dikerjakan: K1 deep link
+  reset + layar password baru, K2 kirim ulang verifikasi, K3
+  rememberSaveable, P9 splash otomatis, P2 idempoten kuis, P5
+  consent_version, P3 riwayat nama, K5 selesai setelah gulir akhir,
+  K4 label fase rekap, P1 token Keystore, P4 hapus data + kontak
+  petugas, P10 perayaan per kategori, P6/P7/P8 operasional pemilik.
+- Penunggu manusia: uji HP, pengajuan DJKI, keputusan dosen, merge
+  branch ke main, penerapan migration A2+A4 live, dan redirect
+  allowlist deep link di dashboard Supabase (flaky butir 15).
+  Jadwal pemantauan interval 5 menit siap dimatikan.
+
 ## 2026-12-12 — Fase A4 operasional pemilik dimulai
 
 - Bukti A2/A3 sementara: Release 48918557712 sukses APK bertanda
