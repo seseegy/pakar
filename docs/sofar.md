@@ -3,6 +3,15 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Akun admin, 10 pasien mock, migration live
+
+- Migration audit A2 dan A4 diterapkan live ke proyek pakar-muse.
+- Redirect allowlist deep link reset password diatur.
+- Akun admin pemilik dibuat terkonfirmasi dengan role admin.
+- Sepuluh akun pasien contoh terkonfirmasi, consent v2, progres
+  materi dan kuis mock beragam untuk uji rekap. Akun contoh wajib
+  dihapus sebelum pengumpulan data penelitian sungguhan.
+
 ## 2026-12-12 — Verifikasi akhir perbaikan audit A1-A4
 
 - Record Goldens 48919264166 sukses (36 render); golden bantuan
