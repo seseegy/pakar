@@ -1063,3 +1063,30 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   token ke Supabase, persetujuan/panduan pasien Google baru, uji penautan
   email sama). Uji email reset sungguhan dan login Google di HP tetap
   penunggu pemilik.
+
+### 2026-12-12 — Modul 1 empat bagian revisi Udin (keputusan pemilik 16:14 WIB)
+
+- Modul 1 menjadi 4 bagian (total 18 bagian 4/5/5/4): 1 Apa itu kanker
+  payudara, 2 Mengapa penting, 3 Proses terjadinya, 4 Dampak kualitas
+  hidup. Teks dan sitasi bagian 1–3 persis `docs/revisi-teks-udin-20261212.md`
+  (kini ikut repo); section_id `m1-apa-itu`, `m1-mengapa-penting`,
+  `m1-proses-terjadinya`, `m1-kualitas-hidup`; gen tetap lembar info di
+  dalam bagian 1. Bagian 4 ringkasannya belum dikirim, teks lama
+  dipertahankan sebagai butir-butir (flaky butir 57).
+- Konteks tangkapan layar aplikasi lama disamakan: kepala layar panah
+  kembali, teks kecil merah muda "Bagian x dari 4", judul modul di
+  bawahnya, bilah progres, judul bagian; kartu ilustrasi berchip
+  "Ilustrasi Medis 3D" dengan keterangan di sampingnya (bagian 1 dan 3);
+  isi kartu butir-butir (langkah bernomor di bagian 3); baris Sitasi
+  sebagai pil merah muda di dalam kartu isi; Pilihan Lain dalam Materi
+  Ini; tombol Kembali dan Selesai & Lanjut di bawah.
+- Lembar gen: judul "Mengenal Gen BRCA1, BRCA2, dan TP53", butir-butir
+  dengan sitasi di dalam teks, kotak Catatan, baris Sitasi pil, tombol
+  Tutup penuh.
+- Migration baru `20261212163000_modul1_empat_bagian.sql`: daftar 18
+  section_id, view admin_section_progress 18 baris, data progres contoh
+  `m1-gen-penyebab` dipetakan ke dua bagian pengganti lalu dihapus.
+  Penerapan live menunggu akses sah di run (flaky butir 57); SQL siap jalan.
+- Uji: MateriTest menjaga 18 section_id dan teks modul 1 ke dokumen
+  revisi Udin, ProgresTest persen per empat, golden baru keempat bagian
+  modul 1. Verifikasi CI dan pembacaan golden menyusul di run ini.

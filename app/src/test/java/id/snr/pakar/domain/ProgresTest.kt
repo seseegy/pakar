@@ -3,7 +3,7 @@ package id.snr.pakar.domain
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-/** Revisi R2: persen tiap materi dari bagian selesai (3/5/5/4), plus Kuis. */
+/** Revisi R2: persen tiap materi dari bagian selesai (4/5/5/4), plus Kuis. */
 class ProgresTest {
 
     private fun bagianModul(vararg modul: Int): Set<String> =
@@ -24,7 +24,7 @@ class ProgresTest {
 
     @Test
     fun persenTiapMateriDariBagian() {
-        // Modul 1 tuntas (3/3), modul 2 dua dari lima bagian, kuis sudah.
+        // Modul 1 tuntas (4/4), modul 2 dua dari lima bagian, kuis sudah.
         val r = HitungProgres.hitung(
             bagianModul(1) + setOf("m2-faktor-risiko", "m2-faktor-lain"),
             kuisDikerjakan = true,
@@ -37,9 +37,11 @@ class ProgresTest {
 
     @Test
     fun persenBagianDibulatkan() {
-        // 1 dari 3 bagian = 33%, 2 dari 3 = 67%.
-        assertEquals(33, HitungProgres.hitung(setOf("m1-apa-itu"), false).bagian[0].persen)
-        assertEquals(67, HitungProgres.hitung(setOf("m1-apa-itu", "m1-gen-penyebab"), false).bagian[0].persen)
+        // 1 dari 4 bagian = 25%, 3 dari 4 = 75%; modul 2: 1 dari 5 = 20%.
+        assertEquals(25, HitungProgres.hitung(setOf("m1-apa-itu"), false).bagian[0].persen)
+        assertEquals(75, HitungProgres.hitung(
+            setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya"), false).bagian[0].persen)
+        assertEquals(20, HitungProgres.hitung(setOf("m2-faktor-risiko"), false).bagian[1].persen)
     }
 
     @Test

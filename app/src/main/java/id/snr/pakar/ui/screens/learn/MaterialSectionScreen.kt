@@ -54,7 +54,6 @@ import id.snr.pakar.ui.theme.GradasiAnggur
 import id.snr.pakar.ui.theme.HijauDaun
 import id.snr.pakar.ui.theme.KremHangat
 import id.snr.pakar.ui.theme.LatarBenar
-import id.snr.pakar.ui.theme.MerahMudaLembut
 import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.Putih
 
@@ -155,25 +154,21 @@ fun MaterialSectionKonten(
                     modifier = Modifier.munculBerurutan(0),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
+                    // Kepala layar paritas aplikasi lama: teks kecil merah muda
+                    // "Bagian x dari y", judul modul di bawahnya, bilah progres.
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        ChipStatus(
-                            "Bagian $posisi dari $total",
-                            warnaTitik = Anggur,
-                            latar = MerahMudaLembut,
+                        Text(
+                            text = "Bagian $posisi dari $total",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = Anggur,
                         )
                         if (bagianIniSelesai == true) {
                             ChipStatus("Selesai", warnaTitik = HijauDaun, latar = LatarBenar)
                         }
                     }
-                    Text(
-                        text = bagian.judul,
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
                     Text(
                         text = modul.judul,
                         style = MaterialTheme.typography.bodyLarge,
@@ -185,11 +180,19 @@ fun MaterialSectionKonten(
                             contentDescription = "Bagian $posisi dari $total"
                         },
                     )
+                    Text(
+                        text = bagian.judul,
+                        modifier = Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
                 }
                 IllustrationCard(
                     imageRes = bagian.ilustrasi,
                     contentDescription = bagian.keteranganIlustrasi,
                     modifier = Modifier.munculBerurutan(1),
+                    lencana = bagian.lencanaIlustrasi,
+                    keterangan = bagian.keteranganIlustrasi.takeIf { bagian.lencanaIlustrasi != null },
                 )
                 Column(
                     modifier = Modifier.munculBerurutan(2),

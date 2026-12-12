@@ -60,6 +60,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import id.snr.pakar.domain.Materi
+import id.snr.pakar.ui.components.PAKARButton
 import id.snr.pakar.ui.components.PAKARSecondaryButton
 import id.snr.pakar.ui.theme.LocalKurangiGerak
 import id.snr.pakar.ui.theme.PAKARMotion
@@ -76,8 +77,9 @@ fun BlokMateri(blok: Blok) {
         )
         is Blok.Daftar -> SectionCard(title = blok.judul) {
             blok.butir.forEach { ButirDaftar(it) }
+            if (blok.sitasi.isNotEmpty()) PilSitasi(blok.sitasi)
         }
-        is Blok.Langkah -> GarisLangkah(blok.langkah)
+        is Blok.Langkah -> GarisLangkah(blok.langkah, sitasi = blok.sitasi)
         is Blok.Kartu -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             blok.kartu.forEachIndexed { i, (judul, isi) ->
                 SectionCard {
@@ -137,9 +139,22 @@ fun LencanaNomor(nomor: Int, modifier: Modifier = Modifier) {
     )
 }
 
+/** Baris Sitasi sebagai pil merah muda di dalam kartu isi (paritas aplikasi lama). */
+@Composable
+fun PilSitasi(sitasi: List<String>, modifier: Modifier = Modifier) {
+    Text(
+        text = "Sitasi: " + sitasi.joinToString("; "),
+        modifier = modifier
+            .background(MerahMudaLembut, androidx.compose.foundation.shape.RoundedCornerShape(50))
+            .padding(horizontal = 12.dp, vertical = 6.dp),
+        style = MaterialTheme.typography.bodySmall,
+        color = Anggur,
+    )
+}
+
 /** Langkah bernomor yang tersambung garis, seperti garis waktu (dipakai untuk SADARI). */
 @Composable
-fun GarisLangkah(langkah: List<String>, modifier: Modifier = Modifier) {
+fun GarisLangkah(langkah: List<String>, modifier: Modifier = Modifier, sitasi: List<String> = emptyList()) {
     SectionCard(modifier) {
         langkah.forEachIndexed { i, teks ->
             // Tinggi garis diukur dari teksnya. Jangan memakai
@@ -177,6 +192,7 @@ fun GarisLangkah(langkah: List<String>, modifier: Modifier = Modifier) {
                 )
             }
         }
+        if (sitasi.isNotEmpty()) PilSitasi(sitasi)
     }
 }
 
@@ -278,27 +294,17 @@ fun LembarInfoGenKonten(modifier: Modifier = Modifier, onTutup: () -> Unit = {})
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(
-            text = "Mengenal gen BRCA1, BRCA2, dan TP53",
+            text = "Mengenal Gen BRCA1, BRCA2, dan TP53",
             modifier = Modifier.semantics { heading() },
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary,
         )
-        Materi.infoGen.forEach { (gen, isi) ->
-            SectionCard {
-                Text(gen, style = MaterialTheme.typography.titleMedium, color = Anggur)
-                Text(isi, style = MaterialTheme.typography.bodyMedium, color = CokelatTua)
-            }
+        SectionCard {
+            Materi.infoGen.forEach { butir -> ButirDaftar(butir) }
         }
-        InfoNote(
-            text = "Memiliki mutasi gen tidak berarti pasti terkena kanker payudara. " +
-                "Bicarakan riwayat keluarga dan pilihan pemeriksaan dengan tenaga kesehatan.",
-        )
-        Text(
-            text = "Sitasi: " + Materi.sitasiInfoGen.joinToString("; ") + ".",
-            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-            color = AbuHangat,
-        )
-        PAKARSecondaryButton(
+        InfoNote(text = "Catatan: " + Materi.catatanInfoGen)
+        PilSitasi(Materi.sitasiInfoGen)
+        PAKARButton(
             text = "Tutup",
             onClick = onTutup,
             modifier = Modifier.fillMaxWidth(),

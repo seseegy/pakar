@@ -6,48 +6,61 @@ import org.junit.Test
 import java.io.File
 
 /**
- * Penjaga isi: setiap teks materi, tata cara, catatan, dan soal di aplikasi harus ada di
- * docs/revisi_materi.txt. Pembandingan mengabaikan spasi ganda, spasi sebelum tanda baca,
- * dan huruf besar-kecil (lihat catatan pengolahan di Materi.kt). Bila uji ini gagal, ada
- * teks yang berubah dari dokumen sumber.
+ * Penjaga isi: teks modul 2–4, tata cara, catatan, dan soal harus ada di
+ * docs/revisi_materi.txt; teks modul 1 bagian 1–3 dan lembar info gen harus ada di
+ * docs/revisi-teks-udin-20261212.md (revisi Udin 2026-12-12). Bagian 4 modul 1 belum
+ * dikirim ringkasannya, jadi masih dijaga dokumen lama. Pembandingan mengabaikan spasi
+ * ganda, spasi sebelum tanda baca, dan huruf besar-kecil. Bila uji ini gagal, ada teks
+ * yang berubah dari dokumen sumber.
  */
 class MateriTest {
 
-    private val dokumen: String by lazy {
-        val berkas = listOf(File("../docs/revisi_materi.txt"), File("docs/revisi_materi.txt")).first { it.exists() }
-        normal(berkas.readText())
+    private fun bacaDokumen(nama: String): String {
+        val berkas = listOf(File("../docs/$nama"), File("docs/$nama")).first { it.exists() }
+        return normal(berkas.readText())
     }
+
+    private val dokumen: String by lazy { bacaDokumen("revisi_materi.txt") }
+    private val dokumenUdin: String by lazy { bacaDokumen("revisi-teks-udin-20261212.md") }
 
     private fun normal(t: String) = t
         .replace(Regex("\\s+"), " ")
         .replace(Regex(" ([.,:;])"), "$1")
         .lowercase()
 
-    private fun adaDiDokumen(teks: String) {
-        assertTrue("Tidak ditemukan di dokumen: \"$teks\"", dokumen.contains(normal(teks)))
+    private fun adaDiDokumen(teks: String) = adaDi(teks, dokumen)
+
+    private fun adaDi(teks: String, sumber: String) {
+        assertTrue("Tidak ditemukan di dokumen: \"$teks\"", sumber.contains(normal(teks)))
     }
 
-    private fun semuaTeks(m: Modul): List<String> = buildList {
-        add(m.judul)
-        m.bagian.forEach { b ->
-            // Judul dan ringkasan bagian adalah teks antarmuka (flaky.md 31),
-            // bukan isi verbatim; yang dijaga dokumen adalah isi bloknya.
-            b.isi.forEach { blok ->
-                when (blok) {
-                    is Blok.Paragraf -> add(blok.teks)
-                    is Blok.Daftar -> { blok.judul?.let(::add); addAll(blok.butir) }
-                    is Blok.Langkah -> addAll(blok.langkah)
-                    is Blok.Kartu -> blok.kartu.forEach { (j, i) -> add(j); add(i) }
-                    is Blok.Catatan -> add(blok.teks)
-                    is Blok.Sumber -> add(blok.teks)
-                    // Judul akordeon verbatim dokumen; penjelasannya pendamping antarmuka.
-                    is Blok.Akordeon -> blok.butir.forEach { (judul, _) -> add(judul) }
-                    Blok.InfoGen -> Unit
-                    is Blok.Ilustrasi -> Unit
+    private fun teksBagian(b: Bagian): List<String> = buildList {
+        // Judul dan ringkasan bagian adalah teks antarmuka (flaky.md 31),
+        // bukan isi verbatim; yang dijaga dokumen adalah isi bloknya.
+        b.isi.forEach { blok ->
+            when (blok) {
+                is Blok.Paragraf -> add(blok.teks)
+                is Blok.Daftar -> {
+                    blok.judul?.let(::add); addAll(blok.butir)
+                    if (blok.sitasi.isNotEmpty()) add("Sitasi: " + blok.sitasi.joinToString("; "))
                 }
+                is Blok.Langkah -> {
+                    addAll(blok.langkah)
+                    if (blok.sitasi.isNotEmpty()) add("Sitasi: " + blok.sitasi.joinToString("; "))
+                }
+                is Blok.Kartu -> blok.kartu.forEach { (j, i) -> add(j); add(i) }
+                is Blok.Catatan -> add(blok.teks)
+                is Blok.Sumber -> add(blok.teks)
+                // Judul akordeon verbatim dokumen; penjelasannya pendamping antarmuka.
+                is Blok.Akordeon -> blok.butir.forEach { (judul, _) -> add(judul) }
+                Blok.InfoGen -> Unit
+                is Blok.Ilustrasi -> Unit
             }
         }
     }
+
+    private fun semuaTeks(m: Modul): List<String> =
+        listOf(m.judul) + m.bagian.flatMap(::teksBagian)
 
     @Test
     fun empatModulBerurutan() {
@@ -59,12 +72,13 @@ class MateriTest {
     }
 
     @Test
-    fun tujuhBelasBagianSesuaiMigration() {
-        // section_id dikunci migration 20261212143000 (revisi R0/R2): 3/5/5/4.
-        assertEquals(listOf(3, 5, 5, 4), Materi.semua.map { it.bagian.size })
+    fun delapanBelasBagianSesuaiMigration() {
+        // section_id dikunci migration 20261212143000 + 20261212163000
+        // (modul 1 empat bagian revisi Udin): 4/5/5/4.
+        assertEquals(listOf(4, 5, 5, 4), Materi.semua.map { it.bagian.size })
         assertEquals(
             listOf(
-                "m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup",
+                "m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup",
                 "m2-faktor-risiko", "m2-faktor-lain", "m2-tanda-gejala",
                 "m2-sadari", "m2-kapan-konsultasi",
                 "m3-pengobatan-utama", "m3-terapi-hormon-target",
@@ -74,7 +88,7 @@ class MateriTest {
             ),
             Materi.semuaBagianId,
         )
-        assertEquals(17, Materi.totalBagian)
+        assertEquals(18, Materi.totalBagian)
     }
 
     @Test
@@ -108,7 +122,10 @@ class MateriTest {
         val gejala = Materi.bagian(2, "m2-tanda-gejala")!!.isi
             .filterIsInstance<Blok.Akordeon>().single()
         assertEquals(7, gejala.butir.size)
-        assertEquals(3, Materi.infoGen.size)
+        assertEquals(5, Materi.infoGen.size)
+        Materi.infoGen.forEach { adaDi(it, dokumenUdin) }
+        adaDi("Catatan: " + Materi.catatanInfoGen, dokumenUdin)
+        adaDi("Sitasi: " + Materi.sitasiInfoGen.joinToString("; "), dokumenUdin)
         // Sitasi lembar gen paritas aplikasi lama (arahan pemilik 2026-12-12).
         assertEquals(
             listOf("National Cancer Institute (2024)", "MedlinePlus (2020)"),
@@ -118,7 +135,13 @@ class MateriTest {
 
     @Test
     fun seluruhTeksMateriAdaDiDokumen() {
-        Materi.semua.flatMap(::semuaTeks).forEach(::adaDiDokumen)
+        val modul1 = Materi.semua[0]
+        adaDiDokumen(modul1.judul)
+        // Bagian 1–3 modul 1 persis revisi Udin; bagian 4 masih teks lama
+        // sampai ringkasannya dikirim pemilik aplikasi.
+        modul1.bagian.take(3).flatMap(::teksBagian).forEach { adaDi(it, dokumenUdin) }
+        modul1.bagian.drop(3).flatMap(::teksBagian).forEach(::adaDiDokumen)
+        Materi.semua.drop(1).flatMap(::semuaTeks).forEach(::adaDiDokumen)
         adaDiDokumen(Materi.POPUP_SELESAI)
     }
 

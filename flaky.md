@@ -545,3 +545,14 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
   membuka tautannya di HP belum teruji di run ini (tidak ada HP/akses email
   pasien uji). Bila email Supabase bawaan lambat/terbatas, itu batas rate
   limit proyek gratis, bukan kode aplikasi.
+
+### 57. Modul 1 empat bagian: teks bagian 4 dan migration live — Lewati
+
+- Ringkasan bagian 4 (Dampak kualitas hidup) belum dikirim pemilik
+  aplikasi; teks lama dipertahankan. Ganti di `domain/Materi.kt` saja
+  begitu ringkasan berikutnya datang, MateriTest disesuaikan ke dokumennya.
+- Migration `20261212163000_modul1_empat_bagian.sql` belum diterapkan live
+  (akses server sah tidak tersedia di run ini). Sampai diterapkan, aplikasi
+  baru yang menandai bagian `m1-mengapa-penting`/`m1-proses-terjadinya`
+  akan ditolak batasan server lama; jalankan SQL itu di proyek pakar-muse
+  sebelum APK ini dipakai pasien contoh.

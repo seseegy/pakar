@@ -5,8 +5,21 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
+import id.snr.pakar.ui.theme.AbuHangat
+import id.snr.pakar.ui.theme.Anggur
+import id.snr.pakar.ui.theme.MerahMudaLembut
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -41,6 +54,8 @@ fun IllustrationCard(
     @DrawableRes imageRes: Int,
     contentDescription: String?,
     modifier: Modifier = Modifier,
+    lencana: String? = null,
+    keterangan: String? = null,
 ) {
     val bitmap = ImageBitmap.imageResource(imageRes)
     val painter = remember(bitmap) { BitmapPainter(bitmap) }
@@ -60,20 +75,47 @@ fun IllustrationCard(
     }
 
     PermukaanKartu(modifier = modifier) {
-        Image(
-            painter = painter,
-            contentDescription = contentDescription,
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(rasio)
-                .background(latar)
-                .graphicsLayer {
-                    alpha = alfa.value
-                    scaleX = skala.value
-                    scaleY = skala.value
-                },
-            contentScale = ContentScale.Fit,
-        )
+        Column {
+            Image(
+                painter = painter,
+                contentDescription = contentDescription,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(rasio)
+                    .background(latar)
+                    .graphicsLayer {
+                        alpha = alfa.value
+                        scaleX = skala.value
+                        scaleY = skala.value
+                    },
+                contentScale = ContentScale.Fit,
+            )
+            if (keterangan != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (lencana != null) {
+                        Text(
+                            text = lencana,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(MerahMudaLembut)
+                                .padding(horizontal = 10.dp, vertical = 5.dp),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = Anggur,
+                        )
+                    }
+                    Text(
+                        text = keterangan,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AbuHangat,
+                    )
+                }
+            }
+        }
     }
 }
 

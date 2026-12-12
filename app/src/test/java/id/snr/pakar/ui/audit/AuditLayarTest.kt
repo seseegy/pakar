@@ -166,13 +166,13 @@ class AuditLayarTest {
             )
         },
         Layar("06_panduan_galat") { GuideKonten(memuat = false, galat = galatKoneksi, onLanjut = {}) },
-        Layar("07_beranda", tab = 0) { HomeKonten(namaPanjang, setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), {}, {}) },
+        Layar("07_beranda", tab = 0) { HomeKonten(namaPanjang, setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko"), {}, {}) },
         Layar("08_beranda_galat", tab = 0) { HomeKonten("Siti", null, {}, {}, galat = galatKoneksi) },
-        Layar("09_materi_daftar", tab = 1) { MaterialListKonten(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), null, {}, {}) },
+        Layar("09_materi_daftar", tab = 1) { MaterialListKonten(setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko"), null, {}, {}) },
         Layar("10_materi_daftar_galat", tab = 1) { MaterialListKonten(null, galatKoneksi, {}, {}) },
     ) + Materi.semua.map { m ->
         Layar("1${m.id}_overview_modul${m.id}") {
-            MaterialOverviewKonten(m, selesai = setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), galat = null, onKembali = {}, onCobaLagi = {}, onBukaBagian = {})
+            MaterialOverviewKonten(m, selesai = setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko"), galat = null, onKembali = {}, onCobaLagi = {}, onBukaBagian = {})
         }
     } + listOf(
         Layar("32_bagian_gen") {
@@ -194,7 +194,7 @@ class AuditLayarTest {
         Layar("35_kuis_jawaban") { QuizAnswersKonten(hasil(10, 1_800_000_000_000), {}, {}) },
         Layar("17_kuis_hasil") { QuizResultKonten(hasil(10, 1_800_000_000_000), {}, {}, {}) },
         Layar("18_kuis_riwayat") { QuizHistoryKonten(KeadaanRiwayat.Ada(listOf(hasil(14, 1_800_090_000_000), hasil(0, 1_800_000_000_000))), {}, {}, {}) },
-        Layar("19_progress") { ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), true)), {}, {}) },
+        Layar("19_progress") { ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko"), true)), {}, {}) },
         Layar("20_profil", tab = 3) { ProfileKonten(sesi, true, "Belum ada hasil kuis untuk diekspor. Kerjakan kuis lebih dulu.", {}, {}, {}, {}, {}, {}, {}, {}) },
         Layar("21_tentang") { AboutScreen({}) },
         Layar("22_sumber") { SourcesScreen({}) },
@@ -225,7 +225,7 @@ class AuditLayarTest {
         },
         Layar("31_beranda_tekan_lagi", tab = 0) {
             Box(Modifier.fillMaxSize()) {
-                HomeKonten(namaPanjang, setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), {}, {})
+                HomeKonten(namaPanjang, setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko"), {}, {})
                 PilTekanLagi(Modifier.align(Alignment.BottomCenter).padding(bottom = TinggiNavigasiBawah))
             }
         },

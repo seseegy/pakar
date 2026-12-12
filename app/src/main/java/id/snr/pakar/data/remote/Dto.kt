@@ -105,7 +105,7 @@ data class LearningProgressDto(
 
 /**
  * Hanya user_id, module_id, section_id; completed_at diisi server (default now()).
- * section_id divalidasi server terhadap daftar 17 bagian (migration revisi R0).
+ * section_id divalidasi server terhadap daftar 18 bagian (migration revisi R0 + modul 1 empat bagian).
  */
 @Serializable
 data class LearningProgressInsertDto(

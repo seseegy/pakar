@@ -19,7 +19,7 @@ import id.snr.pakar.domain.Materi
 
 /**
  * Progres materi (revisi R2): bagian yang sudah diselesaikan pasien, dari tabel
- * learning_progress. Satu baris per bagian per pasien (17 section_id); hasil
+ * learning_progress. Satu baris per bagian per pasien (18 section_id); hasil
  * terakhir disimpan di [selesai] agar Beranda, daftar materi, overview, dan
  * detail bagian menampilkan tanda yang sama.
  */

@@ -16,7 +16,7 @@ data class RingkasanProgres(val bagian: List<BagianProgres>) {
  * Perhitungan progres (dokumen revisi bagian 7; revisi R2): 5 baris, yaitu 4 materi
  * (Kenali Kanker Payudara, Kenali Kondisimu, Perawatan dan Dukungan, Gaya Hidup dan
  * Kesejahteraan) dan Kuis. Persen tiap materi dari bagian yang selesai
- * (17 bagian: 3/5/5/4); materi selesai bila semua bagiannya selesai.
+ * (18 bagian: 4/5/5/4); materi selesai bila semua bagiannya selesai.
  * Kuis selesai bila sudah dikerjakan setidaknya sekali.
  */
 object HitungProgres {

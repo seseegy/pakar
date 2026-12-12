@@ -84,13 +84,13 @@ class MateriScreenshotTest {
 
     @Test
     fun beranda() = ambil("materi_beranda") {
-        DenganNavigasi(0) { HomeKonten("Siti Aminah", setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup"), onMulaiBelajar = {}, onBukaModul = {}) }
+        DenganNavigasi(0) { HomeKonten("Siti Aminah", setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup"), onMulaiBelajar = {}, onBukaModul = {}) }
     }
 
     @Test
     @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
     fun berandaPenuh() = ambil("materi_beranda_penuh") {
-        HomeKonten("Siti Aminah Rahmawati Kusumaningrum", setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko", "m2-faktor-lain"), onMulaiBelajar = {}, onBukaModul = {})
+        HomeKonten("Siti Aminah Rahmawati Kusumaningrum", setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko", "m2-faktor-lain"), onMulaiBelajar = {}, onBukaModul = {})
     }
 
     @Test
@@ -101,7 +101,7 @@ class MateriScreenshotTest {
 
     @Test
     fun daftarMateri() = ambil("materi_daftar") {
-        DenganNavigasi(1) { MaterialListKonten(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko", "m3-pengobatan-utama", "m3-terapi-hormon-target", "m3-jadwal-kontrol", "m3-komunikasi", "m3-dukungan-keluarga"), galat = null, onCobaLagi = {}, onBukaModul = {}) }
+        DenganNavigasi(1) { MaterialListKonten(setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko", "m3-pengobatan-utama", "m3-terapi-hormon-target", "m3-jadwal-kontrol", "m3-komunikasi", "m3-dukungan-keluarga"), galat = null, onCobaLagi = {}, onBukaModul = {}) }
     }
 
     @Test
@@ -148,12 +148,34 @@ class MateriScreenshotTest {
     @Test
     @Config(qualifiers = "w411dp-h2000dp-xxhdpi")
     fun overviewModul1Tuntas() = ambil("materi_overview_modul1_tuntas") {
-        Overview(1, setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup"))
+        Overview(1, setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup"))
     }
 
     @Test
-    fun bagianGen() = ambil("materi_bagian_gen") {
-        Bagian(1, "m1-gen-penyebab", setOf("m1-apa-itu"))
+    // Modul 1 empat bagian revisi Udin 2026-12-12: render keempatnya penuh
+    // untuk dibandingkan konteks tangkapan layar aplikasi lama pemilik.
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
+    fun modul1Bagian1ApaItu() = ambil("materi_modul1_bagian1_apa_itu") {
+        Bagian(1, "m1-apa-itu", emptySet())
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
+    fun modul1Bagian2MengapaPenting() = ambil("materi_modul1_bagian2_mengapa_penting") {
+        Bagian(1, "m1-mengapa-penting", setOf("m1-apa-itu"))
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
+    fun modul1Bagian3ProsesTerjadinya() = ambil("materi_modul1_bagian3_proses") {
+        Bagian(1, "m1-proses-terjadinya", setOf("m1-apa-itu", "m1-mengapa-penting"))
+    }
+
+    @Test
+    @Config(qualifiers = "w411dp-h2400dp-xxhdpi")
+    fun modul1Bagian4KualitasHidup() = ambil("materi_modul1_bagian4_kualitas_hidup") {
+        Bagian(1, "m1-kualitas-hidup", setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya"))
     }
 
     @Test

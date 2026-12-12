@@ -77,7 +77,7 @@ class ProfilScreenshotTest {
 
     @Test
     fun progres() = ambil("profil_progress") {
-        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko", "m2-faktor-lain"), kuisDikerjakan = true)), {}, {})
+        ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup", "m2-faktor-risiko", "m2-faktor-lain"), kuisDikerjakan = true)), {}, {})
     }
 
     @Test

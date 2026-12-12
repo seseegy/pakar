@@ -4,8 +4,9 @@ import androidx.annotation.DrawableRes
 import id.snr.pakar.R
 
 /**
- * Isi empat modul materi PAKAR (plan.md 3.1). Teks disalin kata per kata dari
- * docs/revisi_materi.txt dan TIDAK boleh diubah tanpa validasi ulang ahli.
+ * Isi empat modul materi PAKAR (plan.md 3.1). Teks modul 2–4 disalin kata per kata dari
+ * docs/revisi_materi.txt; modul 1 dan lembar info gen mengikuti revisi teks Udin
+ * 2026-12-12 (docs/revisi-teks-udin-20261212.md). Tidak boleh diubah tanpa validasi ulang ahli.
  *
  * Pengolahan yang dilakukan hanya bentuk, bukan isi: spasi ganda dirapatkan, daftar yang
  * dipisah koma dipecah menjadi butir (huruf pertama butir dikapitalkan), dan kalimat yang
@@ -18,11 +19,15 @@ sealed interface Blok {
     /** Paragraf biasa. */
     data class Paragraf(val teks: String) : Blok
 
-    /** Daftar butir dengan judul kecil opsional. */
-    data class Daftar(val butir: List<String>, val judul: String? = null) : Blok
+    /** Daftar butir dengan judul kecil opsional; [sitasi] tampil sebagai pil di dalam kartu. */
+    data class Daftar(
+        val butir: List<String>,
+        val judul: String? = null,
+        val sitasi: List<String> = emptyList(),
+    ) : Blok
 
-    /** Langkah bernomor (misalnya langkah SADARI). */
-    data class Langkah(val langkah: List<String>) : Blok
+    /** Langkah bernomor (misalnya langkah SADARI, proses terjadinya kanker). */
+    data class Langkah(val langkah: List<String>, val sitasi: List<String> = emptyList()) : Blok
 
     /** Kartu-kartu kecil berjudul, bernomor atau tidak (faktor risiko, jenis pengobatan). */
     data class Kartu(val kartu: List<Pair<String, String>>, val bernomor: Boolean = false) : Blok
@@ -46,7 +51,7 @@ sealed interface Blok {
 /**
  * Satu bagian materi (next-next, revisi R2): satu layar per bagian.
  * [id] adalah learning_progress.section_id di server; dikunci migration
- * 20261212143000 dan tidak boleh diganti setelah data pasien masuk.
+ * 20261212143000 dan 20261212163000, tidak boleh diganti setelah data pasien masuk.
  * [judul] dan [ringkasan] adalah teks antarmuka; isi verbatim ada di [isi].
  */
 data class Bagian(
@@ -56,6 +61,8 @@ data class Bagian(
     @DrawableRes val ilustrasi: Int,
     val keteranganIlustrasi: String,
     val isi: List<Blok>,
+    /** Lencana chip pada kartu ilustrasi (misalnya "Ilustrasi Medis 3D", paritas aplikasi lama). */
+    val lencanaIlustrasi: String? = null,
 )
 
 /** Satu modul materi. [id] sama dengan learning_progress.module_id (1–4). */
@@ -73,60 +80,96 @@ object Materi {
     /** Teks pop-up di akhir setiap modul (dokumen: "Materi sudah selesai dibaca"). */
     const val POPUP_SELESAI = "Materi sudah selesai dibaca"
 
+    // Modul 1 empat bagian mengikuti revisi teks Udin 2026-12-12
+    // (docs/revisi-teks-udin-20261212.md, keputusan pemilik "samakan dengan
+    // yang Udin kirim"): teks dan sitasi persis dokumen itu. Bagian 4 belum
+    // dikirim ringkasannya, jadi teks lama dipertahankan sampai pemilik
+    // aplikasi mengirim ringkasan berikutnya.
     val KenaliKankerPayudara = Modul(
         id = 1,
         judul = "Kenali Kanker Payudara",
-        subjudul = "Apa itu kanker payudara, peran gen, dan dampaknya terhadap kualitas hidup",
+        subjudul = "Apa itu kanker payudara, mengapa penting, proses terjadinya, dan dampak kualitas hidup",
         ilustrasi = R.drawable.img_medical_anatomy,
-        keteranganIlustrasi = "Ilustrasi penampang jaringan payudara dan sel",
+        keteranganIlustrasi = "Anatomi payudara (duktus & lobulus), sel normal, dan pertumbuhan sel abnormal.",
         bagian = listOf(
             Bagian(
                 id = "m1-apa-itu",
                 judul = "Apa itu kanker payudara?",
-                ringkasan = "Keganasan dari jaringan payudara, terutama epitel duktus dan lobulus.",
+                ringkasan = "Keganasan pada jaringan payudara, terutama saluran dan kelenjar susu.",
                 ilustrasi = R.drawable.img_medical_anatomy,
-                keteranganIlustrasi = "Ilustrasi penampang jaringan payudara dan sel",
+                keteranganIlustrasi = "Anatomi payudara (duktus & lobulus), sel normal, dan pertumbuhan sel abnormal.",
+                lencanaIlustrasi = "Ilustrasi Medis 3D",
                 isi = listOf(
-                    Blok.Paragraf(
-                        "Kanker payudara merupakan keganasan yang berasal dari jaringan payudara, " +
-                            "terutama epitel duktus dan lobulus. Kondisi ini terjadi akibat mutasi genetik " +
-                            "yang menyebabkan sel tumbuh abnormal secara cepat dan tidak terkendali. Sel " +
-                            "abnormal tersebut membentuk massa tumor, menginvasi jaringan sekitar, serta " +
-                            "menyebar ke organ lain melalui pembuluh limfe dan darah (metastasis).",
-                    ),
-                ),
-            ),
-            Bagian(
-                id = "m1-gen-penyebab",
-                judul = "Gen dan faktor penyebab",
-                ringkasan = "Penyakit multifaktorial: gen BRCA1, BRCA2, TP53, lingkungan, dan pola makan.",
-                ilustrasi = R.drawable.img_clay_kenali_kondisi,
-                keteranganIlustrasi = "Perempuan berhijab membaca lembar informasi kesehatan",
-                isi = listOf(
-                    Blok.Paragraf(
-                        "Kanker payudara merupakan penyakit multifaktorial yang dipengaruhi faktor " +
-                            "genetik, seperti mutasi gen BRCA1, BRCA2, dan TP53, faktor lingkungan, serta " +
-                            "pola makan. Kanker payudara juga merupakan kanker yang paling sering dialami " +
-                            "perempuan dan menjadi salah satu penyebab utama kematian akibat kanker di dunia",
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Kanker payudara adalah keganasan pada jaringan payudara, terutama saluran susu " +
+                                "(duktus) dan kelenjar susu (lobulus).",
+                            "Terjadi karena mutasi gen, sehingga sel tumbuh tidak normal dan tidak terkendali.",
+                            "Dipengaruhi faktor genetik (BRCA1, BRCA2, TP53), lingkungan, dan pola makan " +
+                                "(Khaerunnisa et al., 2023).",
+                            "Kanker yang paling sering dialami perempuan (Samad et al., 2025).",
+                        ),
+                        sitasi = listOf("Khaerunnisa et al. (2023)", "Samad et al. (2025)"),
                     ),
                     Blok.InfoGen,
                 ),
             ),
             Bagian(
+                id = "m1-mengapa-penting",
+                judul = "Mengapa penting",
+                ringkasan = "Pahami faktor risiko, tanda dini, dan pentingnya pemeriksaan rutin.",
+                ilustrasi = R.drawable.img_clay_kenali_kondisi,
+                keteranganIlustrasi = "Perempuan berhijab membaca lembar informasi kesehatan",
+                isi = listOf(
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Salah satu penyebab utama kematian akibat kanker di dunia (Samad et al., 2025).",
+                            "Kanker yang ditemukan pada stadium awal lebih mudah diobati.",
+                            "SADARI membantu menemukan perubahan lebih awal (Susanti et al., 2024).",
+                            "Pengetahuan yang baik membantu pasien patuh dan terarah dalam pengobatan " +
+                                "(Xiong et al., 2025).",
+                        ),
+                        sitasi = listOf("Samad et al. (2025)", "Susanti et al. (2024)", "Xiong et al. (2025)"),
+                    ),
+                ),
+            ),
+            Bagian(
+                id = "m1-proses-terjadinya",
+                judul = "Proses terjadinya",
+                ringkasan = "Dari mutasi sel sampai penyebaran ke organ lain.",
+                ilustrasi = R.drawable.img_medical_anatomy,
+                keteranganIlustrasi = "Anatomi payudara (duktus & lobulus), sel normal, dan pertumbuhan sel abnormal.",
+                lencanaIlustrasi = "Ilustrasi Medis 3D",
+                isi = listOf(
+                    Blok.Langkah(
+                        langkah = listOf(
+                            "Sel normal pada saluran atau kelenjar susu mengalami mutasi.",
+                            "Sel tumbuh tidak terkendali dan membentuk tumor di tempat asal (in situ).",
+                            "Sel menembus jaringan sekitar (invasif).",
+                            "Sel dapat menyebar ke kelenjar getah bening, tulang, paru, hati, dan otak.",
+                        ),
+                        sitasi = listOf("Winarti et al. (2026)"),
+                    ),
+                    Blok.Catatan("Tingkat penyakit disebut stadium, dari 0 sampai IV (Winarti et al., 2026)."),
+                ),
+            ),
+            Bagian(
                 id = "m1-kualitas-hidup",
-                judul = "Bagaimana Dampak Kanker Payudara terhadap Kualitas Hidup Pasien?",
+                judul = "Dampak kualitas hidup",
                 ringkasan = "Dampak fisik, psikologis, dan sosial bagi pasien.",
                 ilustrasi = R.drawable.img_care_consultation,
                 keteranganIlustrasi = "Tenaga kesehatan berkonsultasi dengan pasien",
                 isi = listOf(
-                    Blok.Paragraf(
-                        "Kanker payudara tidak hanya berdampak pada kondisi fisik, tetapi juga pada " +
-                            "kualitas hidup (quality of life) pasien, yaitu persepsi pasien terhadap kondisi " +
-                            "hidupnya yang mencakup aspek fisik, psikologis, dan sosial. Pasien dapat " +
-                            "mengalami nyeri dan kelelahan cemas, perubahan citra tubuh, serta gangguan " +
-                            "aktivitas dan hubungan sosial. Pengetahuan yang baik membantu pasien patuh dan " +
-                            "terarah dalam pengobatan sehingga edukasi penting untuk mendukung kualitas " +
-                            "hidup pasien.",
+                    Blok.Daftar(
+                        butir = listOf(
+                            "Kanker payudara tidak hanya berdampak pada kondisi fisik, tetapi juga pada " +
+                                "kualitas hidup (quality of life) pasien, yaitu persepsi pasien terhadap kondisi " +
+                                "hidupnya yang mencakup aspek fisik, psikologis, dan sosial.",
+                            "Pasien dapat mengalami nyeri dan kelelahan cemas, perubahan citra tubuh, serta " +
+                                "gangguan aktivitas dan hubungan sosial.",
+                            "Pengetahuan yang baik membantu pasien patuh dan terarah dalam pengobatan " +
+                                "sehingga edukasi penting untuk mendukung kualitas hidup pasien.",
+                        ),
                     ),
                 ),
             ),
@@ -445,7 +488,7 @@ object Materi {
     fun bagian(modulId: Int, bagianId: String): Bagian? =
         modul(modulId)?.bagian?.firstOrNull { it.id == bagianId }
 
-    /** Seluruh section_id, urut modul lalu bagian (17 bagian: 3/5/5/4). */
+    /** Seluruh section_id, urut modul lalu bagian (18 bagian: 4/5/5/4). */
     val semuaBagianId: List<String> get() = semua.flatMap { m -> m.bagian.map { it.id } }
 
     val totalBagian: Int get() = semua.sumOf { it.bagian.size }
@@ -485,15 +528,22 @@ object Materi {
         "MedlinePlus (2020)",
     )
 
-    /** Lembar info gen (paritas aplikasi lama; teks pendamping antarmuka). */
-    val infoGen: List<Pair<String, String>> = listOf(
-        "BRCA1" to "Gen penekan tumor. Mutasinya meningkatkan risiko kanker " +
-            "payudara dan dapat diturunkan dalam keluarga.",
-        "BRCA2" to "Gen penekan tumor lain yang berperan memperbaiki kerusakan DNA. " +
-            "Mutasinya juga meningkatkan risiko kanker payudara.",
-        "TP53" to "Gen penjaga genom yang mengatur pertumbuhan sel. Mutasinya " +
-            "berkaitan dengan pertumbuhan sel yang tidak terkendali.",
+    /** Lembar info gen: butir-butir revisi Udin 2026-12-12, sitasi di dalam teks. */
+    val infoGen: List<String> = listOf(
+        "Gen adalah petunjuk kerja di dalam sel tubuh.",
+        "BRCA1 dan BRCA2 membantu memperbaiki DNA (pembawa informasi gen) yang rusak " +
+            "(National Cancer Institute, 2024).",
+        "TP53 ibarat penjaga sel. Gen ini membantu mencegah sel membelah tanpa kendali. " +
+            "Bila DNA rusak, sel diarahkan untuk diperbaiki atau dihancurkan (MedlinePlus, 2020).",
+        "Bila gen-gen ini mengalami mutasi (perubahan yang merugikan), risiko kanker " +
+            "payudara meningkat.",
+        "Perubahan gen dapat diwariskan dari orang tua. Pada TP53, perubahan lebih sering " +
+            "muncul selama hidup.",
     )
+
+    /** Kotak Catatan di lembar info gen (revisi Udin 2026-12-12). */
+    const val catatanInfoGen: String =
+        "Tidak semua orang yang mewarisi perubahan gen BRCA1 atau BRCA2 akan terkena kanker."
 }
 
 /** Tata cara penggunaan (dokumen: tabel "Tata Cara Penggunaan"), tampil di Panduan dan Beranda. */
