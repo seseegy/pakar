@@ -1015,3 +1015,17 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
 - Uji: soalKini bertahan + soal kosong pertama, client_attempt_id di badan
   kiriman, golden kuis awal/soal 6/terakhir/lembar jawaban, audit layar
   ditambah lembar jawaban. Verifikasi CI dan pembacaan golden menyusul.
+- **R3 terverifikasi 2026-12-12:** commit `870cf6f` + perbaikan font besar
+  `a3fc776` (tombol Sebelumnya/Selanjutnya menumpuk di font sistem besar,
+  strip menyisakan dua soal sebelumnya) + `1d4b813` (chip lembar jawaban
+  membungkus di font 2,0); CI branch `muse` run 48955119822 sukses (177 tes
+  unit termasuk audit layar, lint, build debug). CI 48953589215 sempat gagal
+  resolusi plugin Roborazzi dari repositori (sesaat, bukan kode), CI
+  48953775731 gagal 3 tes audit/tombol-kembali yang diperbaiki di atas.
+  Golden dibaca dan dinilai: kuis awal (strip nomor, Soal 1 dari 14, kartu
+  pernyataan, Sebelumnya nonaktif/Selanjutnya), soal 6 (5/14 terjawab, bilah
+  progres), soal 14 lengkap + banner galat (strip hijau bercentang, Jawabanmu:
+  Benar), hasil Baik (Lihat Jawaban Saya/Ulangi Kuis/Unduh PDF), lembar
+  jawaban (jawaban, kunci, Tepat). Tidak ada teks terpotong; konsisten desain
+  premium. Berikutnya R4 login Google, hapus hubungi peneliti, reset kata
+  sandi membuka aplikasi. Uji HP tetap penunggu pemilik.
