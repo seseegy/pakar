@@ -8,6 +8,14 @@ langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 - Ketuk kartu Pilihan Lain kini menggulir halus ke atas
   (animateScrollTo), tidak lagi melompat tiba-tiba.
 - Layar Tentang hanya menampilkan versi, tanpa nomor build.
+- Bukti: perubahan ini (044a2bc) ikut terverifikasi CI 48923695876
+  pada head 1ecc053 sukses penuh (supabase-test dan build-test:
+  build debug+release, tes unit, lint, golden, ukuran APK).
+  APK release bertanda tangan terakhir 2.094.904 byte (Release
+  48922904830, di bawah 10 MB). A1-A4 tuntas terverifikasi; jadwal
+  pemantauan interval 5 menit siap dimatikan. Penunggu manusia:
+  uji HP, pengajuan DJKI, keputusan dosen, merge branch ke main,
+  hapus akun pasien contoh sebelum pengumpulan data sungguhan.
 
 ## 2026-12-12 — Sumber dikembalikan ke 8 referensi awal
 
