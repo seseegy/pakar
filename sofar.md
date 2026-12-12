@@ -819,3 +819,18 @@ Dari audit dan pemeriksaan:
 - `assembleDebug`, `assembleRelease`, `testDebugUnitTest`, `lintDebug` → `BUILD SUCCESSFUL`.
   139 uji, 0 gagal. Lint: 0 errors, 29 warnings (versi lebih baru, ikon peluncur, bitmap
   tanpa densitas).
+
+### 2026-12-12 — Akun admin peneliti dibuat (permintaan pemilik)
+
+Atas perintah langsung pemilik, ini satu-satunya penulisan ke database sejauh ini
+(pengecualian dari aturan awal "jangan menulis ke database"). Email, nama, id akun, dan
+kata sandi sengaja **tidak** dicatat di repo publik ini; lihat dashboard Supabase.
+
+1. Dicek dulu (baca saja): email belum terdaftar; tabel `profiles` masih kosong.
+2. Akun dibuat lewat `POST /auth/v1/signup` (kunci anon, jalur yang sama dengan aplikasi);
+   langsung terkonfirmasi.
+3. Baris `profiles` dibuat lewat SQL Management API dengan `role = admin`,
+   `onboarding_completed = true`, `consent_given_at` kosong (akun peneliti, bukan
+   responden; view admin hanya menghitung `role = patient`).
+4. Verifikasi: masuk berhasil, profil terbaca `admin`, `admin_overview` terbuka (0 pasien),
+   sesi uji diakhiri (`/auth/v1/logout` → 204).

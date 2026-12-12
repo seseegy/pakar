@@ -36,12 +36,13 @@ Tingkat dampak:
 - **Terkait:** apakah teks persetujuan harus sama persis dengan formulir di
   proposal. Jika ya, kirim teksnya.
 
-### 3. Email untuk akun admin — Lewati (langkah 6)
+### 3. Email untuk akun admin — SELESAI (akun dibuat 2026-12-12)
 
 - **Masalah:** akun admin dibuat dengan mendaftar lewat aplikasi, lalu pemilik
   mengubah `role` di dashboard Supabase.
-- **Yang perlu dijawab:** kapan akun admin akan dibuat (bisa setelah aplikasi
-  jadi), dan email apa yang dipakai.
+- **Selesai:** akun admin peneliti dibuat atas permintaan pemilik (rincian di
+  `sofar.md`; email dan id tidak dicatat di repo publik). Karena kata sandinya sempat
+  ditulis di percakapan, sebaiknya diganti setelah masuk pertama kali.
 
 ### 4. Google Sign-In — Lewati (tidak ada di urutan langkah)
 
