@@ -627,3 +627,13 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - Pembaruan 2026-12-12 19:43 WIB: v1.1.4 (branch lain) terbit 19:37 WIB;
   "Latest" kini v1.1.4. Peringatan yang sama berlaku: unduhan uji revisi
   selalu dari tag `v1.2.0`.
+
+### 63. CI flaky unduhan Robolectric dari Maven Central — diperbaiki 2026-12-12
+
+- Dua run CI branch `muse` (48975714856, 48977071149) gagal karena 13
+  kelas Robolectric tidak bisa mengunduh citra android-all dari Maven
+  Central (`MavenArtifactFetcher`, HTTP 429/IO), pada commit dokumentasi.
+- Perbaikan: mirror resmi Maven Central milik Google untuk unduhan
+  Robolectric (`app/build.gradle.kts`) + cache CI
+  `~/.m2/repository/org/robolectric`. Bila masih gagal, rerun job gagal;
+  jangan mengubah kode uji untuk kegagalan jaringan ini.

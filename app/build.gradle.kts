@@ -1,4 +1,5 @@
 import java.util.Properties
+import org.gradle.api.tasks.testing.Test
 
 plugins {
     alias(libs.plugins.android.application)
@@ -133,4 +134,15 @@ dependencies {
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+}
+
+// Robolectric mengunduh citra android-all dari Maven Central saat uji berjalan;
+// unduhan itu berulang kali gagal di CI (MavenArtifactFetcher, HTTP 429/IO).
+// Mirror resmi Maven Central milik Google dipakai agar unduhan stabil.
+tasks.withType<Test>().configureEach {
+    systemProperty("robolectric.dependency.repo.id", "maven-central-gcs-mirror")
+    systemProperty(
+        "robolectric.dependency.repo.url",
+        "https://maven-central.storage-download.googleapis.com/maven2",
+    )
 }

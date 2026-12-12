@@ -1332,3 +1332,21 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   modul 1 live, cleanup akun contoh, rotasi secret/token, DJKI, merge
   main. Interval belum siap dimatikan sampai uji HP dan migration live
   terbukti.
+
+### 2026-12-12 20:03 WIB — Pemantauan: flaky Maven berulang, diperbaiki tahan lama
+
+- CI branch `muse` run 48977071149 (commit dokumentasi `e18adad`) gagal
+  lagi dengan pola sama: 13 kelas Robolectric gagal di
+  `MavenArtifactFetcher` saat mengunduh citra android-all dari Maven
+  Central; bukan kegagalan kode.
+- Perbaikan tahan lama, bukan sekadar rerun: uji Robolectric kini
+  mengunduh dari mirror resmi Maven Central milik Google
+  (`robolectric.dependency.repo.url` di `app/build.gradle.kts`), dan CI
+  menyimpan cache `~/.m2/repository/org/robolectric` antar-run
+  (`.github/workflows/ci.yml`). Verifikasi CI menyusul di run ini.
+- R0–R7 kode tetap tuntas, APK rilis revisi tetap **PAKAR v1.2.0** tag
+  `v1.2.0` (unduh dari tag, bukan "Latest" v1.1.4 dari branch lain).
+- Penunggu manusia tidak berubah: uji HP `docs/UJI_MANUAL.md`, migration
+  modul 1 live, cleanup akun contoh, rotasi secret/token, DJKI, merge
+  main. Interval belum siap dimatikan sampai uji HP dan migration live
+  terbukti.
