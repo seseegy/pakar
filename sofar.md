@@ -1128,3 +1128,17 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   `google.webClientId` lokal harus diisi pemilik agar tombol Google bekerja
   di APK CI/rilis; uji HP sungguhan (termasuk penautan email sama dan SHA-1
   debug) tetap penunggu pemilik (flaky butir 58).
+- **R4 bagian kedua terverifikasi 2026-12-12:** commit `ca7a387` + perbaikan
+  parameter `f3132a3` + arah persetujuan `691a52d`; CI branch `muse` run
+  48960531437 sukses (192 tes unit termasuk audit layar, lint, build debug).
+  CI 48959503662 gagal kompilasi nama parameter dan 48959923325 gagal 1 tes
+  lama yang ekspektasinya berubah oleh perilaku persetujuan baru; keduanya
+  diperbaiki di atas. Golden dibaca dan dinilai: Masuk (tombol putih Masuk
+  dengan Google berlogo G empat warna, pemisah "atau", tombol Masuk anggur),
+  Daftar (Daftar dengan Google nonaktif sebelum persetujuan dicentang),
+  Persetujuan data pasien Google (nama terisi, kartu persetujuan, Setuju dan
+  Lanjut nonaktif, batal keluar). Tidak ada teks terpotong; konsisten desain
+  premium. R4 kode tuntas; berikutnya R5 (bagikan aplikasi, PDF gaya lama,
+  sumber 13 + pencarian, riwayat lengkap). Uji HP Google/reset email,
+  secret Web Client ID, dan migration modul 1 live tetap penunggu
+  (flaky butir 57–58).
