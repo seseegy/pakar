@@ -72,7 +72,6 @@ import id.snr.pakar.ui.screens.auth.RegisterKonten
 import id.snr.pakar.ui.screens.auth.SplashKonten
 import id.snr.pakar.ui.screens.home.GuideKonten
 import id.snr.pakar.ui.screens.home.HomeKonten
-import id.snr.pakar.ui.screens.learn.MaterialDetailKonten
 import id.snr.pakar.ui.screens.learn.MaterialListKonten
 import id.snr.pakar.ui.screens.profile.AboutScreen
 import id.snr.pakar.ui.screens.profile.KeadaanProgres

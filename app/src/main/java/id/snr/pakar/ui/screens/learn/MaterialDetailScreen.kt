@@ -1,6 +1,5 @@
 package id.snr.pakar.ui.screens.learn
 
-import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -14,11 +13,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -38,13 +35,10 @@ import id.snr.pakar.ui.components.PAKARBackground
 import id.snr.pakar.ui.components.PAKARButton
 import id.snr.pakar.ui.components.PAKARSecondaryButton
 import id.snr.pakar.ui.components.PAKARTopBar
-import id.snr.pakar.ui.components.PopUpMateriSelesai
 import id.snr.pakar.ui.components.munculBerurutan
 import id.snr.pakar.ui.screens.pakarViewModel
 import id.snr.pakar.ui.theme.AbuHangat
 import id.snr.pakar.ui.theme.PAKARDimens
-import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box

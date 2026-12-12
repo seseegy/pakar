@@ -29,7 +29,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
-import id.snr.pakar.domain.Bagian
 import id.snr.pakar.domain.Blok
 import id.snr.pakar.ui.components.IllustrationCard
 import id.snr.pakar.ui.components.InfoNote
