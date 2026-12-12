@@ -151,7 +151,6 @@ class MateriScreenshotTest {
         Overview(1, setOf("m1-apa-itu", "m1-mengapa-penting", "m1-proses-terjadinya", "m1-kualitas-hidup"))
     }
 
-    @Test
     // Modul 1 empat bagian revisi Udin 2026-12-12: render keempatnya penuh
     // untuk dibandingkan konteks tangkapan layar aplikasi lama pemilik.
     @Test
