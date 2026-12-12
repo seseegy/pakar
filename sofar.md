@@ -1165,3 +1165,14 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
 - Berikutnya R5 bagian kedua: PDF hasil gaya lama ke Downloads/PAKAR dan
   riwayat pembelajaran lengkap (status per modul, tanggal terakhir dibaca,
   unduh ulang PDF per pengerjaan).
+- **R5 bagian pertama terverifikasi 2026-12-12:** commit `bd2c4ee` +
+  perbaikan lembar bisa digulir `830fde1` (audit layar kecil/mendatar) +
+  anotasi RequiresApi MediaStore `8ca11a4`; CI branch `muse` run
+  48963181387 sukses (195 tes unit termasuk audit layar, lint, build
+  debug). Golden dibaca dan dinilai: Sumber (13 rujukan alfabetis, kolom
+  cari), cari "2024" (3 dari 13, nomor lencana tetap nomor penuh), cari
+  kosong (keadaan Tidak ditemukan), lembar Bagikan aplikasi (empat jalan,
+  status tersimpan, catatan izin sumber tidak dikenal, Tutup). Tidak ada
+  teks terpotong; konsisten desain premium. Berikutnya R5 bagian kedua:
+  PDF gaya lama ke Downloads/PAKAR + riwayat pembelajaran lengkap. Uji HP
+  bagikan APK (pasang di HP lain) tetap penunggu pemilik (flaky butir 59).

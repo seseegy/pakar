@@ -165,7 +165,7 @@ fun BagikanAplikasiKonten(
             color = MaterialTheme.colorScheme.primary,
         )
         Text(
-            "Kirim PAKAR ke HP lain tanpa internet unduhan: berkas APK yang " +
+            "Kirim PAKAR ke HP lain tanpa perlu mengunduh dari internet: berkas APK yang " +
                 "sedang terpasang di HP ini bisa dibagikan atau disimpan.",
             style = MaterialTheme.typography.bodyLarge,
             color = AbuHangat,
