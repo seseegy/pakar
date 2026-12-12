@@ -104,7 +104,11 @@ dependencies {
     implementation(libs.androidx.navigation.compose)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.ktor.client.core)
-    implementation(libs.ktor.client.android)
+    implementation(libs.ktor.client.okhttp)
+    // Mesin HTTP OkHttp: mendukung PATCH di semua platform (HttpURLConnection di JVM tidak).
+    implementation(libs.okhttp) {
+        version { strictly(libs.versions.okhttp.get()) }
+    }
     implementation(libs.ktor.client.content.negotiation)
     implementation(libs.ktor.serialization.kotlinx.json)
     implementation(libs.kotlinx.serialization.json)

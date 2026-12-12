@@ -358,4 +358,17 @@ class AuditLayarTest {
     @Test
     @Config(qualifiers = "w360dp-h7000dp-mdpi")
     fun seluruhIsiFontBesar() = audit("5_penuh_font_1_3", 1.3f, simpan = false)
+
+    /** HP diputar mendatar: tinggi layar tinggal sekitar 400 dp. */
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land-xxhdpi")
+    fun mendatar() = audit("6_mendatar_891x411", 1f, simpan = true)
+
+    /**
+     * Ukuran font terbesar Android 14 (200 %). Di HP sungguhan pembesaran di atas 1,3 tidak
+     * linear untuk teks besar; di sini dibuat linear sehingga pemeriksaannya lebih ketat.
+     */
+    @Test
+    @Config(qualifiers = "w360dp-h7000dp-mdpi")
+    fun seluruhIsiFontTerbesar() = audit("7_penuh_font_2_0", 2f, simpan = false)
 }

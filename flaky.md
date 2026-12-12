@@ -457,6 +457,37 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - Mengubah nama tidak mengubah `user_metadata.full_name` di Auth (hanya
   `profiles.full_name`, yang dipakai aplikasi, view admin, dan CSV).
 
+### 50. Mesin HTTP diganti ke OkHttp — SELESAI (audit akhir)
+
+- Audit dengan server sungguhan menemukan `PATCH` gagal lewat mesin `ktor-client-android`
+  di JVM (`ProtocolException: Invalid HTTP method: PATCH`), dan galatnya tampil sebagai
+  "Tidak ada koneksi internet". PATCH dipakai tombol **Lanjut** di Tata Cara (setiap
+  pasien baru) dan **Ubah nama**. Di HP Android kemungkinan besar tetap jalan, tetapi
+  belum pernah dibuktikan; risikonya pasien baru tertahan di Tata Cara.
+- Diputuskan: mesin diganti ke `ktor-client-okhttp` (mesin yang dianjurkan Ktor untuk
+  Android). OkHttp dikunci ke 5.4.0 karena 5.5.x menuntut compileSdk 37. Setelah diganti,
+  kedua PATCH lulus terhadap server sungguhan.
+- Tetap perlu dicoba di HP: daftar akun baru → Lanjut di Tata Cara → masuk Beranda (B3).
+
+### 51. Pasien masih bisa mengubah `consent_given_at` miliknya — Tanya (pemilik)
+
+- Hak kolom `authenticated` di `profiles` mencakup UPDATE `consent_given_at`. Aplikasi
+  tidak pernah mengubahnya setelah daftar, tetapi pasien yang paham API secara teori bisa
+  mengubah waktu persetujuannya sendiri (bukan milik orang lain; RLS tetap membatasi).
+- Usul (butuh persetujuan pemilik, karena mengubah skema): migration kecil
+  `revoke update (consent_given_at) on public.profiles from authenticated;`.
+  Tidak saya jalankan.
+
+### 52. Peringatan Security Advisor Supabase — Info
+
+- `rls_auto_enable()` dapat "dieksekusi" anon: fungsi ini *event trigger* bawaan
+  dashboard (menyalakan RLS otomatis di tabel baru). Dicoba lewat API → ditolak
+  (`cannot display a value of type event_trigger`). Aman.
+- `is_admin()` dapat dieksekusi pengguna masuk: memang perlu untuk RLS dan hanya
+  menjawab apakah dirinya admin. Aman.
+- *Leaked password protection* (cek HaveIBeenPwned) mati; fitur ini hanya untuk paket
+  Supabase berbayar.
+
 ## Info (tidak perlu jawaban)
 
 - Password minimal di project Supabase masih 6 karakter (bawaan). Untuk akun

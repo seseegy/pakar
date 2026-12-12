@@ -1,6 +1,8 @@
 package id.snr.pakar.ui.screens.learn
 
 import androidx.compose.foundation.background
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -102,17 +104,25 @@ private fun ButirDaftar(teks: String) {
     }
 }
 
-/** Nomor dalam lingkaran gradasi anggur. */
+/**
+ * Nomor dalam lingkaran gradasi anggur. Lingkaran minimal 32 dp dan ikut membesar bila
+ * ukuran font HP diperbesar, sehingga angka tidak terpotong (font 200 % di Android 14).
+ */
 @Composable
 fun LencanaNomor(nomor: Int, modifier: Modifier = Modifier) {
-    Box(
+    Text(
+        text = "$nomor",
         modifier = modifier
-            .size(32.dp)
-            .background(GradasiAnggur, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text("$nomor", style = MaterialTheme.typography.labelLarge, color = Putih)
-    }
+            .background(GradasiAnggur, CircleShape)
+            .layout { isi, batas ->
+                val p = isi.measure(batas.copy(minWidth = 0, minHeight = 0))
+                val sisi = maxOf(p.width, p.height, 32.dp.roundToPx())
+                layout(sisi, sisi) { p.place((sisi - p.width) / 2, (sisi - p.height) / 2) }
+            },
+        style = MaterialTheme.typography.labelLarge,
+        color = Putih,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /** Langkah bernomor yang tersambung garis, seperti garis waktu (dipakai untuk SADARI). */

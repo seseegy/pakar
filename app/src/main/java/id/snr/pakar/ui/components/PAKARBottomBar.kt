@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
@@ -53,6 +54,9 @@ import id.snr.pakar.ui.theme.PutihKrem
 
 /** Satu tujuan di navigasi bawah. */
 data class ItemNavigasi(val label: String, val ikon: ImageVector, val ikonAktif: ImageVector)
+
+/** Batas pembesaran label navigasi bawah, sama dengan konfigurasi font besar yang diaudit. */
+private const val SKALA_LABEL_MAKS = 1.3f
 
 /** Tinggi navigasi bawah termasuk jarak melayangnya; isi layar memberi ruang sebesar ini. */
 val TinggiNavigasiBawah = 96.dp
@@ -137,7 +141,12 @@ fun PAKARBottomBar(
                         )
                         Text(
                             text = it.label,
-                            style = MaterialTheme.typography.labelMedium,
+                            // Tinggi navigasi tetap; label dibatasi sampai 130 % agar tidak terpotong
+                            // pada font 200 %. Ikon tetap menjadi penanda utama tiap tab.
+                            style = MaterialTheme.typography.labelMedium.let { gaya ->
+                                val skala = LocalDensity.current.fontScale
+                                if (skala > SKALA_LABEL_MAKS) gaya.copy(fontSize = gaya.fontSize * (SKALA_LABEL_MAKS / skala)) else gaya
+                            },
                             color = warna,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,

@@ -460,7 +460,7 @@ Hanya versi stabil. Angka dicatat di `gradle/libs.versions.toml`.
 | Lifecycle ViewModel Compose | 2.10.0 | Semula 2.11.1; 2.11.x butuh compileSdk 37 dan AGP 9.1 (lihat `sofar.md`) |
 | Navigation Compose | 2.9.8 | Semula 2.10.2; 2.10.x butuh compileSdk 37 dan AGP 9.1 (lihat `sofar.md`) |
 | DataStore Preferences | 1.3.0 | Sesi |
-| Ktor Client (Android) | 3.6.2 | Mesin `ktor-client-android`; CIO tidak dipakai. `ktor-client-mock` untuk uji |
+| Ktor Client | 3.6.2 | Mesin `ktor-client-okhttp` dengan OkHttp dikunci 5.4.0 (5.5.x menuntut compileSdk 37). Semula `ktor-client-android`, diganti saat audit akhir karena `HttpURLConnection` menolak PATCH di JVM. `ktor-client-mock` untuk uji |
 | kotlinx-serialization | 1.11.0 | Semula 1.13.0; 1.12+ dibangun dengan Kotlin 2.4 dan tidak terbaca kompiler 2.2 (lihat `sofar.md`) |
 | JUnit | 4.13.2 | Unit test |
 | Roborazzi + Compose | 1.81.0 | Tangkapan layar di mesin pengembang |
@@ -599,6 +599,15 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 - [x] 9.4 Ubah nama lengkap dari Profil (`PATCH profiles.full_name`, kolom yang memang boleh
       diubah pasien menurut migration).
 - [ ] 9.5 Dicoba di HP (bagian I di `docs/UJI_MANUAL.md`).
+
+### Audit akhir (2026-12-12)
+
+- [x] A.1 Backend hidup: RLS, hak kolom, view admin, endpoint Auth (22/22 uji REST).
+- [x] A.2 Kode repository aplikasi dijalankan terhadap server sungguhan (13/13), memakai
+      akun contoh; satu-satunya tulis adalah PATCH bernilai sama.
+- [x] A.3 Mesin HTTP diganti ke OkHttp agar PATCH (Lanjut di panduan, Ubah nama) pasti jalan.
+- [x] A.4 Audit tampilan diperluas: mode mendatar dan font 200 %; temuan diperbaiki.
+- [x] A.5 Build rilis R8: serializer seluruh DTO tetap ada.
 
 ---
 

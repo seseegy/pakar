@@ -9,7 +9,7 @@ import id.snr.pakar.data.repository.AdminRepository
 import id.snr.pakar.data.repository.AuthRepository
 import id.snr.pakar.data.repository.LearningRepository
 import id.snr.pakar.data.session.SessionManager
-import io.ktor.client.engine.android.Android
+import io.ktor.client.engine.okhttp.OkHttp
 
 /** Penyusun objek bersama aplikasi (tanpa pustaka injeksi dependensi). */
 class AppContainer(context: Context) {
@@ -17,7 +17,7 @@ class AppContainer(context: Context) {
     val konteks: Context = context.applicationContext
 
     private val config = SupabaseConfig.dariBuildConfig()
-    private val http by lazy { buatHttpClient(config, Android.create()) }
+    private val http by lazy { buatHttpClient(config, OkHttp.create()) }
 
     val sessionManager = SessionManager(context)
 

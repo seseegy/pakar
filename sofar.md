@@ -889,3 +889,25 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   (Robolectric, termasuk lembar kuis sungguhan), 8 tangkapan layar; audit tampilan kini
   31 layar × 5 konfigurasi, 0 masalah.
 
+### 2026-12-12 — Audit akhir menyeluruh (permintaan pemilik)
+
+- **Backend (Supabase hidup).** Kebijakan RLS, hak tabel/kolom, view `security_invoker`,
+  dan Security/Performance Advisor dibaca (baca saja). 22 uji REST lulus: anon ditolak;
+  pasien hanya melihat datanya sendiri, tidak bisa menjadikan diri admin, tidak bisa
+  menghapus kuis, tidak bisa mengubah nama orang lain; view admin kosong untuk pasien;
+  admin melihat 10 pasien dengan angka ringkasan benar; `PUT /auth/v1/user` memberi
+  `same_password`. Temuan: lihat flaky 51 dan 52.
+- **Kode aplikasi vs server sungguhan.** Repository asli (Auth, Learning, Admin)
+  dijalankan terhadap Supabase memakai akun contoh: masuk, Splash, progres, riwayat kuis
+  (skor dihitung ulang cocok), tandai panduan, ubah nama (nama sama), ganti sandi
+  (salah/sama ditolak), dashboard dan detail admin. Uji ini sementara dan tidak dikomit
+  karena butuh kredensial.
+- **Perbaikan penting:** PATCH gagal lewat mesin `ktor-client-android` di JVM → mesin
+  diganti ke OkHttp (flaky 50). Setelahnya 13/13 lulus.
+- **Tampilan.** Audit otomatis ditambah mode mendatar (891×411) dan font 200 %
+  (terbesar di Android 14). Temuan font 200 %: angka di lencana bernomor terpotong,
+  label navigasi bawah terpotong, legenda kategori di dashboard meluber. Diperbaiki:
+  lencana ikut membesar (tetap bulat), label navigasi dibatasi 130 %, legenda memakai
+  FlowRow. Kini 31 layar × 7 konfigurasi, 0 masalah.
+- **Rilis.** Peta R8 diperiksa: serializer ke-21 kelas DTO tetap ada.
+
