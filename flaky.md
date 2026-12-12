@@ -589,3 +589,14 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - Daftar Sumber 13 rujukan masih nama-tahun saja tanpa judul/jurnal/tautan
   (seperti aplikasi lama); rincian pustaka lengkap menunggu daftar pustaka
   proposal pemilik/dosen.
+
+### 60. PDF hasil di Android lama dan penimpaan Unduhan — Info
+
+- Simpan langsung ke Unduhan/PAKAR memakai MediaStore (Android 10+). Di
+  Android 9 ke bawah (minSdk 24) PDF dibagikan lewat share sheet agar bisa
+  disimpan ke Drive/Unduhan dari sana, tanpa meminta izin penyimpanan lama.
+- Unduh ulang pengerjaan yang sama menimpa berkas lama bernama sama di
+  Unduhan/PAKAR (salinan milik aplikasi dihapus dulu lewat MediaStore).
+  Berkas yang sudah dipindah/diganti nama pengguna tidak ikut tertimpa.
+- Uji HP tetap penunggu: unduh PDF dari hasil dan riwayat, buka dari
+  Unduhan/PAKAR, bagikan, dan pastikan isinya sama dengan lembar jawaban.

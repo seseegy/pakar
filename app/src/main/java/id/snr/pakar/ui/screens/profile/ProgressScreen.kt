@@ -44,16 +44,20 @@ import id.snr.pakar.ui.components.SectionCard
 import id.snr.pakar.ui.components.kilauMemuat
 import id.snr.pakar.ui.components.munculBerurutan
 import id.snr.pakar.ui.components.tergulirLebihDari
+import id.snr.pakar.ui.theme.AbuHangat
+import id.snr.pakar.ui.theme.Anggur
 import id.snr.pakar.ui.theme.AngkaTabular
 import id.snr.pakar.ui.theme.Beige
 import id.snr.pakar.ui.theme.CokelatTua
 import id.snr.pakar.ui.theme.HijauDaun
 import id.snr.pakar.ui.theme.KremHangat
+import id.snr.pakar.ui.theme.MerahMudaLembut
 import id.snr.pakar.ui.theme.LatarBenar
 import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PAKARShape
 import id.snr.pakar.ui.theme.Putih
 import id.snr.pakar.ui.screens.pakarViewModel
+import id.snr.pakar.util.Formatters
 import kotlinx.coroutines.async
 import kotlinx.coroutines.launch
 
@@ -73,7 +77,7 @@ class ProgressViewModel(private val repo: LearningRepository) : ViewModel() {
     fun muat() {
         keadaan = KeadaanProgres.Memuat
         viewModelScope.launch {
-            val modul = async { repo.muat() }
+            val modul = async { repo.muatRinci() }
             val kuis = async { repo.riwayatKuis() }
             val m = modul.await()
             val k = kuis.await()
@@ -81,7 +85,16 @@ class ProgressViewModel(private val repo: LearningRepository) : ViewModel() {
             keadaan = if (galat != null) {
                 KeadaanProgres.Galat((galat as? GalatAkun)?.pesan ?: GalatAkun.Server().pesan)
             } else {
-                KeadaanProgres.Ada(HitungProgres.hitung(m.getOrThrow(), kuisDikerjakan = k.getOrThrow().isNotEmpty()))
+                val waktuBagian = m.getOrThrow()
+                val riwayat = k.getOrThrow()
+                KeadaanProgres.Ada(
+                    HitungProgres.hitung(
+                        bagianSelesai = waktuBagian.keys,
+                        kuisDikerjakan = riwayat.isNotEmpty(),
+                        waktuSelesaiBagian = waktuBagian,
+                        kuisTerakhir = riwayat.mapNotNull { it.selesaiPada }.maxOrNull(),
+                    ),
+                )
             }
         }
     }
@@ -163,7 +176,7 @@ private fun IsiProgres(r: RingkasanProgres) {
                 modifier = Modifier
                     .padding(vertical = 6.dp)
                     .semantics(mergeDescendants = true) {
-                        contentDescription = "${b.judul}, ${b.persen} persen, ${if (b.selesai) "selesai" else "belum"}"
+                        contentDescription = "${b.judul}, ${b.persen} persen, ${keteranganBagian(b)}"
                     },
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
@@ -175,16 +188,45 @@ private fun IsiProgres(r: RingkasanProgres) {
                     BilahProgres(nilai = b.persen / 100f, modifier = Modifier.weight(1f), tinggi = 8.dp)
                     if (b.selesai) {
                         ChipStatus("Selesai", warnaTitik = HijauDaun, latar = LatarBenar)
+                    } else if (b.jumlahSelesai > 0) {
+                        ChipStatus("Sedang dibaca", warnaTitik = Anggur, latar = MerahMudaLembut)
                     } else {
                         ChipStatus("Belum", warnaTitik = Beige, latar = KremHangat)
                     }
                 }
+                Text(
+                    keteranganBagian(b),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AbuHangat,
+                )
             }
         }
     }
     InfoNote(
         text = "Persentase tiap materi dari bagian yang kamu selesaikan dengan tombol \"Selesai & Lanjut\". " +
-            "Kuis dihitung selesai setelah dikerjakan sekali.",
+            "Tanggal terakhir dibaca adalah waktu bagian terakhir yang kamu selesaikan. " +
+            "Kuis dihitung selesai setelah dikerjakan sekali; PDF tiap pengerjaan bisa diunduh ulang di Riwayat kuis.",
         modifier = Modifier.munculBerurutan(2),
     )
+}
+
+/** Keterangan status satu baris riwayat pembelajaran (revisi R5). */
+private fun keteranganBagian(b: id.snr.pakar.domain.BagianProgres): String {
+    val tanggal = b.terakhirDibaca?.let(Formatters::tanggalJam)
+    return if (b.judul == HitungProgres.JUDUL_KUIS) {
+        when {
+            !b.selesai -> "Belum dikerjakan"
+            tanggal != null -> "Sudah dikerjakan · terakhir $tanggal"
+            else -> "Sudah dikerjakan"
+        }
+    } else {
+        when {
+            b.selesai && tanggal != null -> "Selesai dibaca · ${b.jumlahSelesai} dari ${b.jumlahTotal} bagian · $tanggal"
+            b.selesai -> "Selesai dibaca · ${b.jumlahSelesai} dari ${b.jumlahTotal} bagian"
+            b.jumlahSelesai > 0 && tanggal != null ->
+                "${b.jumlahSelesai} dari ${b.jumlahTotal} bagian · terakhir dibaca $tanggal"
+            b.jumlahSelesai > 0 -> "${b.jumlahSelesai} dari ${b.jumlahTotal} bagian selesai"
+            else -> "Belum dibaca · ${b.jumlahTotal} bagian"
+        }
+    }
 }

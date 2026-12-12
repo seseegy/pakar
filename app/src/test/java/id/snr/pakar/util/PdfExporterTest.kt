@@ -56,6 +56,32 @@ class PdfExporterTest {
     }
 
     @Test
+    fun namaBerkasHasilDeterministikTanpaNamaPeserta() {
+        val h = hasil(11, 1_800_090_000_000)
+        val nama = PdfExporter.namaBerkasHasil(h, wib)
+        assertTrue(nama, nama.startsWith("hasil_kuis_pakar_"))
+        assertTrue(nama, nama.endsWith(".pdf"))
+        assertTrue(nama, !nama.contains("Siti"))
+        // Unduh ulang pengerjaan yang sama memakai nama yang sama.
+        assertEquals(nama, PdfExporter.namaBerkasHasil(h, wib))
+    }
+
+    @Test
+    fun duaHalamanHasilDigambarUntukDiperiksa() {
+        val h = hasil(11, 1_800_090_000_000)
+        repeat(2) { i ->
+            val bmp = Bitmap.createBitmap(PdfExporter.LEBAR * 2, PdfExporter.TINGGI * 2, Bitmap.Config.ARGB_8888)
+            val c = Canvas(bmp)
+            c.scale(2f, 2f)
+            PdfExporter.gambarHalamanHasil(konteks, c, "Siti Aminah", "siti@contoh.id", h, ke = 1, indeksHalaman = i, zona = wib)
+            val keluar = File("build/outputs/roborazzi/pdf_hasil_satu_pengerjaan_halaman${i + 1}.png")
+            keluar.parentFile?.mkdirs()
+            keluar.outputStream().use { bmp.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            assertTrue(keluar.length() > 10_000)
+        }
+    }
+
+    @Test
     fun berkasPdfDitulis() {
         val berkas = File(konteks.cacheDir, "uji/hasil.pdf")
         val berhasil = runCatching { PdfExporter.tulis(konteks, laporan, berkas, wib) }

@@ -1176,3 +1176,29 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   teks terpotong; konsisten desain premium. Berikutnya R5 bagian kedua:
   PDF gaya lama ke Downloads/PAKAR + riwayat pembelajaran lengkap. Uji HP
   bagikan APK (pasang di HP lain) tetap penunggu pemilik (flaky butir 59).
+
+### 2026-12-12 — Revisi branch muse: R5 bagian kedua (PDF gaya lama, riwayat lengkap)
+
+- PDF hasil satu pengerjaan seperti aplikasi lama: A4 dua halaman, halaman 1
+  data diri + ringkasan skor/kategori + tabel pernyataan 1–7, halaman 2
+  pernyataan 8–14 + catatan rumus/sumber/disclaimer. Tabel berisi pernyataan,
+  jawabanmu, kunci, nilai Tepat/Belum tepat. Nama berkas deterministik per
+  pengerjaan (tanggal + potongan id, tanpa nama peserta) sehingga unduh ulang
+  menimpa berkas yang sama.
+- Unduh PDF di layar hasil dan tombol Unduh PDF pengerjaan ini di tiap kartu
+  Riwayat kuis menyimpan ke Unduhan/PAKAR lewat MediaStore (Android 10+),
+  lalu tampil status lokasi serta tombol Buka PDF dan Bagikan PDF. Android 9
+  ke bawah memakai share sheet agar bisa disimpan dari sana tanpa izin
+  penyimpanan lama (flaky butir 60). PDF ringkasan semua pengerjaan di Profil
+  dipertahankan terpisah.
+- Riwayat pembelajaran lengkap di Progress belajar: status per modul
+  (Selesai/Sedang dibaca/Belum), jumlah bagian selesai, tanggal terakhir
+  dibaca dari waktu selesai bagian terakhir, dan baris Kuis dengan tanggal
+  pengerjaan terakhir. Data waktu diambil dari `learning_progress.completed_at`
+  yang sudah ada; tidak ada perubahan skema server.
+- Kartu Riwayat kuis menandai pengerjaan pertama "untuk analisis" dan
+  keterangan skor pertama untuk analisis.
+- Uji: ProgresTest status/tanggal terakhir (termasuk waktu tidak terbaca),
+  PdfExporterTest nama berkas deterministik dan render dua halaman PDF hasil,
+  golden progres dengan tanggal dan riwayat dengan tombol PDF. Verifikasi CI
+  dan pembacaan golden menyusul di run ini.

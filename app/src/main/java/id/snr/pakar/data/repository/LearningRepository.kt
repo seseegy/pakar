@@ -50,12 +50,18 @@ class LearningRepository(
     val selesai: StateFlow<Set<String>?> = _selesai.asStateFlow()
 
     /** Memuat ulang progres dari server. */
-    suspend fun muat(): Result<Set<String>> = auth.jalankanAman {
+    suspend fun muat(): Result<Set<String>> = muatRinci().map { it.keys }
+
+    /**
+     * Memuat ulang progres dari server beserta waktu selesai tiap bagian
+     * (section_id → epoch milidetik, null bila format server tidak terbaca),
+     * untuk riwayat pembelajaran (revisi R5).
+     */
+    suspend fun muatRinci(): Result<Map<String, Long?>> = auth.jalankanAman {
         val id = auth.idPengguna()
         val hasil = auth.denganToken { token -> restApi.ambilProgres(token, id) }
-            .map { it.sectionId }
-            .toSet()
-        _selesai.value = hasil
+            .associate { it.sectionId to Formatters.bacaIso(it.completedAt) }
+        _selesai.value = hasil.keys
         hasil
     }
 

@@ -43,13 +43,10 @@ import androidx.lifecycle.viewModelScope
 import id.snr.pakar.AppContainer
 import id.snr.pakar.data.repository.HasilKuis
 import id.snr.pakar.ui.components.BannerGalat
-import id.snr.pakar.util.LaporanKuis
 import id.snr.pakar.util.PdfExporter
 import java.io.File
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import id.snr.pakar.domain.BankSoal
 import id.snr.pakar.domain.Kategori
 import id.snr.pakar.ui.components.tergulirLebihDari
@@ -83,11 +80,19 @@ class HasilKuisViewModel(private val c: AppContainer) : ViewModel() {
     var galatEkspor by mutableStateOf<String?>(null)
         private set
 
-    /** Berkas PDF hasil ini siap dibagikan/disimpan; dikosongkan setelah share sheet dibuka. */
-    var berkasSiap by mutableStateOf<File?>(null)
+    /** Status unduhan PDF, misalnya lokasi tersimpan di Unduhan/PAKAR. */
+    var statusPdf by mutableStateOf<String?>(null)
         private set
 
-    /** Unduh PDF langsung dari hasil (revisi R3), memakai pengekspor PDF yang sudah ada. */
+    /** Berkas PDF hasil ini yang sudah dibuat, siap dibuka/dibagikan. */
+    var berkasPdf by mutableStateOf<File?>(null)
+        private set
+
+    /**
+     * Unduh PDF hasil pengerjaan ini (revisi R5): PDF dua halaman berisi
+     * tabel pernyataan/jawaban/kunci/nilai, tersimpan ke Unduhan/PAKAR di
+     * Android 10+. Di Android lama share sheet dibuka untuk menyimpan.
+     */
     fun unduhPdf() {
         val h = hasil.value ?: return
         if (mengekspor) return
@@ -95,24 +100,19 @@ class HasilKuisViewModel(private val c: AppContainer) : ViewModel() {
         galatEkspor = null
         viewModelScope.launch {
             val s = c.authRepository.sesi.first()
-            val laporan = LaporanKuis(
-                nama = s?.fullName ?: "Pasien PAKAR",
-                email = s?.email,
-                diekspor = System.currentTimeMillis(),
-                hasil = listOf(h),
-            )
-            galatEkspor = runCatching {
-                withContext(Dispatchers.IO) {
-                    val berkas = PdfExporter.berkasEkspor(c.konteks)
-                    PdfExporter.tulis(c.konteks, laporan, berkas)
-                    berkas
+            unduhPdfHasil(c.konteks, s?.fullName ?: "Pasien PAKAR", s?.email, h, ke = null)
+                .onSuccess { unduhan ->
+                    berkasPdf = unduhan.berkas
+                    statusPdf = unduhan.lokasi?.let { "PDF tersimpan di $it" }
+                    if (unduhan.lokasi == null) {
+                        // Android lama: bagikan agar bisa disimpan dari share sheet.
+                        runCatching { PdfExporter.bagikan(c.konteks, unduhan.berkas) }
+                    }
                 }
-            }.fold(onSuccess = { berkasSiap = it; null }, onFailure = { "PDF belum bisa dibuat. Coba lagi." })
+                .onFailure { galatEkspor = "PDF belum bisa dibuat. Coba lagi." }
             mengekspor = false
         }
     }
-
-    fun sudahDibagikan() { berkasSiap = null }
 }
 
 /** Hasil Kuis (plan.md 4.6): jumlah benar, rumus skor, skor, kategori. */
@@ -127,12 +127,6 @@ fun QuizResultScreen(
     val vm = pakarViewModel { HasilKuisViewModel(it) }
     val hasil by vm.hasil.collectAsStateWithLifecycle()
     val konteks = LocalContext.current
-    LaunchedEffect(vm.berkasSiap) {
-        vm.berkasSiap?.let {
-            runCatching { PdfExporter.bagikan(konteks, it) }
-            vm.sudahDibagikan()
-        }
-    }
     QuizResultKonten(
         hasil = hasil,
         onKembali = onKembali,
@@ -143,6 +137,9 @@ fun QuizResultScreen(
         onUnduhPdf = vm::unduhPdf,
         mengekspor = vm.mengekspor,
         galatEkspor = vm.galatEkspor,
+        statusPdf = vm.statusPdf,
+        onBukaPdf = vm.berkasPdf?.let { berkas -> { runCatching { PdfExporter.buka(konteks, berkas) }; Unit } },
+        onBagikanPdf = vm.berkasPdf?.let { berkas -> { runCatching { PdfExporter.bagikan(konteks, berkas) }; Unit } },
     )
 }
 
@@ -164,6 +161,9 @@ fun QuizResultKonten(
     onUnduhPdf: () -> Unit = {},
     mengekspor: Boolean = false,
     galatEkspor: String? = null,
+    statusPdf: String? = null,
+    onBukaPdf: (() -> Unit)? = null,
+    onBagikanPdf: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val gulir = rememberScrollState()
@@ -240,6 +240,14 @@ fun QuizResultKonten(
                     modifier = Modifier.munculBerurutan(3),
                 )
                 BannerGalat(galatEkspor)
+                if (statusPdf != null) {
+                    Text(
+                        statusPdf,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = AbuHangat,
+                        modifier = Modifier.munculBerurutan(4),
+                    )
+                }
                 Column(Modifier.munculBerurutan(4), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     PAKARButton(text = "Lihat Jawaban Saya", onClick = onLihatJawaban)
                     PAKARSecondaryButton(text = "Ulangi Kuis", onClick = onUlangi)
@@ -248,6 +256,12 @@ fun QuizResultKonten(
                         onClick = onUnduhPdf,
                         enabled = !mengekspor,
                     )
+                    if (onBukaPdf != null) {
+                        PAKARSecondaryButton(text = "Buka PDF", onClick = onBukaPdf)
+                    }
+                    if (onBagikanPdf != null) {
+                        PAKARSecondaryButton(text = "Bagikan PDF", onClick = onBagikanPdf)
+                    }
                     PAKARSecondaryButton(text = "Kembali ke Beranda", onClick = onBeranda)
                     PAKARSecondaryButton(text = "Lihat riwayat kuis", onClick = onRiwayat)
                 }
