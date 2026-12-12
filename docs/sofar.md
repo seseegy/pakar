@@ -3,6 +3,16 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Daftar sumber final diterapkan ke aplikasi
+
+- Atas keputusan pemilik, 13 sumber final APA 7 masuk PakarContent:
+  ACS, Globocan/IARC, Kemenkes x2, Khaerunnisa, Khayati, MedlinePlus,
+  NCI, Sofa, Sugiharto, Winata & Winarti (koreksi nama), WHO, Xiong.
+- Samad 2025 dan Muna 2025 dihapus (tidak terverifikasi).
+- Tes ContentTest diperbarui 8 menjadi 13 referensi.
+- Catatan: Winata & Winarti 2026 terbit Mar-Apr 2026; bila dokumen
+  revisi dibuat sebelum itu, sitasi ini perlu dibahas dengan dosen.
+
 ## 2026-12-12 — Riset mendalam sumber/referensi
 
 - Hasil di `docs/sumber-referensi-riset.md`. Terverifikasi kuat:

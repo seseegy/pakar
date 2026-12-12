@@ -31,8 +31,8 @@ class ContentTest {
     }
 
     @Test
-    fun referencesAndSourcesNoteFromRevision() {
-        assertEquals(8, PakarContent.references.size)
+    fun referencesFinalFromDeepResearch() {
+        assertEquals(13, PakarContent.references.size)
         assertTrue(PakarContent.SOURCES_AND_NOTES.contains("bukan pengganti"))
         assertTrue(PakarContent.SOURCES_AND_NOTES.contains("14 pernyataan"))
         assertEquals(3, PakarContent.geneInfo.size)
