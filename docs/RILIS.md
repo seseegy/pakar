@@ -1,5 +1,51 @@
 # Rilis PAKAR: keystore dan APK bertanda tangan
 
+> **Cara utama sekarang: rilis otomatis lewat GitHub Actions (bagian 0).** Bagian 1–6
+> tetap berlaku bila ingin membangun APK rilis di komputer sendiri.
+
+## 0. Rilis otomatis ke GitHub Releases
+
+Keystore rilis sudah dibuat pengembang (RSA 4096, alias `pakar`, berlaku sampai 2054,
+sidik jari SHA-256 `f687a22f…1e3822`) dan diserahkan ke pemilik **di luar repo**, beserta
+berkas berisi nilai secret. Keystore dan kata sandinya **tidak ada** di repo ini.
+
+### 0.1 Mengisi secret (sekali saja)
+
+GitHub → repo `pakar` → **Settings → Secrets and variables → Actions → New repository
+secret**. Buat enam secret berikut, nilainya disalin dari berkas yang diserahkan:
+
+| Nama secret | Isi |
+|---|---|
+| `PAKAR_KEYSTORE_BASE64` | Isi keystore dalam bentuk base64 (satu baris panjang) |
+| `PAKAR_KEYSTORE_PASSWORD` | Kata sandi keystore |
+| `PAKAR_KEY_ALIAS` | `pakar` |
+| `PAKAR_KEY_PASSWORD` | Kata sandi kunci (sama dengan kata sandi keystore) |
+| `SUPABASE_URL` | URL project Supabase |
+| `SUPABASE_ANON_KEY` | Kunci anon Supabase |
+
+### 0.2 Menerbitkan rilis
+
+Pilih salah satu:
+
+- **Dari GitHub:** tab **Actions → Rilis APK → Run workflow**, pilih branch, isi versi
+  (misalnya `1.0.0`), lalu **Run workflow**.
+- **Dari terminal:** `git tag v1.0.0 && git push origin v1.0.0`.
+
+Workflow (`.github/workflows/rilis.yml`) menjalankan unit test dan lint, membangun APK
+rilis bertanda tangan, memeriksa tanda tangannya, lalu membuat rilis `PAKAR v1.0.0`
+berisi `PAKAR-v1.0.0.apk` dan checksum SHA-256-nya. Kode versi dihitung dari nomor
+versi (`1.2.3` → `10203`), sehingga setiap rilis baru bisa dipasang di atas versi lama.
+Bila ada secret yang belum diisi, workflow berhenti dengan pesan nama secret-nya.
+
+**Perhatian:** repo ini publik, jadi halaman rilis juga publik. Siapa pun yang tahu
+tautannya bisa mengunduh APK dan mendaftar. Bagikan tautan hanya ke responden, dan
+periksa daftar pasien di dashboard admin.
+
+### 0.3 Pemeriksaan otomatis
+
+`.github/workflows/ci.yml` berjalan di setiap push ke `opencode`/`main` dan setiap pull
+request: unit test, lint, dan build debug (tanpa secret).
+
 Panduan untuk pemilik (plan.md langkah 8.1 dan 8.2). Keystore adalah "stempel" aplikasi.
 Semua pembaruan PAKAR berikutnya **harus** ditandatangani dengan keystore yang sama;
 bila keystore atau kata sandinya hilang, aplikasi tidak bisa diperbarui dengan identitas
@@ -75,8 +121,10 @@ Sign-In diaktifkan, dan sebagai bukti identitas APK yang dicatatkan hak ciptanya
 
 ## 6. Pembaruan berikutnya
 
-Naikkan `versionCode` (bilangan bulat, selalu bertambah) dan `versionName` (misalnya
-`1.0.1`) di `app/build.gradle.kts`, lalu ulangi langkah 3 dengan keystore yang sama.
+Lewat GitHub Actions: cukup terbitkan versi yang lebih tinggi (bagian 0.2). Untuk build
+di komputer sendiri, isi `PAKAR_VERSION_NAME` (misalnya `1.0.1`) dan
+`PAKAR_VERSION_CODE` (misalnya `10001`) sebagai variabel lingkungan, lalu ulangi langkah 3
+dengan keystore yang sama.
 
 ## Catatan uji jalur tanda tangan
 

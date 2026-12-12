@@ -491,6 +491,19 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - *Leaked password protection* (cek HaveIBeenPwned) mati; fitur ini hanya untuk paket
   Supabase berbayar.
 
+### 53. Rilis otomatis GitHub — Tahan (pemilik mengisi secret)
+
+- Sesi pengembang tidak diizinkan mengakses API secret/Actions GitHub (HTTP 403 dari
+  proxy), jadi enam secret harus diisi pemilik sendiri (`docs/RILIS.md` bagian 0.1).
+  Nilainya ada di berkas yang diserahkan bersama keystore, **bukan** di repo.
+- Workflow belum pernah berjalan di GitHub. Isinya sudah dicek `actionlint`, dan langkah
+  versi, dekode keystore, build bertanda tangan, serta `apksigner` sudah dijalankan
+  persis di mesin pengembang dengan keystore rilis (hasil: tanda tangan v2 valid,
+  versionCode 10000, versionName 1.0.0).
+- Repo publik → halaman rilis publik; siapa pun bisa mengunduh APK dan mendaftar.
+- **Keystore wajib disimpan pemilik** (dua cadangan + pengelola kata sandi). Pengembang
+  tidak menyimpan salinan setelah sesi berakhir; secret GitHub tidak bisa dibaca ulang.
+
 ## Info (tidak perlu jawaban)
 
 - Password minimal di project Supabase masih 6 karakter (bawaan). Untuk akun

@@ -28,6 +28,11 @@ fun nilaiTandaTangan(env: String, kunci: String): String? =
 val berkasKeystore = nilaiTandaTangan("PAKAR_KEYSTORE_FILE", "storeFile")
 val keystoreSiap = berkasKeystore != null && rootProject.file(berkasKeystore).exists()
 
+// Versi: diisi CI dari tag rilis (misalnya v1.2.3 → 1.2.3 dan kode 10203); di komputer
+// pengembang memakai nilai bawaan di bawah.
+val versiNama = System.getenv("PAKAR_VERSION_NAME")?.takeIf { it.isNotBlank() } ?: "1.0.0"
+val versiKode = System.getenv("PAKAR_VERSION_CODE")?.toIntOrNull() ?: 1
+
 fun String.sebagaiLiteral(): String = "\"" + replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
 android {
@@ -38,8 +43,8 @@ android {
         applicationId = "id.snr.pakar"
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = versiKode
+        versionName = versiNama
 
         buildConfigField("String", "SUPABASE_URL", lokal.getProperty("supabase.url", "").sebagaiLiteral())
         buildConfigField("String", "SUPABASE_ANON_KEY", lokal.getProperty("supabase.anonKey", "").sebagaiLiteral())

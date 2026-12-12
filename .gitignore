@@ -29,3 +29,8 @@ google-services.json
 # Sistem
 .DS_Store
 Thumbs.db
+
+# Hasil rilis (CI membuatnya di akar repo; jangan dikomit)
+*.apk
+*.apk.sha256
+tanda-tangan.txt

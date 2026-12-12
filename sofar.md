@@ -928,3 +928,16 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
 - Uji baru: `TransisiScreenshotTest` merekam 7 bingkai (0–480 ms) dari NavHost
   sungguhan untuk 4 perpindahan; `ArahTabTest`.
 
+### 2026-12-12 — CI dan rilis otomatis (permintaan pemilik)
+
+- Keystore rilis dibuat (PKCS12, RSA 4096, alias `pakar`, berlaku sampai 2054, SHA-256
+  `f687a22f…1e3822`) di luar repo dan diserahkan ke pemilik beserta nilai secret.
+- `.github/workflows/ci.yml`: unit test, lint, build debug di setiap push/PR.
+- `.github/workflows/rilis.yml`: dipicu tag `vX.Y.Z` atau tombol Run workflow; menguji,
+  membangun APK bertanda tangan dari secret, memeriksa dengan `apksigner`, lalu membuat
+  GitHub Release berisi `PAKAR-vX.Y.Z.apk` + SHA-256. Versi dari tag (kode X·10000+Y·100+Z).
+- `app/build.gradle.kts` membaca `PAKAR_VERSION_NAME`/`PAKAR_VERSION_CODE`.
+- Diverifikasi lokal: `actionlint` bersih; langkah versi (termasuk masukan salah),
+  dekode keystore, build rilis bertanda tangan, dan `apksigner` dijalankan persis seperti
+  di workflow. Secret belum bisa diisi pengembang (API diblokir, flaky 53).
+

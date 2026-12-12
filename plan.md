@@ -585,9 +585,10 @@ layar) dibuat pada tahap yang pertama kali membutuhkannya, dengan aturan yang sa
 
 ### Tahap 8 — Rilis dan serah terima
 
-- [ ] 8.1 Keystore release dibuat pemilik, konfigurasi signing dari environment.
-      (Konfigurasi selesai dan diuji dengan keystore sekali pakai; keystore rilis dibuat
-      pemilik mengikuti `docs/RILIS.md`.)
+- [x] 8.1 Keystore rilis dibuat (atas permintaan pemilik, oleh pengembang) dan diserahkan
+      ke pemilik di luar repo; konfigurasi signing dari environment; workflow GitHub
+      Actions `rilis.yml` merilis APK bertanda tangan ke GitHub Releases, `ci.yml` menguji
+      setiap push. Menunggu pemilik mengisi 6 secret (`docs/RILIS.md` bagian 0).
 - [ ] 8.2 Build release bertanda tangan, dicoba di HP.
       (Build rilis R8 berhasil; menunggu keystore pemilik dan uji HP.)
 - [x] 8.3 Daftar periksa uji manual untuk pemilik.
