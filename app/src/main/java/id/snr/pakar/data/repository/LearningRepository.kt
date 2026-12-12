@@ -90,6 +90,7 @@ class LearningRepository(
         val waktu = jamMillis()
         val baris = QuizAttemptInsertDto(
             id = idPengerjaan,
+            clientAttemptId = idPengerjaan,
             userId = userId,
             correctCount = nilai.benar,
             wrongCount = nilai.salah,

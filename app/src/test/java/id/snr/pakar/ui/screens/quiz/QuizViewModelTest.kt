@@ -138,6 +138,24 @@ class QuizViewModelTest {
     }
 
     @Test
+    fun soalKiniBertahanDanKosongPertamaBenar() {
+        val simpanan = SavedStateHandle()
+        val vm = QuizViewModel(repoTiruan(mutableListOf()) { true }, simpanan)
+        vm.keSoal(13)
+        assertEquals(13, vm.soalKini)
+        vm.keSoal(99)
+        assertEquals(13, vm.soalKini)
+        assertEquals(13, QuizViewModel(repoTiruan(mutableListOf()) { true }, dipulihkan(simpanan)).soalKini)
+        vm.mulaiUlang()
+        assertEquals(0, vm.soalKini)
+        assertEquals(1, nomorKosongPertama(emptyMap()))
+        assertEquals(3, nomorKosongPertama(mapOf(1 to true, 2 to false, 4 to true)))
+        assertEquals(null, nomorKosongPertama(BankSoal.semua.associate { it.nomor to true }))
+        assertEquals("Benar", labelJawaban(true))
+        assertEquals("Salah", labelJawaban(false))
+    }
+
+    @Test
     fun larikJawabanBolakBalik() {
         val j = mapOf(1 to true, 2 to false, 14 to false)
         assertEquals(j, QuizViewModel.bacaJawaban(QuizViewModel.tulisJawaban(j)))

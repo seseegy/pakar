@@ -26,9 +26,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -36,8 +39,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import id.snr.pakar.AppContainer
 import id.snr.pakar.data.repository.HasilKuis
-import id.snr.pakar.data.repository.LearningRepository
+import id.snr.pakar.ui.components.BannerGalat
+import id.snr.pakar.util.LaporanKuis
+import id.snr.pakar.util.PdfExporter
+import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import id.snr.pakar.domain.BankSoal
 import id.snr.pakar.domain.Kategori
 import id.snr.pakar.ui.components.tergulirLebihDari
@@ -64,16 +76,74 @@ import id.snr.pakar.ui.theme.PAKARDimens
 import id.snr.pakar.ui.theme.PAKARMotion
 import id.snr.pakar.ui.theme.Putih
 
-class HasilKuisViewModel(repo: LearningRepository) : ViewModel() {
-    val hasil = repo.hasilTerakhir
+class HasilKuisViewModel(private val c: AppContainer) : ViewModel() {
+    val hasil = c.learningRepository.hasilTerakhir
+    var mengekspor by mutableStateOf(false)
+        private set
+    var galatEkspor by mutableStateOf<String?>(null)
+        private set
+
+    /** Berkas PDF hasil ini siap dibagikan/disimpan; dikosongkan setelah share sheet dibuka. */
+    var berkasSiap by mutableStateOf<File?>(null)
+        private set
+
+    /** Unduh PDF langsung dari hasil (revisi R3), memakai pengekspor PDF yang sudah ada. */
+    fun unduhPdf() {
+        val h = hasil.value ?: return
+        if (mengekspor) return
+        mengekspor = true
+        galatEkspor = null
+        viewModelScope.launch {
+            val s = c.authRepository.sesi.first()
+            val laporan = LaporanKuis(
+                nama = s?.fullName ?: "Pasien PAKAR",
+                email = s?.email,
+                diekspor = System.currentTimeMillis(),
+                hasil = listOf(h),
+            )
+            galatEkspor = runCatching {
+                withContext(Dispatchers.IO) {
+                    val berkas = PdfExporter.berkasEkspor(c.konteks)
+                    PdfExporter.tulis(c.konteks, laporan, berkas)
+                    berkas
+                }
+            }.fold(onSuccess = { berkasSiap = it; null }, onFailure = { "PDF belum bisa dibuat. Coba lagi." })
+            mengekspor = false
+        }
+    }
+
+    fun sudahDibagikan() { berkasSiap = null }
 }
 
 /** Hasil Kuis (plan.md 4.6): jumlah benar, rumus skor, skor, kategori. */
 @Composable
-fun QuizResultScreen(onKembali: () -> Unit, onRiwayat: () -> Unit, onBeranda: () -> Unit) {
-    val vm = pakarViewModel { HasilKuisViewModel(it.learningRepository) }
+fun QuizResultScreen(
+    onKembali: () -> Unit,
+    onRiwayat: () -> Unit,
+    onBeranda: () -> Unit,
+    onLihatJawaban: () -> Unit = {},
+    onUlangi: () -> Unit = {},
+) {
+    val vm = pakarViewModel { HasilKuisViewModel(it) }
     val hasil by vm.hasil.collectAsStateWithLifecycle()
-    QuizResultKonten(hasil = hasil, onKembali = onKembali, onRiwayat = onRiwayat, onBeranda = onBeranda)
+    val konteks = LocalContext.current
+    LaunchedEffect(vm.berkasSiap) {
+        vm.berkasSiap?.let {
+            runCatching { PdfExporter.bagikan(konteks, it) }
+            vm.sudahDibagikan()
+        }
+    }
+    QuizResultKonten(
+        hasil = hasil,
+        onKembali = onKembali,
+        onRiwayat = onRiwayat,
+        onBeranda = onBeranda,
+        onLihatJawaban = onLihatJawaban,
+        onUlangi = onUlangi,
+        onUnduhPdf = vm::unduhPdf,
+        mengekspor = vm.mengekspor,
+        galatEkspor = vm.galatEkspor,
+    )
 }
 
 /** Nama kategori beserta rentangnya, sama dengan dokumen revisi. */
@@ -89,6 +159,11 @@ fun QuizResultKonten(
     onKembali: () -> Unit,
     onRiwayat: () -> Unit,
     onBeranda: () -> Unit,
+    onLihatJawaban: () -> Unit = {},
+    onUlangi: () -> Unit = {},
+    onUnduhPdf: () -> Unit = {},
+    mengekspor: Boolean = false,
+    galatEkspor: String? = null,
     modifier: Modifier = Modifier,
 ) {
     val gulir = rememberScrollState()
@@ -164,8 +239,16 @@ fun QuizResultKonten(
                     text = "Kuis 14 pernyataan merupakan alat ukur pengetahuan dalam penelitian ini, bukan alat diagnosis.",
                     modifier = Modifier.munculBerurutan(3),
                 )
+                BannerGalat(galatEkspor)
                 Column(Modifier.munculBerurutan(4), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    PAKARButton(text = "Kembali ke Beranda", onClick = onBeranda)
+                    PAKARButton(text = "Lihat Jawaban Saya", onClick = onLihatJawaban)
+                    PAKARSecondaryButton(text = "Ulangi Kuis", onClick = onUlangi)
+                    PAKARSecondaryButton(
+                        text = if (mengekspor) "Membuat PDF…" else "Unduh PDF",
+                        onClick = onUnduhPdf,
+                        enabled = !mengekspor,
+                    )
+                    PAKARSecondaryButton(text = "Kembali ke Beranda", onClick = onBeranda)
                     PAKARSecondaryButton(text = "Lihat riwayat kuis", onClick = onRiwayat)
                 }
             }

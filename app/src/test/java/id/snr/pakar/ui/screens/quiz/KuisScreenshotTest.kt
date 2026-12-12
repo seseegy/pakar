@@ -60,20 +60,30 @@ class KuisScreenshotTest {
     private fun jawabanLengkap() = BankSoal.semua.associate { it.nomor to it.kunciBenar }
 
     @Composable
-    private fun Kuis(jawaban: Map<Int, Boolean>, galat: String? = null, memuat: Boolean = false) =
-        QuizKonten(jawaban, modulSelesai = 2, memuat = memuat, galat = galat, onJawab = { _, _ -> }, onKirim = {}, onRiwayat = {})
+    private fun Kuis(jawaban: Map<Int, Boolean>, galat: String? = null, memuat: Boolean = false, soalKini: Int = 0) =
+        QuizKonten(
+            jawaban, modulSelesai = 2, memuat = memuat, galat = galat,
+            onJawab = { _, _ -> }, onKirim = {}, onRiwayat = {}, soalKini = soalKini, onKeSoal = {},
+        )
 
     @Test
     fun kuisAwal() = ambil("kuis_awal") { Kuis(emptyMap()) }
 
     @Test
-    @Config(qualifiers = "w411dp-h5200dp-xxhdpi")
-    fun kuisSebagianPenuh() = ambil("kuis_sebagian_penuh") { Kuis(jawabanSebagian()) }
+    fun kuisSebagianSoalEnam() = ambil("kuis_sebagian_soal6") { Kuis(jawabanSebagian(), soalKini = 5) }
 
     @Test
-    @Config(qualifiers = "w411dp-h5200dp-xxhdpi")
-    fun kuisLengkapGagalKirim() = ambil("kuis_lengkap_galat_penuh") {
-        Kuis(jawabanLengkap(), galat = "Tidak ada koneksi internet. Periksa koneksimu, lalu coba lagi.")
+    fun kuisTerakhirLengkapGagalKirim() = ambil("kuis_terakhir_galat") {
+        Kuis(
+            jawabanLengkap(),
+            galat = "Tidak ada koneksi internet. Periksa koneksimu, lalu coba lagi.",
+            soalKini = BankSoal.JUMLAH - 1,
+        )
+    }
+
+    @Test
+    fun kuisTerakhirBelumLengkap() = ambil("kuis_terakhir_belum_lengkap") {
+        Kuis(jawabanSebagian(), soalKini = BankSoal.JUMLAH - 1)
     }
 
     @Test
@@ -100,6 +110,13 @@ class KuisScreenshotTest {
 
     @Test
     fun hasilTidakTersedia() = ambil("kuis_hasil_kosong") { QuizResultKonten(null, {}, {}, {}) }
+
+    @Test
+    @Config(qualifiers = "w411dp-h5200dp-xxhdpi")
+    fun lembarJawaban() = ambil("kuis_lembar_jawaban_penuh") { QuizAnswersKonten(hasil(11), {}, {}) }
+
+    @Test
+    fun lembarJawabanKosong() = ambil("kuis_lembar_jawaban_kosong") { QuizAnswersKonten(null, {}, {}) }
 
     @Test
     fun riwayat() = ambil("kuis_riwayat") {

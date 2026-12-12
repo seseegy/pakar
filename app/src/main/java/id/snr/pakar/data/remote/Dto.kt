@@ -129,6 +129,8 @@ data class JawabanDto(
 data class QuizAttemptInsertDto(
     /** Dibuat di HP agar pengiriman ulang tidak mencatat dua kali (409 = sudah ada). */
     val id: String,
+    /** Id pengerjaan dari aplikasi (migration revisi R0); unik per pasien di server. */
+    @SerialName("client_attempt_id") val clientAttemptId: String,
     @SerialName("user_id") val userId: String,
     @SerialName("correct_count") val correctCount: Int,
     @SerialName("wrong_count") val wrongCount: Int,

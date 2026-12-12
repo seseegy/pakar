@@ -62,6 +62,7 @@ class KuisRepositoryTest {
         val json = SupabaseJson.parseToJsonElement(badan(req)) as JsonObject
         assertEquals("00000000-0000-4000-8000-000000000001", json["id"]!!.jsonPrimitive.content)
         assertEquals("u1", json["user_id"]!!.jsonPrimitive.content)
+        assertEquals("00000000-0000-4000-8000-000000000001", json["client_attempt_id"]!!.jsonPrimitive.content)
         val benar = json["correct_count"]!!.jsonPrimitive.content.toInt()
         val salah = json["wrong_count"]!!.jsonPrimitive.content.toInt()
         assertEquals(11, benar)

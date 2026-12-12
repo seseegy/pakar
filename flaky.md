@@ -527,3 +527,11 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - "Selesai & Lanjut" maju ke bagian berikutnya yang belum selesai (sesuai
   plan revisi 5.1); bila yang tersisa hanya di belakang, kembali ke bagian
   itu. Pop-up selesai hanya di bagian terakhir saat modul tuntas.
+
+### 55. Unduh PDF dari hasil kuis (R3) vs PDF gaya lama (R5) — Info
+
+- R3 menambahkan tombol Unduh PDF di layar hasil memakai pengekspor PDF
+  ringkasan yang sudah ada (share sheet, bisa disimpan ke Drive/Unduhan dari
+  sana). PDF hasil gaya lama (A4 dua halaman, tabel pernyataan/jawaban/kunci/
+  nilai, tersimpan langsung ke Downloads/PAKAR) adalah lingkup R5 dan belum
+  dikerjakan; jangan dianggap selesai dari tombol R3 ini.

@@ -40,6 +40,7 @@ import id.snr.pakar.ui.screens.profile.UbahNamaScreen
 import id.snr.pakar.ui.screens.profile.ProfileScreen
 import id.snr.pakar.ui.screens.profile.ProgressScreen
 import id.snr.pakar.ui.screens.profile.SourcesScreen
+import id.snr.pakar.ui.screens.quiz.QuizAnswersScreen
 import id.snr.pakar.ui.screens.quiz.QuizHistoryScreen
 import id.snr.pakar.ui.screens.quiz.QuizResultScreen
 import id.snr.pakar.ui.screens.quiz.QuizScreen
@@ -239,6 +240,18 @@ fun PAKARNavHost(
                             }
                         },
                         onBeranda = { bukaTab(Route.Home) },
+                        onLihatJawaban = { navController.navigate(Route.QuizAnswers.pola) { launchSingleTop = true } },
+                        onUlangi = { bukaTab(Route.Quiz) },
+                    )
+                }
+                composable(Route.QuizAnswers.pola) {
+                    QuizAnswersScreen(
+                        onKembali = { navController.popBackStack() },
+                        onRiwayat = {
+                            navController.navigate(Route.QuizHistory.pola) {
+                                popUpTo(Route.QuizResult.pola) { inclusive = true }
+                            }
+                        },
                     )
                 }
                 composable(Route.QuizHistory.pola) {

@@ -27,6 +27,7 @@ sealed class Route(val pola: String, val judul: String) {
     data object Quiz : Route("quiz", "Kuis")
     data object QuizResult : Route("quiz/result", "Hasil kuis")
     data object QuizHistory : Route("quiz/history", "Riwayat kuis")
+    data object QuizAnswers : Route("quiz/answers", "Jawaban saya")
     data object Progress : Route("progress", "Progress")
     data object Profile : Route("profile", "Profil")
     data object About : Route("about", "Tentang aplikasi")
@@ -62,7 +63,7 @@ sealed class Route(val pola: String, val judul: String) {
             listOf(
                 Splash, Login, Register, ForgotPassword,
                 Guide, Home, MaterialList, MaterialDetail, MaterialSection,
-                Quiz, QuizResult, QuizHistory,
+                Quiz, QuizResult, QuizHistory, QuizAnswers,
                 Progress, Profile, About, Sources, EditName, ChangePassword,
                 AdminDashboard, AdminPatientDetail,
             )

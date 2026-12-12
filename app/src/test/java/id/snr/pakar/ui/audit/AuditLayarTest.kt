@@ -89,6 +89,7 @@ import id.snr.pakar.ui.screens.profile.SourcesScreen
 import id.snr.pakar.ui.screens.profile.TEKS_KELUAR
 import id.snr.pakar.ui.screens.quiz.KeadaanRiwayat
 import id.snr.pakar.ui.screens.quiz.QuizHistoryKonten
+import id.snr.pakar.ui.screens.quiz.QuizAnswersKonten
 import id.snr.pakar.ui.screens.quiz.QuizKonten
 import id.snr.pakar.ui.screens.quiz.QuizResultKonten
 import id.snr.pakar.ui.theme.PAKARTheme
@@ -181,7 +182,8 @@ class AuditLayarTest {
         Layar("15_popup_selesai") {
             PAKARBackground { Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) { PopUpMateriSelesaiKonten("Gaya Hidup dan Kesejahteraan", KeadaanPopUp.Galat(galatKoneksi), "Kerjakan kuis", {}, {}, {}) } }
         },
-        Layar("16_kuis", tab = 2) { QuizKonten(BankSoal.semua.take(13).associate { it.nomor to true }, 3, false, galatKoneksi, { _, _ -> }, {}, {}) },
+        Layar("16_kuis", tab = 2) { QuizKonten(BankSoal.semua.take(13).associate { it.nomor to true }, 3, false, galatKoneksi, { _, _ -> }, {}, {}, soalKini = 13, onKeSoal = {}) },
+        Layar("35_kuis_jawaban") { QuizAnswersKonten(hasil(10, 1_800_000_000_000), {}, {}) },
         Layar("17_kuis_hasil") { QuizResultKonten(hasil(10, 1_800_000_000_000), {}, {}, {}) },
         Layar("18_kuis_riwayat") { QuizHistoryKonten(KeadaanRiwayat.Ada(listOf(hasil(14, 1_800_090_000_000), hasil(0, 1_800_000_000_000))), {}, {}, {}) },
         Layar("19_progress") { ProgressKonten(KeadaanProgres.Ada(HitungProgres.hitung(setOf("m1-apa-itu", "m1-gen-penyebab", "m1-kualitas-hidup", "m2-faktor-risiko"), true)), {}, {}) },

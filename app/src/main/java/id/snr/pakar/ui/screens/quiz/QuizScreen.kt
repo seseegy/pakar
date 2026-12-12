@@ -1,9 +1,20 @@
 package id.snr.pakar.ui.screens.quiz
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -11,30 +22,38 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Quiz
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.derivedStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextAlign
@@ -56,16 +75,27 @@ import id.snr.pakar.ui.components.LembarKonfirmasi
 import id.snr.pakar.ui.components.LocalRuangBawah
 import id.snr.pakar.ui.components.PAKARBackground
 import id.snr.pakar.ui.components.PAKARButton
+import id.snr.pakar.ui.components.PAKARSecondaryButton
 import id.snr.pakar.ui.components.PAKARTopBar
 import id.snr.pakar.ui.components.SectionCard
 import id.snr.pakar.ui.components.TombolAksiBundar
 import id.snr.pakar.ui.components.munculBerurutan
+import id.snr.pakar.ui.components.tekanPegas
+import id.snr.pakar.ui.components.tergulirLebihDari
 import id.snr.pakar.ui.screens.learn.LencanaNomor
 import id.snr.pakar.ui.screens.pakarViewModelTersimpan
 import id.snr.pakar.ui.theme.AbuHangat
-import id.snr.pakar.ui.theme.BayanganKartu
+import id.snr.pakar.ui.theme.Anggur
+import id.snr.pakar.ui.theme.Beige
 import id.snr.pakar.ui.theme.CokelatTua
+import id.snr.pakar.ui.theme.GradasiAnggur
+import id.snr.pakar.ui.theme.HijauDaun
+import id.snr.pakar.ui.theme.LatarBenar
+import id.snr.pakar.ui.theme.LocalKurangiGerak
+import id.snr.pakar.ui.theme.MerahMudaLembut
 import id.snr.pakar.ui.theme.PAKARDimens
+import id.snr.pakar.ui.theme.PAKARMotion
+import id.snr.pakar.ui.theme.Putih
 import id.snr.pakar.ui.theme.PutihKrem
 import kotlinx.coroutines.launch
 
@@ -81,6 +111,10 @@ class QuizViewModel(
     var galat by mutableStateOf<String?>(null)
         private set
     var terkirim by mutableStateOf(false)
+        private set
+
+    /** Indeks soal yang sedang tampil (0–13); bertahan rotasi dan proses mati (revisi R3). */
+    var soalKini by mutableIntStateOf((simpanan.get<Int>(KUNCI_SOAL) ?: 0).coerceIn(0, BankSoal.JUMLAH - 1))
         private set
 
     /** Dibuat saat pertama dikirim dan dipakai ulang saat "Coba lagi" agar tidak tercatat dua kali. */
@@ -100,6 +134,11 @@ class QuizViewModel(
         jawaban[nomor] = benar
         galat = null
         simpanan[KUNCI_JAWABAN] = tulisJawaban(jawaban)
+    }
+
+    fun keSoal(indeks: Int) {
+        soalKini = indeks.coerceIn(0, BankSoal.JUMLAH - 1)
+        simpanan[KUNCI_SOAL] = soalKini
     }
 
     fun kirim() {
@@ -122,11 +161,13 @@ class QuizViewModel(
         simpanan.remove<IntArray>(KUNCI_JAWABAN)
         idPengerjaan = null
         terkirim = false
+        keSoal(0)
     }
 
     internal companion object {
         const val KUNCI_JAWABAN = "jawaban_kuis"
         const val KUNCI_ID = "id_pengerjaan"
+        const val KUNCI_SOAL = "soal_kini_kuis"
 
         /** Jawaban disimpan sebagai larik: indeks = nomor − 1; 0 belum, 1 Benar, 2 Salah. */
         fun tulisJawaban(j: Map<Int, Boolean>): IntArray =
@@ -138,7 +179,11 @@ class QuizViewModel(
     }
 }
 
-/** Kuis (plan.md 4.6): 14 pernyataan Benar/Salah, catatan, tombol Selesai aktif bila semua terjawab. */
+/** Nomor soal pertama yang belum dijawab, atau null bila lengkap (revisi R3). */
+internal fun nomorKosongPertama(jawaban: Map<Int, Boolean>): Int? =
+    BankSoal.semua.firstOrNull { it.nomor !in jawaban }?.nomor
+
+/** Kuis (revisi R3): satu pernyataan per layar, strip nomor 1–14, Sebelumnya/Selanjutnya. */
 @Composable
 fun QuizScreen(onSelesai: () -> Unit, onRiwayat: () -> Unit, onTinggalkan: () -> Unit) {
     val vm = pakarViewModelTersimpan { c, simpanan -> QuizViewModel(c.learningRepository, simpanan) }
@@ -161,6 +206,8 @@ fun QuizScreen(onSelesai: () -> Unit, onRiwayat: () -> Unit, onTinggalkan: () ->
         onJawab = vm::jawab,
         onKirim = vm::kirim,
         onRiwayat = onRiwayat,
+        soalKini = vm.soalKini,
+        onKeSoal = vm::keSoal,
     )
     if (tanyaTinggalkan) {
         val n = vm.jawaban.size
@@ -183,7 +230,6 @@ fun QuizScreen(onSelesai: () -> Unit, onRiwayat: () -> Unit, onTinggalkan: () ->
 internal fun teksTinggalkanKuis(terjawab: Int): String =
     "Kuis belum dikirim. Jika keluar sekarang, $terjawab jawaban yang sudah kamu pilih akan hilang."
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun QuizKonten(
     jawaban: Map<Int, Boolean>,
@@ -193,123 +239,258 @@ fun QuizKonten(
     onJawab: (Int, Boolean) -> Unit,
     onKirim: () -> Unit,
     onRiwayat: () -> Unit,
+    soalKini: Int = 0,
+    onKeSoal: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
-    daftar: LazyListState = rememberLazyListState(),
 ) {
     val terjawab = jawaban.size
-    val lengkap = terjawab == BankSoal.JUMLAH
-    // derivedStateOf: bilah atas hanya digambar ulang saat status "terguling" berubah.
-    val terguling by remember { derivedStateOf { daftar.firstVisibleItemIndex > 0 || daftar.firstVisibleItemScrollOffset > 0 } }
+    val indeks = soalKini.coerceIn(0, BankSoal.JUMLAH - 1)
+    val soal = BankSoal.semua[indeks]
+    val terakhir = indeks == BankSoal.JUMLAH - 1
+    val kurangiGerak = LocalKurangiGerak.current
+    val gulir = rememberScrollState()
+    var tanyaKirim by rememberSaveable { mutableStateOf(false) }
+    var peringatanKosong by rememberSaveable { mutableStateOf<Int?>(null) }
+
     PAKARBackground(modifier) {
         Column(Modifier.fillMaxSize()) {
             PAKARTopBar(
                 title = "Kuis",
-                terguling = terguling,
+                terguling = gulir.tergulirLebihDari(),
                 actions = { TombolAksiBundar(Icons.Rounded.History, "Riwayat kuis", onRiwayat) },
             )
-            LazyColumn(
-                state = daftar,
-                modifier = Modifier.weight(1f),
-                contentPadding = PaddingValues(
-                    start = PAKARDimens.TepiLayar,
-                    end = PAKARDimens.TepiLayar,
-                    top = 8.dp,
-                    bottom = PAKARDimens.AntarBagian + LocalRuangBawah.current,
-                ),
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .verticalScroll(gulir)
+                    .padding(horizontal = PAKARDimens.TepiLayar)
+                    .padding(top = 8.dp, bottom = PAKARDimens.AntarBagian),
                 verticalArrangement = Arrangement.spacedBy(PAKARDimens.AntarKartu),
             ) {
-                item(key = "kepala") {
-                    Column(
-                        modifier = Modifier.munculBerurutan(0),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Text(
-                            text = "Kuis Kanker Payudara",
-                            modifier = Modifier.semantics { heading() },
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = "${BankSoal.JUMLAH} pernyataan. Tombol jawaban: Benar atau Salah.",
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = AbuHangat,
-                        )
-                        InfoNote(
-                            text = "Kerjakan setelah membaca keempat modul." +
-                                (modulSelesai?.let { " Materi yang sudah kamu selesaikan: $it dari ${Materi.semua.size}." } ?: ""),
-                        )
-                        Spacer(Modifier.height(4.dp))
-                    }
-                }
-                stickyHeader(key = "progres") {
-                    PitaProgres(terjawab)
-                }
-                items(BankSoal.semua, key = { it.nomor }) { soal ->
-                    KartuSoal(
-                        soal = soal,
-                        jawaban = jawaban[soal.nomor],
-                        enabled = !memuat,
-                        onJawab = { onJawab(soal.nomor, it) },
-                        modifier = Modifier.munculBerurutan(1 + soal.nomor),
+                Column(
+                    modifier = Modifier.munculBerurutan(0),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = "Kuis Kanker Payudara",
+                        modifier = Modifier.semantics { heading() },
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    Text(
+                        text = "${BankSoal.JUMLAH} pernyataan, satu per layar. Tombol jawaban: Benar atau Salah.",
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = AbuHangat,
+                    )
+                    InfoNote(
+                        text = "Kerjakan setelah membaca keempat modul." +
+                            (modulSelesai?.let { " Materi yang sudah kamu selesaikan: $it dari ${Materi.semua.size}." } ?: ""),
                     )
                 }
-                item(key = "akhir") {
-                    Column(
-                        modifier = Modifier.padding(top = 8.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        BannerGalat(galat)
-                        PAKARButton(
-                            text = "Selesai",
-                            onClick = onKirim,
-                            enabled = lengkap,
-                            memuat = memuat,
-                            getar = true,
-                        )
-                        if (!lengkap) {
-                            Text(
-                                text = "Jawab semua ${BankSoal.JUMLAH} pernyataan untuk menyelesaikan kuis. " +
-                                    "Belum dijawab: ${BankSoal.JUMLAH - terjawab}.",
-                                modifier = Modifier.fillMaxWidth(),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = AbuHangat,
-                                textAlign = TextAlign.Center,
-                            )
-                        }
+                StripNomorSoal(
+                    jawaban = jawaban,
+                    indeksKini = indeks,
+                    onKeSoal = onKeSoal,
+                    modifier = Modifier.munculBerurutan(1),
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                         Text(
-                            text = BankSoal.SUMBER,
-                            modifier = Modifier.fillMaxWidth(),
-                            style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
-                            color = AbuHangat,
-                            textAlign = TextAlign.Center,
+                            text = "Soal ${soal.nomor} dari ${BankSoal.JUMLAH}",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = Anggur,
+                        )
+                        BilahProgres(
+                            nilai = terjawab / BankSoal.JUMLAH.toFloat(),
+                            modifier = Modifier.weight(1f),
+                            tinggi = 8.dp,
+                        )
+                        Text(
+                            text = "$terjawab/${BankSoal.JUMLAH} terjawab",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = CokelatTua,
                         )
                     }
                 }
+                AnimatedContent(
+                    targetState = indeks,
+                    transitionSpec = {
+                        if (kurangiGerak) {
+                            fadeIn(tween(PAKARMotion.SINGKAT)) togetherWith fadeOut(tween(PAKARMotion.SINGKAT))
+                        } else {
+                            val maju = targetState > initialState
+                            (
+                                slideInHorizontally(tween(PAKARMotion.GESER, easing = PAKARMotion.Geser)) {
+                                    if (maju) it / 3 else -it / 3
+                                } + fadeIn(tween(PAKARMotion.SEDANG, easing = PAKARMotion.Standar))
+                                ) togetherWith (
+                                slideOutHorizontally(tween(PAKARMotion.GESER, easing = PAKARMotion.Geser)) {
+                                    if (maju) -it / 3 else it / 3
+                                } + fadeOut(tween(PAKARMotion.SEDANG, easing = PAKARMotion.Standar))
+                                )
+                        }.using(SizeTransform(clip = true))
+                    },
+                    label = "soalKuis",
+                ) { i ->
+                    val s = BankSoal.semua[i]
+                    KartuSoal(
+                        soal = s,
+                        jawaban = jawaban[s.nomor],
+                        enabled = !memuat,
+                        onJawab = { onJawab(s.nomor, it) },
+                    )
+                }
+                BannerGalat(galat)
+                Text(
+                    text = BankSoal.SUMBER,
+                    modifier = Modifier.fillMaxWidth(),
+                    style = MaterialTheme.typography.bodySmall.copy(fontStyle = FontStyle.Italic),
+                    color = AbuHangat,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .navigationBarsPadding()
+                    .padding(horizontal = PAKARDimens.TepiLayar)
+                    .padding(top = 8.dp, bottom = 12.dp + LocalRuangBawah.current),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PAKARSecondaryButton(
+                    text = "Sebelumnya",
+                    onClick = { onKeSoal(indeks - 1) },
+                    enabled = indeks > 0 && !memuat,
+                    modifier = Modifier.weight(1f),
+                )
+                PAKARButton(
+                    text = if (terakhir) "Selesai Kuis" else "Selanjutnya",
+                    onClick = {
+                        if (!terakhir) {
+                            onKeSoal(indeks + 1)
+                        } else {
+                            val kosong = nomorKosongPertama(jawaban)
+                            if (kosong != null) peringatanKosong = kosong else tanyaKirim = true
+                        }
+                    },
+                    memuat = memuat,
+                    getar = terakhir,
+                    modifier = Modifier.weight(1f),
+                )
             }
         }
     }
+
+    peringatanKosong?.let { kosong ->
+        LembarKonfirmasi(
+            ikon = Icons.Rounded.Quiz,
+            judul = "Masih ada soal kosong",
+            keterangan = "Soal nomor $kosong belum dijawab. " +
+                "Jawab semua ${BankSoal.JUMLAH} pernyataan untuk menyelesaikan kuis.",
+            labelSetuju = "Ke soal $kosong",
+            onSetuju = {
+                peringatanKosong = null
+                onKeSoal(kosong - 1)
+            },
+            onBatal = { peringatanKosong = null },
+            labelBatal = "Tetap di sini",
+        )
+    }
+    if (tanyaKirim) {
+        LembarKonfirmasi(
+            ikon = Icons.Rounded.Check,
+            judul = "Selesaikan kuis?",
+            keterangan = "Semua ${BankSoal.JUMLAH} pernyataan sudah terjawab. " +
+                "Jawaban yang terkirim tidak bisa diubah; kamu tetap boleh mengerjakan kuis lagi sesudahnya.",
+            labelSetuju = "Kirim jawaban",
+            onSetuju = {
+                tanyaKirim = false
+                onKirim()
+            },
+            onBatal = { tanyaKirim = false },
+            memuat = memuat,
+            labelBatal = "Periksa lagi",
+        )
+    }
 }
 
-/** Pita progres yang menempel di atas saat daftar digulir. */
+/** Strip nomor 1–14 yang bisa digeser dan diketuk; penanda terjawab (revisi R3). */
 @Composable
-private fun PitaProgres(terjawab: Int) {
-    val bentuk = RoundedCornerShape(18.dp)
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 6.dp)
-            .shadow(8.dp, bentuk, ambientColor = BayanganKartu, spotColor = BayanganKartu)
-            .background(PutihKrem, bentuk)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+private fun StripNomorSoal(
+    jawaban: Map<Int, Boolean>,
+    indeksKini: Int,
+    onKeSoal: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val keadaan = rememberLazyListState()
+    LaunchedEffect(indeksKini) {
+        keadaan.animateScrollToItem(indeksKini)
+    }
+    LazyRow(
+        state = keadaan,
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(
-            text = "$terjawab/${BankSoal.JUMLAH} terjawab",
-            style = MaterialTheme.typography.titleSmall,
-            color = CokelatTua,
-        )
-        BilahProgres(nilai = terjawab / BankSoal.JUMLAH.toFloat(), modifier = Modifier.weight(1f), tinggi = 8.dp)
+        items(BankSoal.semua, key = { it.nomor }) { soal ->
+            val kini = soal.nomor - 1 == indeksKini
+            val terjawab = soal.nomor in jawaban
+            val interaksi = remember { MutableInteractionSource() }
+            Box(
+                modifier = Modifier
+                    .size(48.dp)
+                    .tekanPegas(interaksi, skala = 0.94f)
+                    .clip(CircleShape)
+                    .then(
+                        when {
+                            kini -> Modifier.background(GradasiAnggur, CircleShape)
+                            terjawab -> Modifier.background(LatarBenar, CircleShape)
+                            else -> Modifier.background(PutihKrem, CircleShape)
+                        },
+                    )
+                    .border(
+                        width = if (kini) 2.dp else 1.5.dp,
+                        color = when {
+                            kini -> Anggur
+                            terjawab -> HijauDaun
+                            else -> Beige
+                        },
+                        shape = CircleShape,
+                    )
+                    .clickable(interactionSource = interaksi, indication = null, role = Role.Button) {
+                        onKeSoal(soal.nomor - 1)
+                    }
+                    .semantics {
+                        selected = kini
+                        contentDescription = "Soal ${soal.nomor}" +
+                            if (terjawab) ", sudah dijawab" else ", belum dijawab"
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                if (terjawab && !kini) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            text = "${soal.nomor}",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = HijauDaun,
+                        )
+                        Icon(
+                            Icons.Rounded.Check,
+                            contentDescription = null,
+                            tint = HijauDaun,
+                            modifier = Modifier.size(12.dp),
+                        )
+                    }
+                } else {
+                    Text(
+                        text = "${soal.nomor}",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = if (kini) Putih else CokelatTua,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -333,5 +514,28 @@ private fun KartuSoal(
         }
         Spacer(Modifier.height(6.dp))
         BenarSalahPill(jawaban = jawaban, onJawab = onJawab, enabled = enabled)
+        if (jawaban == null) {
+            Text(
+                text = "Belum dijawab",
+                style = MaterialTheme.typography.bodySmall,
+                color = AbuHangat,
+            )
+        } else {
+            Row(
+                modifier = Modifier
+                    .clip(CircleShape)
+                    .background(MerahMudaLembut)
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(Icons.Rounded.Check, contentDescription = null, tint = Anggur, modifier = Modifier.size(16.dp))
+                Text(
+                    text = "Jawabanmu: ${if (jawaban) "Benar" else "Salah"}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Anggur,
+                )
+            }
+        }
     }
 }

@@ -985,3 +985,33 @@ tidak dicatat di repo publik; akun memakai alias Gmail milik akun admin peneliti
   section_id; golden baru overview, bagian gen, akordeon terbuka, SADARI,
   bagian terakhir, lembar info gen; audit layar ditambah overview dan detail
   bagian. Verifikasi CI dan pembacaan golden menyusul di run ini.
+- **R2 terverifikasi 2026-12-12:** commit `037008f` + perbaikan import basi
+  `2e33b14`; CI branch `muse` run 48952646066 sukses (unit test, lint, build
+  debug, audit layar). Golden dibaca dan dinilai: overview modul 2 (2 dari 5
+  bagian, Lanjut Membaca, kartu berstatus), bagian gen (Bagian 2 dari 3, tombol
+  info gen, Pilihan Lain, bilah Kembali/Selesai & Lanjut), akordeon 7 tanda
+  gejala (butir pertama terbuka, chevron berputar), SADARI (garis langkah
+  normal), bagian terakhir modul 4 (tombol Selesai), lembar info gen. Tidak ada
+  teks terpotong; konsisten dengan desain premium. Berikutnya R3 kuis
+  satu-satu. Uji HP tetap penunggu pemilik.
+
+### 2026-12-12 — Revisi branch muse: R3 kuis satu-satu dimulai
+
+- Kuis kini satu pernyataan per layar: strip nomor 1–14 bisa digeser/diketuk
+  dengan penanda terjawab, "Soal x dari 14", bilah progres, kartu pernyataan
+  bergeser searah navigasi (kurangi gerak: pudar), bilah bawah Sebelumnya /
+  Selanjutnya, di soal terakhir menjadi Selesai Kuis.
+- Selesai saat belum lengkap: lembar peringatan menyebut soal kosong pertama
+  dan tombolnya melompat ke soal itu. Lengkap: lembar konfirmasi kirim.
+  Konfirmasi tinggalkan kuis dan pemulihan jawaban dipertahankan; soal yang
+  sedang tampil kini ikut bertahan rotasi/proses mati (SavedStateHandle).
+- Layar hasil ditambah Lihat Jawaban Saya (lembar jawaban 14 soal: jawaban,
+  kunci, tepat/belum tepat, rute `quiz/answers`), Ulangi Kuis, dan Unduh PDF
+  langsung dari hasil memakai pengekspor PDF yang sudah ada (PDF gaya lama ke
+  Downloads menyusul R5, flaky butir 55).
+- Kiriman kuis kini menyertakan `client_attempt_id` sama dengan id pengerjaan
+  (unik per pasien di server R0), jadi kirim ulang tidak menggandakan; skor
+  tetap dihitung ulang server, skor pengerjaan pertama untuk analisis.
+- Uji: soalKini bertahan + soal kosong pertama, client_attempt_id di badan
+  kiriman, golden kuis awal/soal 6/terakhir/lembar jawaban, audit layar
+  ditambah lembar jawaban. Verifikasi CI dan pembacaan golden menyusul.
