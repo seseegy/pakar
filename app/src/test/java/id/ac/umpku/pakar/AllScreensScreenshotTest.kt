@@ -19,6 +19,7 @@ import id.ac.umpku.pakar.feature.auth.CheckEmailScreen
 import id.ac.umpku.pakar.feature.auth.ForgotPasswordScreen
 import id.ac.umpku.pakar.feature.auth.LoadingScreen
 import id.ac.umpku.pakar.feature.auth.LoginScreen
+import id.ac.umpku.pakar.feature.auth.NewPasswordScreen
 import id.ac.umpku.pakar.feature.auth.SessionErrorScreen
 import id.ac.umpku.pakar.feature.profile.AboutScreen
 import id.ac.umpku.pakar.feature.profile.HelpScreen
@@ -60,11 +61,31 @@ class AllScreensScreenshotTest {
     fun checkEmail() {
         compose.setContent {
             PakarTheme {
-                CheckEmailScreen(email = "sari.pasien@example.com", onBackToLogin = {})
+                CheckEmailScreen(
+                    email = "sari.pasien@example.com",
+                    onBackToLogin = {},
+                    onResend = {},
+                )
             }
         }
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("screenshots/check-email.png")
+    }
+
+    @Test
+    fun newPassword() {
+        compose.setContent {
+            PakarTheme {
+                NewPasswordScreen(
+                    loading = false,
+                    errorMessage = null,
+                    onSave = {},
+                    onBackToLogin = {},
+                )
+            }
+        }
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("screenshots/new-password.png")
     }
 
     @Test

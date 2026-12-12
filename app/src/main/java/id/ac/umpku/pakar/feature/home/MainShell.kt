@@ -28,6 +28,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -90,6 +92,60 @@ private sealed interface Route {
     data object Sources : Route
 }
 
+/** K3: rute disimpan sebagai teks agar tahan rotasi/proses mati. */
+private fun Route.encode(): String = when (this) {
+    Route.Root -> "root"
+    is Route.Overview -> "overview:$moduleId"
+    is Route.Detail -> "detail:$optionId"
+    Route.Quiz -> "quiz"
+    is Route.QuizResult -> "quizResult:$attemptId"
+    is Route.QuizAnswers -> "quizAnswers:$attemptId|${backTo.encode()}"
+    Route.QuizHistory -> "quizHistory"
+    Route.History -> "history"
+    Route.GuideInfo -> "guide"
+    Route.Help -> "help"
+    Route.About -> "about"
+    Route.Sources -> "sources"
+}
+
+private fun decodeRoute(encoded: String): Route {
+    val (kind, rest) = encoded.substringBefore(':') to
+        encoded.substringAfter(':', "")
+    return when (kind) {
+        "overview" -> rest.toIntOrNull()?.let { Route.Overview(it) } ?: Route.Root
+        "detail" -> if (rest.isNotEmpty()) Route.Detail(rest) else Route.Root
+        "quiz" -> Route.Quiz
+        "quizResult" -> if (rest.isNotEmpty()) {
+            Route.QuizResult(rest)
+        } else {
+            Route.Root
+        }
+        "quizAnswers" -> {
+            val attemptId = rest.substringBefore('|')
+            if (attemptId.isEmpty()) {
+                Route.Root
+            } else {
+                Route.QuizAnswers(
+                    attemptId,
+                    decodeRoute(rest.substringAfter('|', "root")),
+                )
+            }
+        }
+        "quizHistory" -> Route.QuizHistory
+        "history" -> Route.History
+        "guide" -> Route.GuideInfo
+        "help" -> Route.Help
+        "about" -> Route.About
+        "sources" -> Route.Sources
+        else -> Route.Root
+    }
+}
+
+private val RouteSaver = Saver<Route, String>(
+    save = { it.encode() },
+    restore = { decodeRoute(it) },
+)
+
 /**
  * Kerangka utama setelah masuk: tab Beranda/Materi/Progress/Profil,
  * progress, kuis, dan profil dimuat dari Supabase (Fase 3-5).
@@ -116,8 +172,10 @@ fun MainShell(
     val scope = rememberCoroutineScope()
     var progressRows by remember { mutableStateOf<List<SectionProgress>?>(null) }
     var loadError by remember { mutableStateOf<String?>(null) }
-    var tab by remember { mutableStateOf(Tab.HOME) }
-    var route by remember { mutableStateOf<Route>(Route.Root) }
+    var tab by rememberSaveable { mutableStateOf(Tab.HOME) }
+    var route by rememberSaveable(stateSaver = RouteSaver) {
+        mutableStateOf<Route>(Route.Root)
+    }
     var saving by remember { mutableStateOf(false) }
     var detailError by remember { mutableStateOf<String?>(null) }
     var finishedModuleTitle by remember { mutableStateOf<String?>(null) }
@@ -126,7 +184,7 @@ fun MainShell(
     var quizAttempts by remember { mutableStateOf<List<QuizAttempt>?>(null) }
     var quizSubmitting by remember { mutableStateOf(false) }
     var quizError by remember { mutableStateOf<String?>(null) }
-    var quizSession by remember { mutableStateOf(0) }
+    var quizSession by rememberSaveable { mutableStateOf(0) }
 
     /**
      * Jalankan panggilan server; bila token akses kedaluwarsa (401), tukar

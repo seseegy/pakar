@@ -58,3 +58,11 @@ keputusannya di `sofar.md`.
     reduced-motion + memajukan jam ke bingkai akhir, dan `PakarLottie`
     memuat aset kecilnya sinkron dari cache supaya bingkai pertama
     langsung tampil; perilaku aplikasi tidak berubah.
+
+15. Deep link email (Fase A1): aplikasi meminta
+    `redirect_to=pakar://reset-password` dan `pakar://auth-callback`,
+    tetapi Supabase hanya menghormatinya bila kedua URL ada di Auth
+    redirect allowlist dashboard (Authentication → URL Configuration).
+    Akses dashboard tidak tersedia di run ini, jadi langkah pemilik itu
+    penunggu manusia; panduan tertulis di `supabase/README.md`. Sampai
+    ditambahkan, tautan email jatuh ke Site URL bawaan.

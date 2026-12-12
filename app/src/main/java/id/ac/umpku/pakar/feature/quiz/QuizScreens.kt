@@ -40,6 +40,9 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -253,13 +256,30 @@ fun QuizScreen(
     onSubmit: (List<Boolean>) -> Unit,
 ) {
     val questions = PakarContent.quizQuestions
-    val answers = remember {
+    // K3: jawaban dan posisi soal tahan rotasi/proses mati. Jawaban
+    // disimpan sebagai kode Int (-1 kosong, 0 Salah, 1 Benar).
+    val answers = rememberSaveable(
+        saver = listSaver<SnapshotStateList<Boolean?>, Int>(
+            save = { list -> list.map { if (it == null) -1 else if (it) 1 else 0 } },
+            restore = { codes ->
+                mutableStateListOf<Boolean?>().apply {
+                    repeat(questions.size) { i ->
+                        add(when (codes.getOrNull(i)) {
+                            1 -> true
+                            0 -> false
+                            else -> null
+                        })
+                    }
+                }
+            },
+        ),
+    ) {
         mutableStateListOf<Boolean?>().apply { repeat(questions.size) { add(null) } }
     }
-    var index by remember { mutableStateOf(0) }
-    var showUnanswered by remember { mutableStateOf(false) }
-    var showConfirm by remember { mutableStateOf(false) }
-    var showExit by remember { mutableStateOf(false) }
+    var index by rememberSaveable { mutableStateOf(0) }
+    var showUnanswered by rememberSaveable { mutableStateOf(false) }
+    var showConfirm by rememberSaveable { mutableStateOf(false) }
+    var showExit by rememberSaveable { mutableStateOf(false) }
     val answeredCount = answers.count { it != null }
     val unanswered = answers.indices.filter { answers[it] == null }
     val reduced = rememberReducedMotion()

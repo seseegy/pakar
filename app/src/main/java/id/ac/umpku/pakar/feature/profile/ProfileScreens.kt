@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,8 +136,12 @@ fun ProfileScreen(
     onOpenSources: () -> Unit,
     onLogout: () -> Unit,
 ) {
-    var name by remember(profile.fullName) { mutableStateOf(profile.fullName) }
-    var touched by remember { mutableStateOf(false) }
+    // K3: ketikan nama tahan rotasi; kunci nama server agar nilai baru
+    // dari server menggantikan simpanan lama setelah tersimpan.
+    var name by rememberSaveable(profile.fullName) {
+        mutableStateOf(profile.fullName)
+    }
+    var touched by rememberSaveable { mutableStateOf(false) }
     val fieldError = if (touched) Validation.nameError(name) else null
     ScreenColumn {
         PakarTopBar(
@@ -386,7 +391,7 @@ fun AboutScreen(versionName: String, onBack: () -> Unit) {
  */
 @Composable
 fun SourcesScreen(onBack: () -> Unit) {
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     val results = PakarContent.searchReferences(query)
     ScreenColumn {
         PakarTopBar(

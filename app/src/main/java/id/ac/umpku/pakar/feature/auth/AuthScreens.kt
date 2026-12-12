@@ -22,6 +22,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -104,12 +105,15 @@ fun LoginScreen(
     loading: Boolean,
     errorMessage: String?,
     onLogin: (String, String) -> Unit,
+    successMessage: String? = null,
     onRegister: () -> Unit,
     onForgotPassword: () -> Unit,
 ) {
-    var email by remember { mutableStateOf("") }
+    // Formulir tahan rotasi/proses mati (K3); password sengaja tidak
+    // disimpan ke saved state agar tidak ikut tertulis di bundle sistem.
+    var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
-    var submitted by remember { mutableStateOf(false) }
+    var submitted by rememberSaveable { mutableStateOf(false) }
     val emailError = if (submitted) Validation.emailError(email) else null
     val passwordError = if (submitted) Validation.passwordError(password) else null
 
@@ -118,6 +122,10 @@ fun LoginScreen(
         subtitle = stringResource(R.string.auth_login_subtitle),
     ) {
         ErrorBanner(errorMessage)
+        if (successMessage != null) {
+            PakarBanner(message = successMessage, kind = PakarBannerKind.Success)
+            Spacer(Modifier.height(PakarTokens.Space4))
+        }
         StaggeredEnter(index = 3) {
             PakarTextField(
                 value = email,
@@ -187,12 +195,12 @@ fun RegisterScreen(
     onRegister: (String, String, String) -> Unit,
     onLogin: () -> Unit,
 ) {
-    var name by remember { mutableStateOf("") }
-    var email by remember { mutableStateOf("") }
+    var name by rememberSaveable { mutableStateOf("") }
+    var email by rememberSaveable { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     var confirm by remember { mutableStateOf("") }
-    var consent by remember { mutableStateOf(false) }
-    var submitted by remember { mutableStateOf(false) }
+    var consent by rememberSaveable { mutableStateOf(false) }
+    var submitted by rememberSaveable { mutableStateOf(false) }
 
     val nameError = if (submitted) Validation.nameError(name) else null
     val emailError = if (submitted) Validation.emailError(email) else null
@@ -337,8 +345,8 @@ fun ForgotPasswordScreen(
     onSend: (String) -> Unit,
     onBack: () -> Unit,
 ) {
-    var email by remember { mutableStateOf("") }
-    var submitted by remember { mutableStateOf(false) }
+    var email by rememberSaveable { mutableStateOf("") }
+    var submitted by rememberSaveable { mutableStateOf(false) }
     val emailError = if (submitted) Validation.emailError(email) else null
 
     AuthScaffold(
@@ -387,7 +395,14 @@ fun ForgotPasswordScreen(
 }
 
 @Composable
-fun CheckEmailScreen(email: String, onBackToLogin: () -> Unit) {
+fun CheckEmailScreen(
+    email: String,
+    onBackToLogin: () -> Unit,
+    resending: Boolean = false,
+    resent: Boolean = false,
+    resendError: String? = null,
+    onResend: (() -> Unit)? = null,
+) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -406,6 +421,99 @@ fun CheckEmailScreen(email: String, onBackToLogin: () -> Unit) {
             body = stringResource(R.string.auth_check_email_body, email),
             actionText = stringResource(R.string.auth_back_login),
             onAction = onBackToLogin,
+        )
+        if (resent) {
+            Spacer(Modifier.height(PakarTokens.Space4))
+            PakarBanner(
+                message = stringResource(R.string.auth_resend_sent),
+                kind = PakarBannerKind.Success,
+            )
+        }
+        if (resendError != null) {
+            Spacer(Modifier.height(PakarTokens.Space4))
+            PakarBanner(message = resendError, kind = PakarBannerKind.Error)
+        }
+        if (onResend != null) {
+            Spacer(Modifier.height(PakarTokens.Space4))
+            PakarSecondaryButton(
+                text = stringResource(R.string.auth_resend_verification),
+                onClick = onResend,
+                enabled = !resending,
+                icon = PakarIcons.Refresh,
+                modifier = Modifier.widthIn(max = PakarTokens.AuthMaxWidth),
+            )
+        }
+    }
+}
+
+/** Layar password baru dari tautan reset email (K1). */
+@Composable
+fun NewPasswordScreen(
+    loading: Boolean,
+    errorMessage: String?,
+    onSave: (String) -> Unit,
+    onBackToLogin: () -> Unit,
+) {
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var submitted by rememberSaveable { mutableStateOf(false) }
+    val passwordError = if (submitted) Validation.passwordError(password) else null
+    val confirmError = if (submitted) {
+        Validation.confirmPasswordError(password, confirm)
+    } else {
+        null
+    }
+    val strength = Validation.passwordStrength(password)
+
+    AuthScaffold(
+        title = stringResource(R.string.auth_new_password_title),
+        subtitle = stringResource(R.string.auth_new_password_subtitle),
+    ) {
+        ErrorBanner(errorMessage)
+        StaggeredEnter(index = 3) {
+            PakarPasswordField(
+                value = password,
+                onValueChange = { password = it },
+                label = stringResource(R.string.auth_new_password),
+                error = passwordError,
+            )
+        }
+        if (password.isNotEmpty()) {
+            PakarPasswordStrength(
+                strength = strength,
+                label = "Kekuatan password: " +
+                    Validation.passwordStrengthLabel(strength),
+            )
+            Spacer(Modifier.height(PakarTokens.Space2))
+        }
+        StaggeredEnter(index = 4) {
+            PakarPasswordField(
+                value = confirm,
+                onValueChange = { confirm = it },
+                label = stringResource(R.string.auth_confirm_password),
+                error = confirmError,
+            )
+        }
+        Spacer(Modifier.height(PakarTokens.Space5))
+        StaggeredEnter(index = 5) {
+            PakarPrimaryButton(
+                text = stringResource(R.string.auth_new_password_save),
+                loading = loading,
+                onClick = {
+                    submitted = true
+                    if (Validation.passwordError(password) == null &&
+                        Validation.confirmPasswordError(password, confirm) == null
+                    ) {
+                        onSave(password)
+                    }
+                },
+            )
+        }
+        Spacer(Modifier.height(PakarTokens.Space3))
+        PakarSecondaryButton(
+            text = stringResource(R.string.auth_back_login),
+            onClick = onBackToLogin,
+            icon = PakarIcons.Back,
         )
     }
 }

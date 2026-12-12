@@ -1,7 +1,9 @@
 package id.ac.umpku.pakar
 
 import id.ac.umpku.pakar.core.util.Validation
+import id.ac.umpku.pakar.data.remote.AuthDeepLink
 import id.ac.umpku.pakar.data.remote.friendlyAuthError
+import id.ac.umpku.pakar.data.remote.parseAuthDeepLink
 import id.ac.umpku.pakar.data.remote.parseProfile
 import id.ac.umpku.pakar.data.remote.parseSession
 import org.json.JSONObject
@@ -62,5 +64,35 @@ class AuthTest {
         assertEquals("Siti", profile.fullName)
         assertEquals(false, profile.onboardingCompleted)
         assertNotNull(profile.consentAt)
+    }
+
+    @Test
+    fun parseAuthDeepLinks() {
+        val recovery = parseAuthDeepLink(
+            "pakar://reset-password#access_token=tok123&refresh_token=r" +
+                "&expires_in=3600&type=recovery",
+        )
+        assertEquals(AuthDeepLink.Recovery("tok123"), recovery)
+        assertEquals(
+            AuthDeepLink.EmailConfirmed,
+            parseAuthDeepLink(
+                "pakar://auth-callback#access_token=t&type=signup",
+            ),
+        )
+        assertEquals(
+            AuthDeepLink.Invalid,
+            parseAuthDeepLink(
+                "pakar://reset-password#error=access_denied" +
+                    "&error_code=otp_expired",
+            ),
+        )
+        assertEquals(
+            AuthDeepLink.Invalid,
+            parseAuthDeepLink("pakar://reset-password#type=recovery"),
+        )
+        assertEquals(
+            AuthDeepLink.Invalid,
+            parseAuthDeepLink("pakar://reset-password"),
+        )
     }
 }

@@ -1,6 +1,7 @@
 package id.ac.umpku.pakar.data.remote
 
 import android.content.Context
+import java.net.URLDecoder
 import kotlinx.coroutines.delay
 import org.json.JSONArray
 import org.json.JSONObject
@@ -78,6 +79,53 @@ fun parseSession(json: JSONObject): AuthSession? {
     return AuthSession(access, refresh, id, user.optString("email"))
 }
 
+/** Tautan email Supabase diarahkan kembali ke aplikasi (Fase A1, K1/K2). */
+const val RESET_PASSWORD_REDIRECT = "pakar://reset-password"
+const val AUTH_CALLBACK_REDIRECT = "pakar://auth-callback"
+
+/** Hasil membaca tautan email yang membuka aplikasi. */
+sealed interface AuthDeepLink {
+    /** Tautan reset password: token akses sekali pakai untuk password baru. */
+    data class Recovery(val accessToken: String) : AuthDeepLink
+    /** Tautan verifikasi email selesai: pasien tinggal masuk. */
+    data object EmailConfirmed : AuthDeepLink
+    /** Tautan kedaluwarsa/sudah dipakai atau tidak dikenal. */
+    data object Invalid : AuthDeepLink
+}
+
+/**
+ * Baca parameter tautan Supabase (implicit flow): token dan type ada di
+ * fragment `#access_token=...&type=recovery`, error di `error_code`.
+ * Fungsi murni supaya teruji unit tanpa Android Uri.
+ */
+fun parseAuthDeepLink(uri: String): AuthDeepLink {
+    val params = mutableMapOf<String, String>()
+    listOf(uri.substringAfter('#', ""), uri.substringAfter('?', "")
+        .substringBefore('#')).forEach { part ->
+        part.split('&').forEach { pair ->
+            val key = pair.substringBefore('=', "")
+            if (key.isNotEmpty()) {
+                params[key] = runCatching {
+                    URLDecoder.decode(pair.substringAfter('=', ""), "UTF-8")
+                }.getOrDefault(pair.substringAfter('=', ""))
+            }
+        }
+    }
+    if (params.containsKey("error") || params.containsKey("error_code")) {
+        return AuthDeepLink.Invalid
+    }
+    val token = params["access_token"].orEmpty()
+    return when (params["type"]) {
+        "recovery" -> if (token.isNotEmpty()) {
+            AuthDeepLink.Recovery(token)
+        } else {
+            AuthDeepLink.Invalid
+        }
+        "signup", "email_change" -> AuthDeepLink.EmailConfirmed
+        else -> AuthDeepLink.Invalid
+    }
+}
+
 fun parseProfile(json: JSONObject): UserProfile = UserProfile(
     id = json.optString("id"),
     fullName = json.optString("full_name"),
@@ -99,6 +147,10 @@ interface AuthRepository {
     suspend fun signIn(email: String, password: String): Pair<AuthSession, UserProfile>
     suspend fun signUp(name: String, email: String, password: String): SignUpResult
     suspend fun sendPasswordReset(email: String)
+    /** Kirim ulang email verifikasi pendaftaran (K2). */
+    suspend fun resendVerification(email: String)
+    /** Simpan password baru memakai token dari tautan reset (K1). */
+    suspend fun updatePassword(accessToken: String, newPassword: String)
     /** Tukar refresh token menjadi sesi baru (token akses kedaluwarsa). */
     suspend fun refreshSession(session: AuthSession): AuthSession
     suspend fun completeOnboarding(session: AuthSession): UserProfile
@@ -168,7 +220,12 @@ class SupabaseAuthRepository(context: Context) : AuthRepository {
                 "data",
                 JSONObject().put("full_name", name.trim()).put("consent", "true"),
             )
-        val json = request("POST", "/auth/v1/signup", body) as JSONObject
+        val json = request(
+            "POST",
+            "/auth/v1/signup?redirect_to=" +
+                "pakar%3A%2F%2Fauth-callback",
+            body,
+        ) as JSONObject
         val user = json.optJSONObject("user")
         val identities = user?.optJSONArray("identities")
         if (identities != null && identities.length() == 0) {
@@ -185,8 +242,27 @@ class SupabaseAuthRepository(context: Context) : AuthRepository {
 
     override suspend fun sendPasswordReset(email: String) {
         request(
-            "POST", "/auth/v1/recover",
+            "POST",
+            "/auth/v1/recover?redirect_to=" +
+                "pakar%3A%2F%2Freset-password",
             JSONObject().put("email", email.trim()),
+        )
+    }
+
+    override suspend fun resendVerification(email: String) {
+        request(
+            "POST",
+            "/auth/v1/resend?redirect_to=" +
+                "pakar%3A%2F%2Fauth-callback",
+            JSONObject().put("type", "signup").put("email", email.trim()),
+        )
+    }
+
+    override suspend fun updatePassword(accessToken: String, newPassword: String) {
+        request(
+            "PUT", "/auth/v1/user",
+            JSONObject().put("password", newPassword),
+            bearer = accessToken,
         )
     }
 

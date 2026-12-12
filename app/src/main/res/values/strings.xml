@@ -41,6 +41,15 @@
     <string name="auth_logout_title">Keluar dari PAKAR?</string>
     <string name="auth_logout_body">Kamu bisa masuk lagi kapan saja dengan email dan password.</string>
     <string name="auth_checking_session">Memeriksa sesi kamu…</string>
+    <string name="auth_resend_verification">Kirim Ulang Email Verifikasi</string>
+    <string name="auth_resend_sent">Email verifikasi sudah dikirim ulang. Periksa kotak masuk dan folder spam ya.</string>
+    <string name="auth_new_password_title">Buat password baru</string>
+    <string name="auth_new_password_subtitle">Tautan reset kamu diterima. Buat password baru untuk akun PAKAR kamu.</string>
+    <string name="auth_new_password">Password baru</string>
+    <string name="auth_new_password_save">Simpan Password Baru</string>
+    <string name="auth_new_password_saved">Password baru tersimpan. Silakan masuk dengan password barumu.</string>
+    <string name="auth_link_invalid">Tautan itu sudah kedaluwarsa atau sudah dipakai. Minta tautan baru lewat Lupa password ya.</string>
+    <string name="auth_email_confirmed">Email kamu sudah terverifikasi. Silakan masuk.</string>
 
     <string name="guide_title">Tata Cara Penggunaan</string>
     <string name="guide_subtitle">4 langkah mudah belajar bersama PAKAR</string>

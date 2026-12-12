@@ -3,6 +3,36 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase A1 keselamatan alur pasien dimulai
+
+- K1: deep link `pakar://reset-password` (intent-filter VIEW/BROWSABLE,
+  singleTop, `onNewIntent`) membuka layar password baru; token fragment
+  Supabase `type=recovery` dibaca parser murni `parseAuthDeepLink`
+  (teruji unit), password disimpan lewat `PUT /auth/v1/user`, lalu sesi
+  tautan dibuang dan pasien masuk ulang. Tautan kedaluwarsa/sudah dipakai
+  menampilkan pesan ramah, bukan layar buntu. Email reset kini meminta
+  `redirect_to=pakar://reset-password`; verifikasi email
+  `pakar://auth-callback` yang membuka layar masuk dengan pemberitahuan.
+  Penunggu pemilik: tambahkan kedua URL itu ke Supabase Auth redirect
+  allowlist (panduan di `supabase/README.md`, flaky butir 15), tanpa itu
+  Supabase mengabaikan redirect dan memakai Site URL.
+- K2: tombol Kirim Ulang Email Verifikasi di layar cek email
+  (`POST /auth/v1/resend` type signup) dengan keadaan memuat, banner
+  terkirim, dan banner error ramah.
+- K3: rememberSaveable jawaban+indeks+dialog kuis (kode Int per jawaban),
+  tab dan rute MainShell (rute dikode teks, termasuk rute kembali lembar
+  jawaban), kunci sesi kuis, nama/email/consent formulir auth, nama profil,
+  pencarian sumber. Password sengaja tidak disimpan ke saved state agar
+  tidak tertulis di bundle sistem.
+- P9: splash lanjut otomatis 1,8 detik (0,6 detik reduced-motion) hanya
+  pada pembukaan pertama; tombol Mulai tetap ada, kembali dari layar
+  masuk tidak memicu putaran splash.
+- Golden baru layar password baru; golden cek email kini dengan tombol
+  kirim ulang. Bukti CI/golden/APK dicatat setelah run hijau.
+- Berikutnya: Fase A2 keutuhan data (P2 idempoten kuis, P5
+  consent_version, P3 nama terkunci/riwayat, K5 selesai setelah gulir
+  akhir, K4 label fase kuis di rekap).
+
 ## 2026-12-12 — Perbaikan semua temuan audit dimulai
 
 - Pemilik memerintahkan semua temuan audit diperbaiki.

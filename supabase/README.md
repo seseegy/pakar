@@ -89,3 +89,17 @@ delete from auth.users where email = 'EMAIL-PASIEN';
 ```
 
 Catat tanggal penghapusan di luar database untuk keperluan etik.
+
+## Deep link email ke aplikasi (Fase A1, wajib sekali)
+
+Aplikasi menerima tautan reset password dan verifikasi email lewat deep
+link. Supabase hanya mengarahkan email ke aplikasi bila URL-nya diizinkan:
+
+1. Dashboard → Authentication → URL Configuration → Redirect URLs.
+2. Tambahkan `pakar://reset-password` dan `pakar://auth-callback`.
+3. Simpan, lalu uji: Lupa password di aplikasi → buka tautan email di HP
+   yang sama → aplikasi membuka layar password baru. Daftar akun uji →
+   tautan verifikasi membuka aplikasi di layar masuk.
+
+Tanpa langkah ini tautan email membuka Site URL bawaan dan alur reset
+password di aplikasi tidak tercapai.
