@@ -417,10 +417,12 @@ Ditampilkan apa adanya karena isi terkunci. Bila pemilik/ahli setuju, cukup ubah
 - Audit memakai skala font 1,3 sesuai plan. Android 14 mengizinkan sampai 2,0. Tata letak
   memakai pembungkusan teks sehingga seharusnya tetap utuh, tetapi belum diaudit di 2,0.
 
-### 45. Nama pencipta dan pemegang hak cipta — Tahan (pemilik, langkah 8.4)
+### 45. Nama pencipta dan pemegang hak cipta — SELESAI (dijawab pemilik, 2026-12-12)
 
-- Sampul contoh ciptaan masih `[NAMA LENGKAP PENCIPTA]` dan
-  `[NAMA LENGKAP PEMEGANG HAK CIPTA]`. Isi sesuai KTP, lalu buat ulang:
+- Pemilik memberikan nama pencipta; pemegang hak cipta diisi nama yang sama (cocok dengan
+  inisial "SNR" di plan.md bagian 1). PDF final dibuat dan dikirim langsung ke pemilik,
+  **tidak** disimpan di repo publik ini; draf di repo tetap berplaceholder.
+- Untuk membuat ulang (misalnya setelah tangkapan layar HP siap):
   `python3 docs/hak-cipta/buat_contoh_ciptaan.py --pencipta "…" --pemegang "…" --keluaran docs/hak-cipta/contoh_ciptaan_PAKAR.pdf`
 - Perlu dipastikan dengan dosen: jalur Sentra KI kampus (pemegang hak bisa menjadi
   universitas) atau mandiri (`docs/HAK_CIPTA_RESEARCH.md`).
