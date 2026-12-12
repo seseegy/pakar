@@ -3,6 +3,39 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase A2 keutuhan data dimulai; bukti Fase A1
+
+- Bukti A1: Record Goldens 48917828624 sukses (36 render, golden
+  new-password baru dan check-email dengan tombol kirim ulang ter-commit
+  dan diperiksa visual: rapi, tanpa tumpang tindih). Release
+  48917490519 sukses, APK bertanda tangan 2.087.430 byte, AAB 4.728.548
+  byte. CI 48917828708 gagal hanya 2 golden yang memang berubah/baru
+  sebelum golden baru ter-commit; push ini memicu verifikasi ulang.
+  Release 48917828631 gagal resolusi plugin Kotlin Compose dari Maven
+  (sesaat, bukan kode). Panggilan posisional LoginScreen di tes sempat
+  patah oleh parameter baru, diperbaiki urutannya (013efa7).
+- P2: `client_attempt_id` UUID per sesi pengerjaan (rememberSaveable di
+  MainShell), indeks unik server (user_id, client_attempt_id), duplikat
+  409/23505 dikembalikan sebagai baris yang sudah tercatat.
+- P5: `consent_version` (v1-2026-12-12) dikirim metadata daftar dan
+  disimpan trigger server; tidak bisa diubah pasien sesudah terisi.
+- P3: riwayat perubahan nama `profile_name_history` lewat trigger,
+  RLS hanya pemilik/admin, rekap query 9. Nama tetap boleh diperbaiki.
+- K4: label fase dihitung server saat submit
+  (`sections_completed_before`, `materials_completed_before` dari 17
+  bagian), tampil di layar hasil dan rekap query 3/6; skor analisis
+  pengerjaan pertama tidak berubah.
+- K5: posisi gulir dan tanda mencapai akhir per bagian
+  (rememberSaveable per optionId, latch setelah akhir tercapai), tidak
+  lagi bocor dari bagian sebelumnya; tombol selesai tetap nonaktif
+  sebelum akhir tercapai.
+- Migration `20261212090000_audit_a2.sql` ter-commit dan teruji CI
+  (tes RLS ditambah P2/P3/P5/K4). Penerapan live penunggu akses
+  dashboard/CLI pemilik; aplikasi toleran skema lama (fallback kolom
+  belum ada) supaya kuis/profil tidak patah sebelum migration live.
+- Berikutnya: Fase A3 keamanan privasi (P1 token terenkripsi Keystore,
+  P4 hapus data + kontak petugas, P10 perayaan per kategori).
+
 ## 2026-12-12 — Fase A1 keselamatan alur pasien dimulai
 
 - K1: deep link `pakar://reset-password` (intent-filter VIEW/BROWSABLE,

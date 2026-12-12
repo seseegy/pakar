@@ -35,11 +35,17 @@ select
     p.full_name as nama,
     u.email,
     p.consent_at as waktu_persetujuan,
+    p.consent_version as versi_persetujuan,
     p.created_at as waktu_daftar,
     f.correct_count as benar_pertama,
     f.score_percent as skor_pertama,
     f.category as kategori_pertama,
     f.completed_at as waktu_kuis_pertama,
+    f.sections_completed_before as bagian_selesai_saat_kuis_pertama,
+    case when f.materials_completed_before
+         then 'setelah materi tuntas'
+         when f.id is not null then 'sebelum materi tuntas'
+    end as fase_kuis_pertama,
     (select count(*) from public.quiz_attempts q where q.user_id = p.id)
         as jumlah_pengerjaan_kuis,
     (select count(*) from public.learning_progress lp
@@ -90,6 +96,11 @@ select
     q.score_percent as skor,
     q.category as kategori,
     q.answers as jawaban,
+    q.sections_completed_before as bagian_selesai_saat_submit,
+    case when q.materials_completed_before
+         then 'setelah materi tuntas'
+         else 'sebelum materi tuntas'
+    end as fase_pengerjaan,
     q.completed_at as waktu_selesai
 from public.quiz_attempts q
 join public.profiles p on p.id = q.user_id
@@ -157,3 +168,13 @@ cross join lateral (
 ) item
 group by item.nomor, item.kunci
 order by item.nomor;
+
+-- 9. Riwayat perubahan nama pasien (audit identitas rekap, Fase A2 P3).
+select
+    u.email,
+    h.old_name as nama_lama,
+    h.new_name as nama_baru,
+    h.changed_at as waktu_berubah
+from public.profile_name_history h
+join auth.users u on u.id = h.user_id
+order by h.changed_at;

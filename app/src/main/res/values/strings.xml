@@ -138,6 +138,8 @@
     <string name="quiz_result_participant">Peserta: %1$s</string>
     <string name="quiz_first_note">Ini pengerjaan pertamamu, jadi skor ini yang dipakai untuk analisis penelitian. Kamu tetap boleh mengulang kuis untuk belajar.</string>
     <string name="quiz_repeat_note">Ini pengerjaan ulangan untuk belajar. Skor analisis penelitian tetap memakai pengerjaan pertamamu.</string>
+    <string name="quiz_phase_after_materials">Pengerjaan ini dilakukan setelah seluruh materi tuntas.</string>
+    <string name="quiz_phase_before_materials">Pengerjaan ini dilakukan sebelum seluruh materi tuntas (%1$d dari 17 bagian selesai saat itu).</string>
     <string name="quiz_show_answers">Lihat Jawaban &amp; Pembahasan</string>
     <string name="quiz_retry">Ulangi Kuis</string>
     <string name="quiz_pdf_download">Unduh PDF Hasil Kuis</string>

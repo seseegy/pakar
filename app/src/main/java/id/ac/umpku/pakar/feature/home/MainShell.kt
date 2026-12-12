@@ -73,6 +73,7 @@ import id.ac.umpku.pakar.feature.quiz.QuizAnswerSheetScreen
 import id.ac.umpku.pakar.feature.quiz.QuizHistoryScreen
 import id.ac.umpku.pakar.feature.quiz.QuizResultScreen
 import id.ac.umpku.pakar.feature.quiz.QuizScreen
+import java.util.UUID
 import kotlinx.coroutines.launch
 
 private enum class Tab { HOME, MATERIALS, PROGRESS, PROFILE }
@@ -185,6 +186,11 @@ fun MainShell(
     var quizSubmitting by remember { mutableStateOf(false) }
     var quizError by remember { mutableStateOf<String?>(null) }
     var quizSession by rememberSaveable { mutableStateOf(0) }
+    // P2: satu id per sesi pengerjaan, tahan proses mati agar kiriman
+    // ulang sesudah koneksi putus tetap idempoten di server.
+    var quizClientAttemptId by rememberSaveable {
+        mutableStateOf(UUID.randomUUID().toString())
+    }
 
     /**
      * Jalankan panggilan server; bila token akses kedaluwarsa (401), tukar
@@ -270,6 +276,7 @@ fun MainShell(
     fun startQuiz() {
         quizError = null
         quizSession++
+        quizClientAttemptId = UUID.randomUUID().toString()
         route = Route.Quiz
     }
 
@@ -278,8 +285,13 @@ fun MainShell(
         quizError = null
         scope.launch {
             try {
-                val attempt = withFreshSession { active -> quizRepository.submit(active, answers) }
-                quizAttempts = (quizAttempts.orEmpty() + attempt)
+                val attempt = withFreshSession { active ->
+                    quizRepository.submit(active, answers, quizClientAttemptId)
+                }
+                // Kiriman idempoten bisa mengembalikan baris lama:
+                // jangan tampilkan pengerjaan yang sama dua kali.
+                quizAttempts = quizAttempts.orEmpty()
+                    .filterNot { it.id == attempt.id } + attempt
                 route = Route.QuizResult(attempt.id)
             } catch (e: AuthException) {
                 quizError = e.friendlyMessage

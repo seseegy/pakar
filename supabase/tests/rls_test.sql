@@ -216,6 +216,93 @@ begin
 end;
 $$;
 
+-- ------------------------------------------- Fase A2: P2, P3, P5, K4
+reset role;
+insert into auth.users (id, email, raw_user_meta_data) values
+    ('44444444-4444-4444-4444-444444444444', 'd@example.invalid',
+     '{"full_name":"Pasien D","consent":"true",'
+     '"consent_version":"v1-2026-12-12"}');
+
+do $$
+begin
+    if (select consent_version from public.profiles
+        where id = '44444444-4444-4444-4444-444444444444')
+       <> 'v1-2026-12-12' then
+        raise exception 'consent_version tidak tersimpan saat daftar';
+    end if;
+end;
+$$;
+
+set role authenticated;
+set test.uid = '11111111-1111-1111-1111-111111111111';
+
+-- P2: client_attempt_id sama tidak bisa tercatat dua kali.
+insert into public.quiz_attempts
+    (user_id, correct_count, wrong_count, score_percent, category, answers,
+     client_attempt_id)
+values ('11111111-1111-1111-1111-111111111111', 0, 14, 0, 'Kurang',
+        '[true,true,true,true,true,true,true,true,true,true,true,true,true,true]',
+        'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+
+do $$
+begin
+    begin
+        insert into public.quiz_attempts
+            (user_id, correct_count, wrong_count, score_percent, category,
+             answers, client_attempt_id)
+        values ('11111111-1111-1111-1111-111111111111', 0, 14, 0, 'Kurang',
+                '[true,true,true,true,true,true,true,true,true,true,true,true,true,true]',
+                'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa');
+        raise exception 'client_attempt_id duplikat diterima';
+    exception when others then
+        if sqlerrm like 'client_attempt_id duplikat%' then raise; end if;
+    end;
+    -- K4: A baru menyelesaikan 1 dari 17 bagian saat submit.
+    if (select sections_completed_before from public.quiz_attempts
+        where client_attempt_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') <> 1
+       or (select materials_completed_before from public.quiz_attempts
+        where client_attempt_id = 'aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa') then
+        raise exception 'label fase kuis salah';
+    end if;
+end;
+$$;
+
+-- P3: ganti nama tercatat di riwayat, hanya pemilik/admin yang melihat.
+update public.profiles set full_name = 'Pasien A Baru'
+where id = '11111111-1111-1111-1111-111111111111';
+
+do $$
+begin
+    if (select count(*) from public.profile_name_history
+        where old_name = 'Pasien A' and new_name = 'Pasien A Baru') <> 1 then
+        raise exception 'riwayat perubahan nama tidak tercatat';
+    end if;
+end;
+$$;
+
+set test.uid = '22222222-2222-2222-2222-222222222222';
+do $$
+begin
+    if (select count(*) from public.profile_name_history) <> 0 then
+        raise exception 'B dapat melihat riwayat nama A';
+    end if;
+end;
+$$;
+
+-- P5: consent_version yang sudah terisi tidak bisa diubah pasien.
+set test.uid = '44444444-4444-4444-4444-444444444444';
+do $$
+begin
+    begin
+        update public.profiles set consent_version = 'v-lain'
+        where id = '44444444-4444-4444-4444-444444444444';
+        raise exception 'consent_version berhasil diubah pasien';
+    exception when others then
+        if sqlerrm like 'consent_version berhasil%' then raise; end if;
+    end;
+end;
+$$;
+
 -- --------------------------------------------------------------- sebagai anon
 reset role;
 set role anon;
@@ -232,6 +319,12 @@ begin
     begin
         perform count(*) from public.quiz_attempts;
         raise exception 'anon berhasil membaca quiz_attempts';
+    exception when others then
+        if sqlerrm like 'anon berhasil%' then raise; end if;
+    end;
+    begin
+        perform count(*) from public.profile_name_history;
+        raise exception 'anon berhasil membaca riwayat nama';
     exception when others then
         if sqlerrm like 'anon berhasil%' then raise; end if;
     end;

@@ -729,6 +729,24 @@ fun QuizResultScreen(
                         color = PakarTokens.TextSecondary,
                     )
                 }
+                // K4: fase pengerjaan dicatat apa adanya dari server.
+                val materialsDone = attempt.materialsCompletedBefore
+                if (materialsDone != null) {
+                    Spacer(Modifier.height(PakarTokens.Space1))
+                    Text(
+                        if (materialsDone) {
+                            stringResource(R.string.quiz_phase_after_materials)
+                        } else {
+                            stringResource(
+                                R.string.quiz_phase_before_materials,
+                                attempt.sectionsCompletedBefore ?: 0,
+                            )
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = PakarTokens.TextSecondary,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
         Spacer(Modifier.height(PakarTokens.Space4))

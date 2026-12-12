@@ -19,7 +19,12 @@ data class UserProfile(
     val role: String,
     val onboardingCompleted: Boolean,
     val consentAt: String?,
+    val consentVersion: String? = null,
 )
+
+/** Versi teks persetujuan yang ditampilkan saat daftar (P5). Naikkan
+ *  versi ini setiap teks persetujuan di strings.xml berubah. */
+const val CONSENT_VERSION = "v1-2026-12-12"
 
 data class SignUpResult(
     val session: AuthSession?,
@@ -132,6 +137,8 @@ fun parseProfile(json: JSONObject): UserProfile = UserProfile(
     role = json.optString("role", "patient"),
     onboardingCompleted = json.optBoolean("onboarding_completed", false),
     consentAt = json.optString("consent_at").ifEmpty { null },
+    consentVersion = if (json.isNull("consent_version")) null
+    else json.optString("consent_version").ifEmpty { null },
 )
 
 /**
@@ -218,7 +225,9 @@ class SupabaseAuthRepository(context: Context) : AuthRepository {
             .put("password", password)
             .put(
                 "data",
-                JSONObject().put("full_name", name.trim()).put("consent", "true"),
+                JSONObject().put("full_name", name.trim())
+                    .put("consent", "true")
+                    .put("consent_version", CONSENT_VERSION),
             )
         val json = request(
             "POST",
@@ -298,13 +307,27 @@ class SupabaseAuthRepository(context: Context) : AuthRepository {
     private suspend fun fetchProfile(session: AuthSession): UserProfile {
         // Profil dibuat trigger server; beri satu kali kesempatan menyusul.
         repeat(2) { attempt ->
-            val result = request(
-                "GET",
-                "/rest/v1/profiles?select=id,full_name,role,onboarding_completed,consent_at" +
-                    "&id=eq.${session.userId}",
-                null,
-                bearer = session.accessToken,
-            )
+            val result = try {
+                request(
+                    "GET",
+                    "/rest/v1/profiles?select=id,full_name,role," +
+                        "onboarding_completed,consent_at,consent_version" +
+                        "&id=eq.${session.userId}",
+                    null,
+                    bearer = session.accessToken,
+                )
+            } catch (e: AuthException) {
+                // Migration A2 belum diterapkan live: kolom belum ada.
+                if (e.code !in setOf("PGRST204", "42703")) throw e
+                request(
+                    "GET",
+                    "/rest/v1/profiles?select=id,full_name,role," +
+                        "onboarding_completed,consent_at" +
+                        "&id=eq.${session.userId}",
+                    null,
+                    bearer = session.accessToken,
+                )
+            }
             val array = result as? JSONArray
             if (array != null && array.length() > 0) {
                 return parseProfile(array.getJSONObject(0))

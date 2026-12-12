@@ -20,16 +20,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -484,11 +487,27 @@ fun MaterialDetailScreen(
 ) {
     val index = module.sections.indexOfFirst { it.optionId == section.optionId }
     val isDone = section.optionId in completed
-    val scrollState = rememberScrollState()
-    val reachedBottom by remember(scrollState) {
-        derivedStateOf { !scrollState.canScrollForward }
+    // K5: posisi gulir dan tanda mencapai akhir milik bagian ini saja,
+    // tidak bocor ke bagian berikutnya, dan tahan rotasi/proses mati.
+    // Tombol selesai aktif setelah gulir mencapai akhir (atau isi memang
+    // muat satu layar), lalu tetap aktif walau akordeon dibuka sesudahnya.
+    val scrollState = rememberSaveable(
+        section.optionId,
+        saver = ScrollState.Saver,
+    ) { ScrollState(0) }
+    val atBottom by remember(scrollState) {
+        derivedStateOf {
+            scrollState.maxValue != Int.MAX_VALUE &&
+                !scrollState.canScrollForward
+        }
     }
-    var showGeneInfo by remember { mutableStateOf(false) }
+    var reachedBottom by rememberSaveable(section.optionId) {
+        mutableStateOf(false)
+    }
+    LaunchedEffect(atBottom) {
+        if (atBottom) reachedBottom = true
+    }
+    var showGeneInfo by rememberSaveable { mutableStateOf(false) }
 
     Column(modifier = Modifier.fillMaxSize().background(PakarTokens.Background)) {
         Column(
