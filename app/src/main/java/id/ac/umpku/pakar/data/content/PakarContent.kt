@@ -418,58 +418,20 @@ object PakarContent {
     )
 
     /**
-     * Daftar sumber final hasil riset mendalam 2026-12-12
-     * (docs/sumber-referensi-riset.md). Samad 2025 dan Muna 2025 dihapus
-     * karena tidak terverifikasi; Winarti 2026 dikoreksi menjadi
-     * Winata & Winarti 2026. Sitasi lengkap format APA 7.
+     * Delapan referensi awal dari dokumen revisi materi, dikembalikan
+     * atas perintah pemilik 2026-12-12 sambil menunggu keputusan
+     * pemilik dan dosen atas daftar hasil riset
+     * (docs/sumber-referensi-riset.md).
      */
     val references: List<String> = listOf(
-        "American Cancer Society. (2026). Breast cancer. " +
-            "https://www.cancer.org/cancer/types/breast-cancer.html",
-        "International Agency for Research on Cancer. (2024). Indonesia " +
-            "fact sheet (Globocan 2022). Global Cancer Observatory. " +
-            "https://gco.iarc.fr/today",
-        "Kementerian Kesehatan Republik Indonesia. (2022). Cegah kanker " +
-            "payudara dengan Sadari dan Sadanis. " +
-            "http://kemkes.go.id/id/cegah-kanker-payudara-dengan-sadari-dan-sadanis",
-        "Kementerian Kesehatan Republik Indonesia. (2022). SADARI untuk " +
-            "deteksi dini kanker payudara. Direktorat Jenderal Kesehatan " +
-            "Lanjutan. https://keslan.kemkes.go.id/view_artikel/669/" +
-            "sadari-untuk-deteksi-dini-kanker-payudara",
-        "Khaerunnisa, A. B., Latief, S., Syahruddin, F. I., Royani, I., & " +
-            "Juhamran, R. P. (2023). Hubungan tingkat pengetahuan dan sikap " +
-            "terhadap deteksi dini kanker payudara pada pegawai RS Ibnu " +
-            "Sina Makassar. Fakumi Medical Journal, 3(9), 685-694. " +
-            "https://doi.org/10.33096/fmj.v3i9.291",
-        "Khayati, N., Rejeki, S., Machmudah, M., Pawestri, P., Armiyati, " +
-            "Y., & Sianturi, R. (2021). Upaya peningkatan pengetahuan dan " +
-            "keterampilan remaja untuk deteksi dini kanker payudara " +
-            "melalui pemeriksaan payudara sendiri (SADARI). SALUTA, 1(1), " +
-            "25-30. https://doi.org/10.26714/sjpkm.v1i1.8682",
-        "MedlinePlus. (n.d.). Breast cancer. U.S. National Library of " +
-            "Medicine. https://medlineplus.gov/breastcancer.html",
-        "National Cancer Institute. (n.d.). What is breast cancer? U.S. " +
-            "National Institutes of Health. " +
-            "https://www.cancer.gov/types/breast/what-is-breast-cancer",
-        "Sofa, T., Wardiyah, A., & Rilyani, R. (2024). Faktor risiko " +
-            "kanker payudara pada wanita. Jurnal Penelitian Perawat " +
-            "Profesional, 6(2).",
-        "Sugiharto, S. (2014). Hubungan antara pengetahuan kanker " +
-            "payudara dengan perilaku SADARI [Skripsi, Universitas " +
-            "Katolik Widya Mandala Surabaya]. Sumber soal kuis, diadaptasi.",
-        "Winata, R. B., & Winarti, R. (2026). Pengaruh health education " +
-            "pemeriksaan payudara sendiri (SADARI) terhadap pengetahuan " +
-            "dan praktik deteksi dini kanker payudara di PP Darul Amanah " +
-            "Sukorejo Kendal. The Journal General Health and " +
-            "Pharmaceutical Sciences Research, 4(1), 13-24. " +
-            "https://doi.org/10.57213/tjghpsr.v4i1.1032",
-        "World Health Organization. (2026). Breast cancer [Fact sheet]. " +
-            "https://www.who.int/news-room/fact-sheets/detail/breast-cancer",
-        "Xiong, X., Zheng, L.-W., Ding, Y., Chen, Y.-F., Cai, Y.-W., " +
-            "Wang, L.-P., Huang, L., Liu, C.-C., Shao, Z.-M., & Yu, K.-D. " +
-            "(2025). Breast cancer: Pathogenesis and treatments. Signal " +
-            "Transduction and Targeted Therapy, 10, Article 49. " +
-            "https://doi.org/10.1038/s41392-024-02108-4",
+        "Khaerunnisa et al. (2023)",
+        "Samad et al. (2025)",
+        "Khayati et al. (2021)",
+        "Xiong et al. (2025)",
+        "Sofa et al. (2024)",
+        "Winarti et al. (2026)",
+        "Muna et al. (2025)",
+        "Sugiharto (2014)",
     )
 
     /**

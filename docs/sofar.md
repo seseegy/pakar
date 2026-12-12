@@ -3,6 +3,14 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Sumber dikembalikan ke 8 referensi awal
+
+- Atas perintah pemilik, halaman Sumber kembali ke 8 referensi awal
+  dokumen revisi: Khaerunnisa 2023, Samad 2025, Khayati 2021,
+  Xiong 2025, Sofa 2024, Winarti 2026, Muna 2025, Sugiharto 2014.
+- Daftar 13 hasil riset tetap terdokumentasi di
+  docs/sumber-referensi-riset.md menunggu keputusan pemilik/dosen.
+
 ## 2026-12-12 — Akun admin, 10 pasien mock, migration live
 
 - Migration audit A2 dan A4 diterapkan live ke proyek pakar-muse.
