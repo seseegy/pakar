@@ -586,9 +586,7 @@ fun MainShell(
                                     .getPackageInfo(
                                         LocalContext.current.packageName, 0,
                                     )
-                                @Suppress("DEPRECATION")
-                                "${info.versionName.orEmpty()} " +
-                                    "(build ${info.versionCode})"
+                                info.versionName.orEmpty()
                             },
                             onBack = { route = Route.Root },
                         )

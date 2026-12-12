@@ -491,10 +491,18 @@ fun MaterialDetailScreen(
     // tidak bocor ke bagian berikutnya, dan tahan rotasi/proses mati.
     // Tombol selesai aktif setelah gulir mencapai akhir (atau isi memang
     // muat satu layar), lalu tetap aktif walau akordeon dibuka sesudahnya.
+    // Satu ScrollState untuk semua bagian: pindah bagian lewat kartu
+    // "Pilihan Lain" menggulir halus ke atas, bukan melompat tiba-tiba.
     val scrollState = rememberSaveable(
-        section.optionId,
         saver = ScrollState.Saver,
     ) { ScrollState(0) }
+    var shownSectionId by rememberSaveable { mutableStateOf(section.optionId) }
+    LaunchedEffect(section.optionId) {
+        if (shownSectionId != section.optionId) {
+            shownSectionId = section.optionId
+            if (scrollState.value > 0) scrollState.animateScrollTo(0)
+        }
+    }
     val atBottom by remember(scrollState) {
         derivedStateOf {
             scrollState.maxValue != Int.MAX_VALUE &&
