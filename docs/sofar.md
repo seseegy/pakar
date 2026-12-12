@@ -3,6 +3,13 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Perbaikan semua temuan audit dimulai
+
+- Pemilik memerintahkan semua temuan audit diperbaiki.
+- `docs/plan-perbaikan-audit.md` dibuat: Fase A1 keselamatan alur,
+  A2 keutuhan data, A3 keamanan privasi, A4 operasional pemilik.
+- Interval pemantauan 5 menit diperbarui mengikuti plan ini.
+
 ## 2026-12-12 — Audit seluruh fungsi UI/UX/backend
 
 - Laporan di `docs/audit-fungsi-ui-ux-backend.md`: inventaris fungsi,
