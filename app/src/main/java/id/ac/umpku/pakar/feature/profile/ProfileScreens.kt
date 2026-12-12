@@ -280,6 +280,29 @@ fun HelpScreen(onBack: () -> Unit) {
             modifier = Modifier.pakarStaggerEnter(0),
         )
         Spacer(Modifier.height(PakarTokens.Space4))
+        // P4: jalur hapus data dan kontak petugas tampil paling atas.
+        PakarCard(
+            modifier = Modifier.pakarStaggerEnter(1),
+            containerColor = PakarTokens.PrimaryPastelSoft,
+        ) {
+            Row(verticalAlignment = Alignment.Top) {
+                PakarIconBadge(PakarIcons.ShieldCheck)
+                Spacer(Modifier.width(PakarTokens.Space3))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        stringResource(R.string.help_delete_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    Spacer(Modifier.height(PakarTokens.Space2))
+                    Text(
+                        stringResource(R.string.help_delete_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = PakarTokens.TextSecondary,
+                    )
+                }
+            }
+        }
+        Spacer(Modifier.height(PakarTokens.Space3))
         PakarContent.helpItems.forEachIndexed { index, (question, answer) ->
             PakarCard(modifier = Modifier.pakarStaggerEnter(1 + index)) {
                 Row(verticalAlignment = Alignment.Top) {

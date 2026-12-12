@@ -3,6 +3,8 @@ package id.ac.umpku.pakar
 import id.ac.umpku.pakar.core.util.Validation
 import id.ac.umpku.pakar.data.remote.AuthDeepLink
 import id.ac.umpku.pakar.data.remote.friendlyAuthError
+import id.ac.umpku.pakar.data.remote.decryptToken
+import id.ac.umpku.pakar.data.remote.encryptToken
 import id.ac.umpku.pakar.data.remote.parseAuthDeepLink
 import id.ac.umpku.pakar.data.remote.parseProfile
 import id.ac.umpku.pakar.data.remote.parseSession
@@ -94,5 +96,21 @@ class AuthTest {
             AuthDeepLink.Invalid,
             parseAuthDeepLink("pakar://reset-password"),
         )
+    }
+
+    @Test
+    fun tokenEncryptionRoundTrip() {
+        val key = javax.crypto.KeyGenerator.getInstance("AES")
+            .apply { init(256) }.generateKey()
+        val stored = encryptToken(key, "refresh-token-rahasia")
+        assertTrue(stored.startsWith("v1:"))
+        assertTrue(!stored.contains("refresh-token-rahasia"))
+        assertEquals("refresh-token-rahasia", decryptToken(key, stored))
+        // IV acak: enkripsi yang sama tidak menghasilkan teks yang sama.
+        assertTrue(stored != encryptToken(key, "refresh-token-rahasia"))
+        // Ciphertext diubah harus ditolak tag GCM.
+        val tampered = stored.dropLast(2) +
+            if (stored.endsWith("AA")) "BB" else "AA"
+        assertTrue(runCatching { decryptToken(key, tampered) }.isFailure)
     }
 }

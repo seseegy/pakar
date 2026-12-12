@@ -674,13 +674,25 @@ fun QuizResultScreen(
                     .padding(vertical = PakarTokens.Space2),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                // P10: perayaan menyesuaikan kategori. Skor rendah
+                // tanpa Lottie perayaan, diganti ikon hati penyemangat.
                 Box(contentAlignment = Alignment.Center) {
-                    PakarLottie(
-                        animationRes = R.raw.lottie_celebration,
-                        animationSize = 150.dp,
-                    )
+                    if (attempt.category != "Kurang") {
+                        PakarLottie(
+                            animationRes = R.raw.lottie_celebration,
+                            animationSize = if (attempt.category == "Baik") {
+                                150.dp
+                            } else {
+                                110.dp
+                            },
+                        )
+                    }
                     PakarIcon(
-                        PakarIcons.Ribbon,
+                        if (attempt.category == "Kurang") {
+                            PakarIcons.Heart
+                        } else {
+                            PakarIcons.Ribbon
+                        },
                         contentDescription = null,
                         tint = color,
                         size = PakarTokens.Space10,
@@ -690,6 +702,19 @@ fun QuizResultScreen(
                     attempt.category,
                     containerColor = categoryPastel(attempt.category),
                     contentColor = color,
+                )
+                Spacer(Modifier.height(PakarTokens.Space3))
+                Text(
+                    stringResource(
+                        when (attempt.category) {
+                            "Baik" -> R.string.quiz_celebration_baik
+                            "Cukup" -> R.string.quiz_celebration_cukup
+                            else -> R.string.quiz_celebration_kurang
+                        },
+                    ),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = PakarTokens.TextSecondary,
+                    textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(PakarTokens.Space4))
                 PakarProgressRing(

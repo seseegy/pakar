@@ -3,6 +3,31 @@
 Catatan berjalan pembangunan ulang PAKAR. Diperbarui setiap menyelesaikan satu
 langkah `plan.md`, sebelum lanjut ke langkah berikutnya. Entri terbaru di atas.
 
+## 2026-12-12 — Fase A3 keamanan dan privasi dimulai
+
+- Bukti A2 sementara: job supabase-test CI 48918557777 sukses penuh
+  (migration A2, tes RLS P2/P3/P5/K4, seed, rekap query baru);
+  build-test gagal resolusi plugin Kotlin Compose dari Maven
+  (sesaat, sama seperti release sebelumnya), bukan kode. Push ini
+  memicu CI ulang untuk A2+A3 sekaligus.
+- P1: refresh token terenkripsi AES-256-GCM Android Keystore
+  (`SessionTokenStore`); SharedPreferences hanya IV+ciphertext.
+  Token teks biasa lama dimigrasi sekali lalu dihapus. Keystore gagal
+  berarti token tidak disimpan (masuk lagi), bukan teks biasa.
+  Enkripsi murni teruji unit (round-trip, IV acak, tag GCM menolak
+  ciphertext diubah).
+- P4: kartu Hapus data dan kontak petugas paling atas di Bantuan
+  (langkah, data yang ikut terhapus, kontak petugas pendamping;
+  nomor/email petugas tidak dikarang karena belum ada data resmi),
+  tanya-jawab hapus data diperjelas, teks consent menyebut hak minta
+  hapus sehingga CONSENT_VERSION naik ke v2-2026-12-12.
+- P10: perayaan hasil per kategori: Baik Lottie penuh + pujian,
+  Cukup Lottie lebih kecil + ajakan baca lagi, Kurang tanpa Lottie
+  perayaan, ikon hati dan teks penyemangat.
+- Golden bantuan dan hasil kuis berubah; direkam ulang run ini.
+- Berikutnya: Fase A4 operasional pemilik (P6 backup CSV + admin,
+  P7 pengingat Supabase aktif, P8 versi aplikasi + cek versi minimum).
+
 ## 2026-12-12 — Fase A2 keutuhan data dimulai; bukti Fase A1
 
 - Bukti A1: Record Goldens 48917828624 sukses (36 render, golden

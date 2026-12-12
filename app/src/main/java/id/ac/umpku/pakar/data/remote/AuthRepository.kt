@@ -24,7 +24,7 @@ data class UserProfile(
 
 /** Versi teks persetujuan yang ditampilkan saat daftar (P5). Naikkan
  *  versi ini setiap teks persetujuan di strings.xml berubah. */
-const val CONSENT_VERSION = "v1-2026-12-12"
+const val CONSENT_VERSION = "v2-2026-12-12"
 
 data class SignUpResult(
     val session: AuthSession?,
@@ -165,11 +165,11 @@ interface AuthRepository {
 }
 
 class SupabaseAuthRepository(context: Context) : AuthRepository {
-    private val prefs = context.applicationContext
-        .getSharedPreferences("pakar_session", Context.MODE_PRIVATE)
+    // P1: refresh token terenkripsi Android Keystore, bukan teks biasa.
+    private val tokenStore = SessionTokenStore(context)
 
     override suspend fun restoreSession(): Pair<AuthSession, UserProfile>? {
-        val refresh = prefs.getString(KEY_REFRESH, null) ?: return null
+        val refresh = tokenStore.load() ?: return null
         return try {
             val session = refreshWith(refresh) ?: run {
                 clearSession(); return null
@@ -338,14 +338,11 @@ class SupabaseAuthRepository(context: Context) : AuthRepository {
     }
 
     private fun saveSession(session: AuthSession) {
-        prefs.edit()
-            .putString(KEY_REFRESH, session.refreshToken)
-            .putString(KEY_EMAIL, session.email)
-            .apply()
+        tokenStore.save(session.refreshToken, session.email)
     }
 
     private fun clearSession() {
-        prefs.edit().clear().apply()
+        tokenStore.clear()
     }
 
     private suspend fun request(
@@ -356,8 +353,4 @@ class SupabaseAuthRepository(context: Context) : AuthRepository {
         prefer: String? = null,
     ): Any = SupabaseHttp.request(method, path, body, bearer, prefer)
 
-    private companion object {
-        const val KEY_REFRESH = "refresh_token"
-        const val KEY_EMAIL = "email"
-    }
 }

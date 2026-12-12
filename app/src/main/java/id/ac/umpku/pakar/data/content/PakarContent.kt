@@ -636,8 +636,10 @@ object PakarContent {
             "diagnosis oleh tenaga kesehatan. Bila ada keluhan, segera " +
             "periksa ke fasilitas kesehatan.",
         "Bagaimana meminta hapus akun dan data?" to
-            "Sampaikan permintaanmu ke pemilik aplikasi atau petugas yang " +
-            "mendampingimu. Penghapusan dilakukan pemilik dari server.",
+            "Sampaikan ke petugas yang mendampingimu atau pemilik " +
+            "aplikasi dan sebutkan email akunmu. Pemilik menghapus akun " +
+            "beserta nama, kemajuan belajar, dan hasil kuismu dari " +
+            "server, lalu mengabari kamu bila selesai.",
     )
 
     /** Teks Tentang; disclaimer yang sama dengan Sumber & catatan. */
